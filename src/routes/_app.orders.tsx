@@ -468,7 +468,7 @@ function OrdersPage() {
     setActingId(order.public_id);
     try {
       await withAuthRetry((token) => handoverAdminOrder(token, order.public_id));
-      toast.success(`${orderDisplayCode(order)} handed over · invoice issued`);
+      toast.success(`${orderDisplayCode(order)} handed over · invoice created`);
       setOrders((prev) => prev.filter((o) => o.public_id !== order.public_id));
       setCount((c) => Math.max(0, c - 1));
       setSelected(null);
@@ -487,7 +487,7 @@ function OrdersPage() {
     setActingId(order.public_id);
     try {
       await withAuthRetry((token) => collectAdminOrder(token, order.public_id));
-      toast.success(`${orderDisplayCode(order)} collected · invoice issued`);
+      toast.success(`${orderDisplayCode(order)} collected · invoice created`);
       setOrders((prev) => prev.filter((o) => o.public_id !== order.public_id));
       setCount((c) => Math.max(0, c - 1));
       setSelected(null);
