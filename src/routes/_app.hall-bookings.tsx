@@ -264,7 +264,7 @@ function HallBookingsPage() {
                   size="sm"
                   onClick={() => setSearch({ date: undefined })}
                 >
-                  Event date {formatDay(date)} <X className="ml-1.5 h-3.5 w-3.5" />
+                  Event date {formatDay(date)} <X className="ml-2 h-4 w-4" />
                 </Button>
               )}
               {hasFilters && (
@@ -291,7 +291,7 @@ function HallBookingsPage() {
             {loading && !data ? (
               <div className="space-y-2">
                 {[0, 1, 2, 3, 4].map((i) => (
-                  <Skeleton key={i} className="h-14 w-full rounded-xl" />
+                  <Skeleton key={i} className="h-14 w-full rounded-lg" />
                 ))}
               </div>
             ) : error ? (
@@ -384,7 +384,7 @@ function HallBookingsPage() {
                       value={String(pageSize)}
                       onValueChange={(v) => setSearch({ page_size: Number(v) })}
                     >
-                      <SelectTrigger className="w-[110px]" aria-label="Rows per page">
+                      <SelectTrigger className="w-28" aria-label="Rows per page">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

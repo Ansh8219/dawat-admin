@@ -53,9 +53,9 @@ function ForgotPasswordPage() {
       footer={
         <Link
           to="/login"
-          className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
+          className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in
+          <ArrowLeft className="h-4 w-4" /> Back to sign in
         </Link>
       }
     >
@@ -70,7 +70,7 @@ function ForgotPasswordPage() {
           <Button
             type="button"
             variant="outline"
-            className="w-full rounded-xl"
+            className="w-full rounded-lg"
             onClick={() => {
               setSent(false);
             }}
@@ -91,19 +91,19 @@ function ForgotPasswordPage() {
                 placeholder="you@daawat.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="rounded-xl pl-9"
+                className="rounded-lg pl-9"
                 required
               />
             </div>
           </div>
 
           {error && (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {error}
             </div>
           )}
 
-          <Button type="submit" className="w-full rounded-xl" disabled={loading}>
+          <Button type="submit" className="w-full rounded-lg" disabled={loading}>
             {loading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Sending…

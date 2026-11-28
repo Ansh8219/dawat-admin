@@ -63,7 +63,7 @@ function SettingsPage() {
       />
       <div className="p-4 sm:p-6 lg:p-8">
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="rounded-xl flex-wrap h-auto">
+          <TabsList className="rounded-lg flex-wrap h-auto">
             {platformAdmin && (
               <>
                 <TabsTrigger value="business">Business</TabsTrigger>
@@ -83,7 +83,7 @@ function SettingsPage() {
                   Each business (Restaurant / Bakery) has its own GSTIN, FSSAI number and invoice
                   number series. Tax invoices are only issued once these are filled in.
                 </p>
-                <Button className="mt-3 rounded-xl" onClick={() => setTab("businesses")}>
+                <Button className="mt-3 rounded-lg" onClick={() => setTab("businesses")}>
                   Manage invoice details
                 </Button>
               </div>
@@ -237,10 +237,10 @@ function DeliverySettingsForm() {
   if (loadError) {
     return (
       <div className="card-elevated max-w-2xl space-y-3 p-4">
-        <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {loadError}
         </div>
-        <Button type="button" className="rounded-xl" onClick={() => void refresh()}>
+        <Button type="button" className="rounded-lg" onClick={() => void refresh()}>
           Try again
         </Button>
       </div>
@@ -264,7 +264,7 @@ function DeliverySettingsForm() {
           value={form.pickup_name}
           onChange={(e) => setField("pickup_name", e.target.value)}
           placeholder="Daawat Restaurant"
-          className="mt-1 rounded-xl"
+          className="mt-1 rounded-lg"
         />
       </div>
 
@@ -275,7 +275,7 @@ function DeliverySettingsForm() {
           value={form.pickup_address}
           onChange={(e) => setField("pickup_address", e.target.value)}
           placeholder="Sector 70, Mohali, Punjab"
-          className="mt-1 min-h-[80px] rounded-xl"
+          className="mt-1 min-h-[80px] rounded-lg"
         />
       </div>
 
@@ -305,7 +305,7 @@ function DeliverySettingsForm() {
           step="0.01"
           value={form.per_km_rate}
           onChange={(e) => setField("per_km_rate", e.target.value)}
-          className="mt-1 max-w-xs rounded-xl"
+          className="mt-1 max-w-xs rounded-lg"
         />
         <p className="mt-1 text-xs text-muted-foreground">
           Rupees per kilometre, 0 or greater, two decimal places.
@@ -313,12 +313,12 @@ function DeliverySettingsForm() {
       </div>
 
       {formError && (
-        <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {formError}
         </div>
       )}
 
-      <Button type="submit" className="rounded-xl" disabled={saving}>
+      <Button type="submit" className="rounded-lg" disabled={saving}>
         {saving ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving…
@@ -368,7 +368,7 @@ function ChangePasswordForm() {
           autoComplete="current-password"
           value={oldPassword}
           onChange={(e) => setOldPassword(e.target.value)}
-          className="mt-1 rounded-xl"
+          className="mt-1 rounded-lg"
           required
         />
       </div>
@@ -380,7 +380,7 @@ function ChangePasswordForm() {
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="mt-1 rounded-xl"
+          className="mt-1 rounded-lg"
           required
         />
       </div>
@@ -392,16 +392,16 @@ function ChangePasswordForm() {
           autoComplete="new-password"
           value={passwordConfirm}
           onChange={(e) => setPasswordConfirm(e.target.value)}
-          className="mt-1 rounded-xl"
+          className="mt-1 rounded-lg"
           required
         />
       </div>
       {error && (
-        <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {error}
         </div>
       )}
-      <Button type="submit" className="rounded-xl" disabled={loading}>
+      <Button type="submit" className="rounded-lg" disabled={loading}>
         {loading ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Updating…

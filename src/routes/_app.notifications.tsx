@@ -154,7 +154,7 @@ function NotificationsPage() {
         action={
           <Button
             variant="outline"
-            className="gap-2 rounded-xl"
+            className="gap-2 rounded-lg"
             disabled={
               (business === "all" ? unreadCount : (byBusiness?.[business] ?? 0)) === 0 || markingAll
             }
@@ -184,7 +184,7 @@ function NotificationsPage() {
                     setPage(1);
                   }}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                    "inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors",
                     active
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground",
@@ -194,7 +194,7 @@ function NotificationsPage() {
                   {item.id === "unread" && unreadBadge && (
                     <span
                       className={cn(
-                        "rounded-full px-1.5 py-0.5 text-[10px] font-bold",
+                        "rounded-full px-2 py-0.5 text-[11px] font-semibold",
                         active ? "bg-primary-foreground/20" : "bg-primary text-primary-foreground",
                       )}
                     >
@@ -219,7 +219,7 @@ function NotificationsPage() {
                       setPage(1);
                     }}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                      "inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors",
                       active
                         ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:text-foreground",
@@ -231,7 +231,7 @@ function NotificationsPage() {
                     {count ? (
                       <span
                         className={cn(
-                          "rounded-full px-1.5 py-0.5 text-[10px] font-bold",
+                          "rounded-full px-2 py-0.5 text-[11px] font-semibold",
                           active
                             ? "bg-primary-foreground/20"
                             : "bg-destructive text-destructive-foreground",
@@ -249,11 +249,11 @@ function NotificationsPage() {
             type="button"
             variant="outline"
             size="sm"
-            className="ml-auto rounded-xl"
+            className="ml-auto rounded-lg"
             disabled={listQuery.isFetching}
             onClick={() => void listQuery.refetch()}
           >
-            <Loader2 className={cn("mr-1.5 h-3.5 w-3.5", listQuery.isFetching && "animate-spin")} />
+            <Loader2 className={cn("mr-2 h-4 w-4", listQuery.isFetching && "animate-spin")} />
             Refresh
           </Button>
         </div>
@@ -264,14 +264,14 @@ function NotificationsPage() {
           </div>
         ) : listQuery.isError ? (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
-            <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {listQuery.error instanceof ApiError
                 ? listQuery.error.message
                 : "Unable to load notifications."}
             </div>
             <Button
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               onClick={() => void listQuery.refetch()}
             >
               Try again
@@ -309,7 +309,7 @@ function NotificationsPage() {
                   >
                     <span
                       className={cn(
-                        "mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl",
+                        "mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-lg",
                         !n.is_read
                           ? "bg-primary/15 text-primary"
                           : "bg-muted text-muted-foreground",
@@ -325,11 +325,11 @@ function NotificationsPage() {
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-semibold">{n.title}</span>
                         {!n.is_read && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
-                        <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                        <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                           {notificationTypeLabel(n.type)}
                         </span>
                         {businessTag(n.business_type) && (
-                          <span className="rounded-md border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                          <span className="rounded-md border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                             {businessTag(n.business_type)}
                           </span>
                         )}
@@ -337,12 +337,12 @@ function NotificationsPage() {
                       <span className="mt-0.5 block text-xs text-muted-foreground">
                         {n.message}
                       </span>
-                      <span className="mt-1.5 block text-[11px] text-muted-foreground">
+                      <span className="mt-2 block text-[11px] text-muted-foreground">
                         {formatNotificationTime(n.created_at)}
                       </span>
                     </span>
                     {notificationTarget(n).to !== "/notifications" && (
-                      <ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                      <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" />
                     )}
                   </button>
                 );
@@ -359,7 +359,7 @@ function NotificationsPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="rounded-xl"
+                    className="rounded-lg"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                   >
@@ -369,7 +369,7 @@ function NotificationsPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="rounded-xl"
+                    className="rounded-lg"
                     disabled={safePage >= totalPages}
                     onClick={() => setPage((p) => p + 1)}
                   >

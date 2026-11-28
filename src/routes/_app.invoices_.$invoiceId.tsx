@@ -107,14 +107,14 @@ function InvoiceDetailPage() {
   return (
     <div className="min-h-full bg-muted/30 print:bg-white">
       <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b bg-background/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-8 print:hidden">
-        <Button variant="ghost" className="gap-2 rounded-xl" onClick={goBack}>
+        <Button variant="ghost" className="gap-2 rounded-lg" onClick={goBack}>
           <ArrowLeft className="h-4 w-4" /> Back
         </Button>
         <div className="flex flex-wrap items-center gap-2">
           {invoice && canSeeHistory && invoice.last_edited_at && (
             <Button
               variant="ghost"
-              className="gap-2 rounded-xl text-muted-foreground"
+              className="gap-2 rounded-lg text-muted-foreground"
               onClick={() => setHistoryOpen(true)}
             >
               <History className="h-4 w-4" />
@@ -122,12 +122,12 @@ function InvoiceDetailPage() {
             </Button>
           )}
           {canEdit && !editing && (
-            <Button variant="outline" className="gap-2 rounded-xl" onClick={() => setEditing(true)}>
+            <Button variant="outline" className="gap-2 rounded-lg" onClick={() => setEditing(true)}>
               <Pencil className="h-4 w-4" /> Edit
             </Button>
           )}
           {invoice && (
-            <Button asChild variant="outline" className="gap-2 rounded-xl">
+            <Button asChild variant="outline" className="gap-2 rounded-lg">
               <Link to="/orders" search={{ order: invoice.order.public_id }}>
                 <ExternalLink className="h-4 w-4" /> View order
               </Link>
@@ -135,7 +135,7 @@ function InvoiceDetailPage() {
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button className="gap-2 rounded-xl" disabled={!invoice}>
+              <Button className="gap-2 rounded-lg" disabled={!invoice}>
                 <Download className="h-4 w-4" /> Download
               </Button>
             </DropdownMenuTrigger>
@@ -152,18 +152,18 @@ function InvoiceDetailPage() {
       <div className="p-4 sm:p-6 lg:p-8 print:p-0">
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-3 py-24 text-muted-foreground">
-            <p className="animate-pulse text-sm">Loading invoice…</p>
+            <p className="text-sm">Loading invoice…</p>
           </div>
         ) : error || !invoice ? (
           <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
-            <div className="max-w-md rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <div className="max-w-md rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {error || "Invoice not found."}
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" className="rounded-xl" onClick={() => void load()}>
+              <Button variant="outline" className="rounded-lg" onClick={() => void load()}>
                 Try again
               </Button>
-              <Button asChild variant="ghost" className="rounded-xl">
+              <Button asChild variant="ghost" className="rounded-lg">
                 <Link to="/invoices">All invoices</Link>
               </Button>
             </div>

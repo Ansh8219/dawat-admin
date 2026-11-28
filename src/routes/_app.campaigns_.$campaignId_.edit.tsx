@@ -50,7 +50,7 @@ function EditCampaignPage() {
   const back = (
     <Button asChild variant="ghost" size="sm" className="-ml-2">
       <Link to="/campaigns/$campaignId" params={{ campaignId }}>
-        <ArrowLeft className="mr-1.5 h-4 w-4" /> Back to campaign
+        <ArrowLeft className="mr-2 h-4 w-4" /> Back to campaign
       </Link>
     </Button>
   );

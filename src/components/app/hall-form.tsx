@@ -181,7 +181,7 @@ function Field({
   htmlFor: string;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {error ? (

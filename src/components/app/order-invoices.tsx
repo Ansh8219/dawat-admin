@@ -44,13 +44,13 @@ export function OrderInvoices({ orderPublicId }: { orderPublicId: string }) {
 
   return (
     <div>
-      <div className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Invoices</div>
+      <div className="mb-2 text-xs font-semibold text-muted-foreground">Invoices</div>
       {loading ? (
-        <div className="flex items-center gap-2 rounded-xl border p-3 text-sm text-muted-foreground">
+        <div className="flex items-center gap-2 rounded-lg border p-3 text-sm text-muted-foreground">
           Loading invoices…
         </div>
       ) : error ? (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
           <span>{error}</span>
           <button
             type="button"
@@ -61,7 +61,7 @@ export function OrderInvoices({ orderPublicId }: { orderPublicId: string }) {
           </button>
         </div>
       ) : !invoices || invoices.length === 0 ? (
-        <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm">
+        <div className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
           <div className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
             <div>
@@ -74,7 +74,7 @@ export function OrderInvoices({ orderPublicId }: { orderPublicId: string }) {
               <Link
                 to="/settings"
                 search={{ tab: "businesses" }}
-                className="mt-1.5 inline-block text-xs font-semibold text-primary hover:underline"
+                className="mt-2 inline-block text-xs font-semibold text-primary hover:underline"
               >
                 Open business invoice details →
               </Link>
@@ -88,7 +88,7 @@ export function OrderInvoices({ orderPublicId }: { orderPublicId: string }) {
               key={inv.public_id}
               to="/invoices/$invoiceId"
               params={{ invoiceId: inv.public_id }}
-              className="flex items-center gap-3 rounded-xl border p-3 text-sm transition-colors hover:border-primary/40 hover:bg-primary/5"
+              className="flex items-center gap-3 rounded-lg border p-3 text-sm transition-colors hover:border-primary/40 hover:bg-primary/5"
             >
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                 <FileText className="h-4 w-4" />

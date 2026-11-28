@@ -274,7 +274,7 @@ function DiningTableBookings() {
 
       <div className="space-y-4 p-4 sm:p-6 lg:p-8">
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="h-auto rounded-xl">
+          <TabsList className="h-auto rounded-lg">
             <TabsTrigger value="bookings" className="rounded-lg">
               Bookings
             </TabsTrigger>
@@ -290,7 +290,7 @@ function DiningTableBookings() {
               <div
                 role="tablist"
                 aria-label="Booking range"
-                className="flex gap-1 overflow-x-auto rounded-xl bg-muted/50 p-1"
+                className="flex gap-1 overflow-x-auto rounded-lg bg-muted/50 p-1"
               >
                 {SCOPE_TABS.map((item) => {
                   const active = !date && scope === item.id;
@@ -316,7 +316,7 @@ function DiningTableBookings() {
                       <Icon className="h-4 w-4" />
                       {item.label}
                       {active && !loading && !loadError && (
-                        <span className="rounded-full bg-primary-foreground/20 px-1.5 text-[11px] font-bold">
+                        <span className="rounded-full bg-primary-foreground/20 px-2 text-[11px] font-semibold">
                           {count}
                         </span>
                       )}
@@ -335,7 +335,7 @@ function DiningTableBookings() {
                   <SelectTrigger
                     id="booking-status"
                     aria-label="Status"
-                    className="h-10 w-[180px] rounded-xl bg-card"
+                    className="h-10 w-[180px] rounded-lg bg-card"
                   >
                     <SelectValue placeholder="Status" />
                   </SelectTrigger>
@@ -357,7 +357,7 @@ function DiningTableBookings() {
                     setPage(1);
                   }}
                   className={cn(
-                    "h-10 w-[160px] rounded-xl bg-card",
+                    "h-10 w-[160px] rounded-lg bg-card",
                     date && "border-primary ring-1 ring-primary/30",
                   )}
                 />
@@ -366,7 +366,7 @@ function DiningTableBookings() {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="h-10 rounded-xl"
+                    className="h-10 rounded-lg"
                     onClick={() => {
                       setDate("");
                       setPage(1);
@@ -396,7 +396,7 @@ function DiningTableBookings() {
                   <Button
                     type="button"
                     variant="outline"
-                    className="rounded-xl"
+                    className="rounded-lg"
                     onClick={() => void refresh()}
                   >
                     Retry
@@ -421,7 +421,7 @@ function DiningTableBookings() {
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[960px] text-sm">
                       <thead>
-                        <tr className="border-b border-border/80 bg-muted/40 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        <tr className="border-b border-border/80 bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
                           <th className="px-4 py-3">Guest</th>
                           <th className="px-4 py-3">Table</th>
                           <th className="px-4 py-3">Date</th>
@@ -487,14 +487,14 @@ function DiningTableBookings() {
                                     type="button"
                                     size="sm"
                                     variant="outline"
-                                    className="rounded-xl"
+                                    className="rounded-lg"
                                     disabled={completingId === booking.public_id}
                                     onClick={() => void markCompleted(booking)}
                                   >
                                     {completingId === booking.public_id ? (
-                                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                      <Loader2 className="h-4 w-4 animate-spin" />
                                     ) : (
-                                      <CheckCircle2 className="h-3.5 w-3.5" />
+                                      <CheckCircle2 className="h-4 w-4" />
                                     )}
                                     Mark completed
                                   </Button>
@@ -516,7 +516,7 @@ function DiningTableBookings() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-8 rounded-xl"
+                        className="h-8 rounded-lg"
                         disabled={safePage === 1}
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
                       >
@@ -528,7 +528,7 @@ function DiningTableBookings() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-8 rounded-xl"
+                        className="h-8 rounded-lg"
                         disabled={safePage === totalPages}
                         onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                       >
@@ -571,7 +571,7 @@ function DiningTableBookings() {
                 </div>
               ) : null}
               {detailError ? (
-                <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                   {detailError}
                 </div>
               ) : null}
@@ -607,7 +607,7 @@ function DiningTableBookings() {
               {canManageTables && selected.status === "confirmed" ? (
                 <Button
                   type="button"
-                  className="w-full rounded-xl"
+                  className="w-full rounded-lg"
                   disabled={completingId === selected.public_id || detailLoading}
                   onClick={() => void markCompleted(selected)}
                 >
@@ -709,10 +709,10 @@ function BookingRateForm({ onAuthError }: { onAuthError: (err: unknown) => boole
   if (loadError || !original) {
     return (
       <div className="card-elevated max-w-xl space-y-3 p-4">
-        <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {loadError || "Unable to load booking settings."}
         </div>
-        <Button type="button" className="rounded-xl" onClick={() => void refresh()}>
+        <Button type="button" className="rounded-lg" onClick={() => void refresh()}>
           Try again
         </Button>
       </div>
@@ -740,7 +740,7 @@ function BookingRateForm({ onAuthError }: { onAuthError: (err: unknown) => boole
             if (formError) setFormError("");
           }}
           placeholder="200.00"
-          className="mt-1 rounded-xl"
+          className="mt-1 rounded-lg"
         />
         <p className="mt-1 text-[11px] text-muted-foreground">
           Decimal amount in rupees, 0 or greater, at most 2 decimal places.
@@ -748,12 +748,12 @@ function BookingRateForm({ onAuthError }: { onAuthError: (err: unknown) => boole
       </div>
 
       {formError ? (
-        <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {formError}
         </div>
       ) : null}
 
-      <Button type="submit" className="rounded-xl" disabled={saving}>
+      <Button type="submit" className="rounded-lg" disabled={saving}>
         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Save rate
       </Button>
@@ -773,7 +773,7 @@ function BanquetBookings() {
         crumbs={["Operations", "Bookings"]}
         description={`Banquet hall calendar & contracts · GST ${meta.gst}`}
         action={
-          <Button className="rounded-xl gap-2" onClick={() => setOpen(true)}>
+          <Button className="rounded-lg gap-2" onClick={() => setOpen(true)}>
             <Plus className="h-4 w-4" /> New Booking
           </Button>
         }
@@ -785,10 +785,10 @@ function BanquetBookings() {
             <div className="mb-3 flex items-center justify-between">
               <div className="text-sm font-semibold">July 2026</div>
               <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Calendar className="h-3.5 w-3.5" /> Month view
+                <Calendar className="h-4 w-4" /> Month view
               </div>
             </div>
-            <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase text-muted-foreground">
+            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-muted-foreground">
               {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
                 <div key={d}>{d}</div>
               ))}
@@ -800,13 +800,13 @@ function BanquetBookings() {
                 return (
                   <div
                     key={day}
-                    className={`aspect-square rounded-lg border p-1.5 text-left text-xs ${
+                    className={`aspect-square rounded-lg border p-2 text-left text-xs ${
                       ev ? "border-primary/40 bg-primary/5" : "border-border/60"
                     }`}
                   >
                     <div className="font-medium">{day}</div>
                     {ev && (
-                      <div className="mt-0.5 truncate text-[9px] font-medium text-primary">
+                      <div className="mt-0.5 truncate text-[11px] font-medium text-primary">
                         {ev.title.split(" ").slice(0, 2).join(" ")}
                       </div>
                     )}
@@ -820,7 +820,7 @@ function BanquetBookings() {
             <div className="text-sm font-semibold">Upcoming Events</div>
             <div className="mt-3 space-y-2">
               {banquetEvents.map((e) => (
-                <div key={e.date} className="rounded-xl border p-3">
+                <div key={e.date} className="rounded-lg border p-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="text-sm font-semibold">{e.title}</div>
                     <div className="flex items-center gap-1">
@@ -881,19 +881,19 @@ function BanquetBookings() {
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <Label>Event Type</Label>
-              <Input placeholder="Wedding / Birthday…" className="mt-1 rounded-xl" />
+              <Input placeholder="Wedding / Birthday…" className="mt-1 rounded-lg" />
             </div>
             <div>
               <Label>Date & Time</Label>
-              <Input type="datetime-local" className="mt-1 rounded-xl" />
+              <Input type="datetime-local" className="mt-1 rounded-lg" />
             </div>
             <div>
               <Label>Guest Count</Label>
-              <Input type="number" placeholder="150" className="mt-1 rounded-xl" />
+              <Input type="number" placeholder="150" className="mt-1 rounded-lg" />
             </div>
             <div>
               <Label>Contact</Label>
-              <Input placeholder="+91 98…" className="mt-1 rounded-xl" />
+              <Input placeholder="+91 98…" className="mt-1 rounded-lg" />
             </div>
           </div>
           <div>
@@ -904,23 +904,23 @@ function BanquetBookings() {
                   key={p.name}
                   type="button"
                   onClick={() => setPkg(p.name)}
-                  className={`rounded-xl border p-3 text-left hover:border-primary hover:bg-primary/5 ${
+                  className={`rounded-lg border p-3 text-left hover:border-primary hover:bg-primary/5 ${
                     pkg === p.name ? "border-primary bg-primary/10" : ""
                   }`}
                 >
                   <div className="text-sm font-semibold">{p.name}</div>
-                  <div className="mt-0.5 text-xs font-bold text-primary">{inr(p.price)}</div>
-                  <div className="mt-1 text-[10px] text-muted-foreground">
+                  <div className="mt-0.5 text-xs font-semibold text-primary">{inr(p.price)}</div>
+                  <div className="mt-1 text-[11px] text-muted-foreground">
                     {p.features.join(" · ")}
                   </div>
                 </button>
               ))}
             </div>
           </div>
-          <div className="rounded-xl bg-primary/5 p-3 text-sm">
+          <div className="rounded-lg bg-primary/5 p-3 text-sm">
             <div className="flex items-center justify-between">
               <span>Estimated Total</span>
-              <span className="font-bold text-primary">{inr(280000)}</span>
+              <span className="font-semibold text-primary">{inr(280000)}</span>
             </div>
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Advance (25%) required</span>

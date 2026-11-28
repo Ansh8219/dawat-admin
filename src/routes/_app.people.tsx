@@ -250,7 +250,7 @@ function PeoplePage() {
           canAddManager && role === "managers" ? (
             <Dialog open={addManagerOpen} onOpenChange={setAddManagerOpen}>
               <DialogTrigger asChild>
-                <Button className="rounded-xl">
+                <Button className="rounded-lg">
                   <UserPlus className="mr-2 h-4 w-4" /> Add manager
                 </Button>
               </DialogTrigger>
@@ -296,7 +296,7 @@ function PeoplePage() {
                   })
                 }
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors",
+                  "inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors",
                   active
                     ? "border-primary bg-primary text-primary-foreground shadow-sm"
                     : "border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground",
@@ -324,7 +324,7 @@ function PeoplePage() {
                       })
                     }
                     className={cn(
-                      "inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                      "inline-flex items-center rounded-full border px-3 py-2 text-xs font-semibold transition-colors",
                       active
                         ? "border-foreground bg-foreground text-background"
                         : "border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground",
@@ -344,17 +344,17 @@ function PeoplePage() {
             <ManagersList refreshKey={managersRefresh} onAdd={() => setAddManagerOpen(true)} />
           ) : loading ? (
             <div className="flex flex-col items-center justify-center gap-3 py-24 text-muted-foreground">
-              <p className="animate-pulse text-sm">Loading {activeRole.label.toLowerCase()}…</p>
+              <p className="text-sm">Loading {activeRole.label.toLowerCase()}…</p>
             </div>
           ) : loadError ? (
             <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
-              <div className="max-w-md rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              <div className="max-w-md rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                 {loadError}
               </div>
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-xl"
+                className="rounded-lg"
                 onClick={() => void refresh({ showLoading: true })}
               >
                 Try again
@@ -440,7 +440,7 @@ function PeoplePage() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge status={partnerStatusLabel(p.partner_status)} />
                       {!isAccountActive(p) && <InactiveBadge />}
                     </div>
@@ -550,7 +550,7 @@ function PeoplePage() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge status={storeKeeperStatusLabel(sk.store_keeper_status)} />
                       {!isAccountActive(sk) && <InactiveBadge />}
                     </div>
@@ -641,7 +641,7 @@ function PeopleTable({
     <>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
+          <thead className="bg-muted/30 text-xs text-muted-foreground">
             <tr>{headers}</tr>
           </thead>
           <tbody>
@@ -680,7 +680,7 @@ function PeopleTable({
             <Button
               variant="outline"
               size="sm"
-              className="h-8 rounded-xl"
+              className="h-8 rounded-lg"
               disabled={safePage === 1}
               onClick={onPrev}
             >
@@ -692,7 +692,7 @@ function PeopleTable({
             <Button
               variant="outline"
               size="sm"
-              className="h-8 rounded-xl"
+              className="h-8 rounded-lg"
               disabled={safePage === totalPages}
               onClick={onNext}
             >

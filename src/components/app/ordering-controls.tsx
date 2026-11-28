@@ -143,7 +143,7 @@ export function OrderingControls({
             />
           ))}
           {!masterOn && (
-            <p className="flex items-start gap-1.5 text-[11px] leading-snug text-muted-foreground">
+            <p className="flex items-start gap-2 text-[11px] leading-snug text-muted-foreground">
               <Info className="mt-px h-3 w-3 shrink-0" />
               All channels closed because orders are paused. Channel settings are kept and apply
               again when you resume.
@@ -159,9 +159,9 @@ export function OrderingControls({
             <AlertDialogDescription>{pending?.description}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-lg">Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => pending && void apply(pending.field, false)}
             >
               {pending?.action}
@@ -211,9 +211,7 @@ function SwitchRow({
       <span className="min-w-0">
         <span className={cn("block text-sm", emphasis ? "font-semibold" : "font-medium")}>
           {label}
-          {busy && (
-            <span className="ml-1.5 text-xs font-normal text-muted-foreground">Saving…</span>
-          )}
+          {busy && <span className="ml-2 text-xs font-normal text-muted-foreground">Saving…</span>}
         </span>
         <span className="block text-[11px] text-muted-foreground">{hint}</span>
       </span>
@@ -234,7 +232,7 @@ export function OrderingStatusBadges({
   const closed = closedChannels(state, business.type);
   if (state.is_accepting_orders && closed.length === 0) return null;
   return (
-    <span className={cn("inline-flex flex-wrap gap-1.5", className)}>
+    <span className={cn("inline-flex flex-wrap gap-2", className)}>
       {!state.is_accepting_orders ? (
         <ClosedBadge>Orders paused</ClosedBadge>
       ) : (
@@ -246,7 +244,7 @@ export function OrderingStatusBadges({
 
 function ClosedBadge({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center rounded-full border border-warning/40 bg-warning/15 px-2.5 py-0.5 text-xs font-medium text-warning">
+    <span className="inline-flex items-center rounded-full border border-warning/40 bg-warning/15 px-3 py-0.5 text-xs font-medium text-warning">
       {children}
     </span>
   );
@@ -271,7 +269,7 @@ export function OrderingStatusPill({
   const pill = (
     <span
       className={cn(
-        "flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-xs font-medium",
+        "flex items-center gap-2 rounded-full border bg-card px-3 py-2 text-xs font-medium",
         status.tone === "open" && "border-success/40",
         status.tone === "partial" && "border-warning/50",
         status.tone === "closed" && "border-border",
@@ -302,7 +300,7 @@ export function OrderingStatusPill({
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 rounded-2xl p-4">
-        <div className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <div className="mb-3 text-xs font-semibold text-muted-foreground">
           {businessLabel(business.type, business.name)} ordering
         </div>
         <OrderingControls business={business} onUpdated={onUpdated} />

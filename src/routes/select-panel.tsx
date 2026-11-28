@@ -8,14 +8,11 @@ import {
   CheckCircle2,
   ChevronDown,
   CircleDot,
-  CloudSun,
   FileText,
   Headset,
   Lightbulb,
-  MoonStar,
   PartyPopper,
   Star,
-  Sun,
   UtensilsCrossed,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -65,52 +62,31 @@ const panelIcons: Record<Panel, typeof Cake> = {
 const themeStyles = {
   primary: {
     button: "bg-primary text-primary-foreground hover:bg-primary/90",
-    iconWrap: "bg-primary/10 text-primary",
+    iconWrap: "bg-card text-foreground",
     ring: "hover:border-primary/40",
-  },
-  amber: {
-    button: "bg-amber-500 text-white hover:bg-amber-600",
-    iconWrap: "bg-amber-500/15 text-amber-600",
-    ring: "hover:border-amber-400/50",
-  },
-  violet: {
-    button: "bg-violet-600 text-white hover:bg-violet-700",
-    iconWrap: "bg-violet-500/15 text-violet-600",
-    ring: "hover:border-violet-400/50",
   },
 } as const;
 
-function greetingForNow(date = new Date()) {
-  const h = date.getHours();
-  if (h < 12) return { text: "Good Morning", Icon: Sun };
-  if (h < 17) return { text: "Good Afternoon", Icon: CloudSun };
-  return { text: "Good Evening", Icon: MoonStar };
-}
-
 const FOOTER_TIPS = [
   {
-    title: "Business Tip",
+    title: "Business tip",
     body: "Keep your menu & inventory updated to attract more customers.",
     icon: Lightbulb,
-    tone: "bg-amber-500/15 text-amber-600",
   },
   {
-    title: "Daily Reports",
+    title: "Daily reports",
     body: "View detailed sales, orders and payments reports.",
     icon: FileText,
-    tone: "bg-sky-500/15 text-sky-600",
   },
   {
-    title: "Stay Updated",
+    title: "Stay updated",
     body: "Enable notifications to never miss important updates.",
     icon: Bell,
-    tone: "bg-primary/10 text-primary",
   },
   {
-    title: "Need Help?",
+    title: "Need help?",
     body: "Contact support for any assistance you need.",
     icon: Headset,
-    tone: "bg-emerald-500/15 text-emerald-600",
   },
 ] as const;
 
@@ -129,8 +105,6 @@ function SelectPanelPage() {
   const [error, setError] = useState("");
 
   const firstName = user?.name?.split(" ")[0] ?? "there";
-  const greeting = greetingForNow();
-  const GreetingIcon = greeting.Icon;
 
   useEffect(() => {
     let cancelled = false;
@@ -220,18 +194,6 @@ function SelectPanelPage() {
 
   return (
     <div className="relative min-h-screen bg-background pb-8">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.4]"
-        style={{
-          backgroundImage: `
-            radial-gradient(ellipse at 8% 20%, color-mix(in oklab, var(--color-primary) 10%, transparent), transparent 42%),
-            radial-gradient(ellipse at 92% 12%, color-mix(in oklab, var(--color-gold) 12%, transparent), transparent 40%),
-            radial-gradient(ellipse at 50% 100%, color-mix(in oklab, var(--color-primary) 7%, transparent), transparent 50%)
-          `,
-        }}
-      />
-
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-5 sm:px-6 sm:py-6">
         <header className="flex items-center justify-between gap-4">
           <img
@@ -244,7 +206,7 @@ function SelectPanelPage() {
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="inline-flex items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pl-1.5 pr-3 shadow-[var(--shadow-soft)] transition-colors hover:bg-muted/50"
+                className="inline-flex items-center gap-3 rounded-full border border-border bg-card py-2 pl-2 pr-3 shadow-[var(--shadow-soft)] transition-colors hover:bg-muted/50"
               >
                 <Avatar className="h-8 w-8">
                   <AvatarFallback className="bg-primary/15 text-xs font-semibold text-primary">
@@ -272,29 +234,28 @@ function SelectPanelPage() {
 
         <section className="mt-4 mb-8 text-center sm:mt-5 sm:mb-10">
           <p className="inline-flex items-center justify-center gap-2 text-sm text-muted-foreground sm:text-[15px]">
-            <GreetingIcon className="h-4 w-4 text-primary" strokeWidth={2.25} />
             <span>
-              {greeting.text}, <span className="font-medium text-foreground">{firstName}</span>!
+              Signed in as <span className="font-medium text-foreground">{firstName}</span>
             </span>
           </p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-[1.85rem]">
-            Select Business to Manage
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-[1.85rem]">
+            Choose a business
           </h1>
         </section>
 
         {loading ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 py-20 text-muted-foreground">
-            <p className="animate-pulse text-sm">Loading businesses…</p>
+            <p className="text-sm">Loading businesses…</p>
           </div>
         ) : error ? (
           <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
-            <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {error}
             </div>
             <Button
               type="button"
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               onClick={() => window.location.reload()}
             >
               Try again
@@ -305,12 +266,12 @@ function SelectPanelPage() {
             No active businesses available.
           </div>
         ) : (
-          <div className="grid flex-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="flex flex-1 flex-wrap content-start justify-center gap-6">
             {businesses.map((biz) => {
               const panel = businessTypeToPanel(biz.type);
               const meta = panel ? PANEL_META[panel] : null;
               const Icon = panel ? panelIcons[panel] : Cake;
-              const theme = themeStyles[meta?.theme ?? "primary"];
+              const theme = themeStyles.primary;
               const selected = current === biz.public_id || (!current && currentPanel === panel);
               const imageSrc = biz.image || meta?.image || "/panels/restaurant.jpg";
               const imageAlt = meta?.imageAlt ?? biz.name;
@@ -334,7 +295,7 @@ function SelectPanelPage() {
                 <article
                   key={biz.public_id}
                   className={cn(
-                    "group relative flex flex-col rounded-[1.35rem] border bg-card shadow-[var(--shadow-soft)] transition-all duration-300",
+                    "group relative flex w-full flex-col rounded-2xl border bg-card sm:w-[calc(50%-0.75rem)] xl:w-[calc(33.333%-1rem)] shadow-[var(--shadow-soft)] transition-[color,background-color,border-color,box-shadow] duration-300",
                     "hover:-translate-y-1 hover:shadow-[var(--shadow-elevated)]",
                     theme.ring,
                     selected ? "border-primary/55 ring-2 ring-primary/20" : "border-border/80",
@@ -345,15 +306,15 @@ function SelectPanelPage() {
                       <img
                         src={imageSrc}
                         alt={imageAlt}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="h-full w-full object-cover"
                         loading="eager"
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15" />
 
-                      <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                      <div className="absolute left-3 top-3 flex flex-wrap gap-2">
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md",
+                            "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold backdrop-blur-md",
                             open ? "bg-emerald-500/90 text-white" : "bg-black/55 text-white/90",
                           )}
                         >
@@ -364,17 +325,17 @@ function SelectPanelPage() {
                           closedChannels(biz, String(biz.type)).map((c) => (
                             <span
                               key={c.field}
-                              className="inline-flex items-center rounded-full bg-amber-400/95 px-2.5 py-1 text-[11px] font-semibold text-amber-950"
+                              className="inline-flex items-center rounded-full bg-amber-400/95 px-3 py-1 text-[11px] font-semibold text-amber-950"
                             >
                               {c.label} closed
                             </span>
                           ))}
                         {invoiceReady ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-emerald-700">
                             <CheckCircle2 className="h-3 w-3" /> Invoice ready
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/95 px-2.5 py-1 text-[11px] font-semibold text-amber-950">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/95 px-3 py-1 text-[11px] font-semibold text-amber-950">
                             <AlertTriangle className="h-3 w-3" /> Invoice incomplete
                           </span>
                         )}
@@ -387,12 +348,14 @@ function SelectPanelPage() {
                         theme.iconWrap,
                       )}
                     >
-                      <Icon className="h-5 w-5" strokeWidth={2.25} />
+                      <Icon className="h-5 w-5" strokeWidth={1.5} />
                     </div>
                   </div>
 
                   <div className="flex flex-1 flex-col rounded-b-[1.3rem] px-5 pb-5 pt-8">
-                    <h2 className="text-xl font-bold tracking-tight text-foreground">{biz.name}</h2>
+                    <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                      {biz.name}
+                    </h2>
                     {meta?.tagline ? (
                       <p className="mt-0.5 text-xs font-medium text-muted-foreground">
                         {meta.tagline}
@@ -404,13 +367,13 @@ function SelectPanelPage() {
 
                     {!isBanquet ? (
                       <div className="mt-4 grid grid-cols-2 gap-2">
-                        <div className="rounded-xl border border-border/70 bg-muted/30 px-3 py-2.5">
-                          <div className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                        <div className="rounded-lg border border-border/70 bg-muted/30 px-3 py-3">
+                          <div className="text-[11px] font-medium text-muted-foreground">
                             Rating
                           </div>
                           <div className="mt-1 flex items-center gap-1 text-sm font-semibold text-foreground">
-                            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                            {rating != null ? rating.toFixed(1) : "No ratings yet"}
+                            <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                            {rating != null ? rating.toFixed(1) : "—"}
                           </div>
                           <div className="mt-0.5 text-[11px] text-muted-foreground">
                             {reviews > 0
@@ -418,10 +381,8 @@ function SelectPanelPage() {
                               : "No ratings yet"}
                           </div>
                         </div>
-                        <div className="rounded-xl border border-border/70 bg-muted/30 px-3 py-2.5">
-                          <div className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                            Menu
-                          </div>
+                        <div className="rounded-lg border border-border/70 bg-muted/30 px-3 py-3">
+                          <div className="text-[11px] font-medium text-muted-foreground">Menu</div>
                           <div className="mt-1 text-sm font-semibold text-foreground">
                             {menuAvailable}
                             <span className="font-medium text-muted-foreground">/{menuTotal}</span>
@@ -433,19 +394,19 @@ function SelectPanelPage() {
                       </div>
                     ) : null}
 
-                    <div className="mt-3 rounded-xl border border-border/70 bg-muted/20 px-3 py-2.5">
+                    <div className="mt-3 mb-5 rounded-lg border border-border/70 bg-muted/20 px-3 py-3">
                       <div className="flex items-center justify-between gap-2">
-                        <div className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                        <div className="text-[11px] font-medium text-muted-foreground">
                           GST & invoice
                         </div>
                         {prefix ? (
-                          <span className="rounded-md bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                          <span className="rounded-md bg-background px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
                             {prefix}/…
                           </span>
                         ) : null}
                       </div>
                       {!invoiceReady && missingCount > 0 ? (
-                        <p className="mt-1.5 text-[11px] leading-relaxed text-amber-700 dark:text-amber-400">
+                        <p className="mt-2 text-[11px] leading-relaxed text-amber-700 dark:text-amber-400">
                           {missingCount} field{missingCount === 1 ? "" : "s"} missing before
                           invoices can be issued.
                         </p>
@@ -462,12 +423,12 @@ function SelectPanelPage() {
                       type="button"
                       onClick={() => pick(biz)}
                       className={cn(
-                        "mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors",
+                        "mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                         theme.button,
                       )}
                     >
-                      Open Dashboard
+                      Open dashboard
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </button>
                   </div>
@@ -479,17 +440,16 @@ function SelectPanelPage() {
 
         <footer className="mt-8 grid gap-2 rounded-2xl border border-border/80 bg-card p-3 shadow-[var(--shadow-soft)] sm:grid-cols-2 lg:grid-cols-4">
           {FOOTER_TIPS.map((tip) => (
-            <div key={tip.title} className="flex items-start gap-3 rounded-xl px-2 py-2">
+            <div key={tip.title} className="flex items-start gap-3 rounded-lg px-2 py-2">
               <span
                 className={cn(
-                  "mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl",
-                  tip.tone,
+                  "mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground",
                 )}
               >
-                <tip.icon className="h-4 w-4" strokeWidth={2.25} />
+                <tip.icon className="h-4 w-4" strokeWidth={1.5} />
               </span>
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-foreground">{tip.title}</div>
+                <div className="text-sm font-medium text-foreground">{tip.title}</div>
                 <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{tip.body}</p>
               </div>
             </div>

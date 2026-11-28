@@ -105,7 +105,7 @@ function BusinessBadge({ types }: { types?: string[] }) {
 
 function StatusBadges({ m }: { m: ManagerListItem }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-wrap items-center gap-2">
       {m.invite_status === "pending" ? (
         <TooltipProvider delayDuration={150}>
           <Tooltip>
@@ -281,7 +281,7 @@ export function ManagersList({
     return (
       <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading managers">
         {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-14 w-full rounded-xl" />
+          <Skeleton key={i} className="h-14 w-full rounded-lg" />
         ))}
       </div>
     );
@@ -292,11 +292,11 @@ export function ManagersList({
       <div className="flex flex-col items-center justify-center gap-4 py-20 text-center">
         <div
           role="alert"
-          className="max-w-md rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="max-w-md rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {error}
         </div>
-        <Button type="button" variant="outline" className="rounded-xl" onClick={retry}>
+        <Button type="button" variant="outline" className="rounded-lg" onClick={retry}>
           <RefreshCw className="mr-2 h-4 w-4" /> Try again
         </Button>
       </div>
@@ -309,7 +309,7 @@ export function ManagersList({
         <UserCog className="h-10 w-10 opacity-40" />
         <p className="font-medium text-foreground">No managers yet</p>
         {onAdd && (
-          <Button type="button" className="rounded-xl" onClick={onAdd}>
+          <Button type="button" className="rounded-lg" onClick={onAdd}>
             <UserPlus className="mr-2 h-4 w-4" /> Add manager
           </Button>
         )}
@@ -322,7 +322,7 @@ export function ManagersList({
       {/* Desktop table */}
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
-          <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
+          <thead className="bg-muted/30 text-xs text-muted-foreground">
             <tr>
               <th className="px-4 py-3 text-left font-medium">Manager</th>
               <th className="px-4 py-3 text-left font-medium">Phone</th>
@@ -409,7 +409,7 @@ export function ManagersList({
               setPage(1);
             }}
           >
-            <SelectTrigger className="h-8 w-[110px] rounded-xl text-xs" aria-label="Rows per page">
+            <SelectTrigger className="h-8 w-28 rounded-lg text-xs" aria-label="Rows per page">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -425,7 +425,7 @@ export function ManagersList({
           <Button
             variant="outline"
             size="sm"
-            className="h-8 rounded-xl"
+            className="h-8 rounded-lg"
             disabled={safePage === 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
@@ -437,7 +437,7 @@ export function ManagersList({
           <Button
             variant="outline"
             size="sm"
-            className="h-8 rounded-xl"
+            className="h-8 rounded-lg"
             disabled={safePage === totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
           >
@@ -479,7 +479,7 @@ export function ManagersList({
           {inUse && (
             <div
               role="alert"
-              className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
             >
               {MANAGER_IN_USE_MESSAGE}
             </div>

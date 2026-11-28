@@ -200,7 +200,7 @@ export function HallBookingDrawer({
                 <HallRefundBadge status={b.refund_status} />
               </div>
 
-              <dl className="divide-y divide-border rounded-xl border border-border px-4">
+              <dl className="divide-y divide-border rounded-lg border border-border px-4">
                 <Row label="Hall">{b.hall?.name}</Row>
                 <Row label="Event date">{formatDay(b.booking_date)}</Row>
                 <Row label="Slot">
@@ -216,7 +216,7 @@ export function HallBookingDrawer({
                     href={`tel:${b.contact_phone}`}
                     className="inline-flex items-center gap-1 text-primary hover:underline"
                   >
-                    <Phone className="h-3.5 w-3.5" />
+                    <Phone className="h-4 w-4" />
                     {b.contact_phone}
                   </a>
                 </Row>
@@ -235,9 +235,7 @@ export function HallBookingDrawer({
 
               {b.note && (
                 <div>
-                  <div className="text-xs font-medium uppercase text-muted-foreground">
-                    Customer note
-                  </div>
+                  <div className="text-xs font-medium text-muted-foreground">Customer note</div>
                   <p className="mt-1 whitespace-pre-wrap text-sm">{b.note}</p>
                 </div>
               )}
@@ -259,16 +257,14 @@ export function HallBookingDrawer({
                     disabled={busy || !noteDirty}
                     onClick={() => void saveNote()}
                   >
-                    {busy && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
+                    {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Save note
                   </Button>
                 </div>
               )}
               {!showActions && b.admin_note && (
                 <div>
-                  <div className="text-xs font-medium uppercase text-muted-foreground">
-                    Admin note
-                  </div>
+                  <div className="text-xs font-medium text-muted-foreground">Admin note</div>
                   <p className="mt-1 whitespace-pre-wrap text-sm">{b.admin_note}</p>
                 </div>
               )}
@@ -370,7 +366,7 @@ export function HallBookingDrawer({
             <AlertDialogTitle>Reject this booking?</AlertDialogTitle>
             <AlertDialogDescription>Advance will be refunded.</AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="reject-reason">Reason *</Label>
             <Textarea
               id="reject-reason"

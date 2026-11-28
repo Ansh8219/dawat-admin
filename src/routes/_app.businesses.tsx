@@ -44,27 +44,23 @@ function typeLabel(type: string): string {
 
 function themeFor(type: string): {
   tint: string;
-  accent: string;
   ring: string;
 } {
   const panel = businessTypeToPanel(type);
   if (panel === "bakery") {
     return {
       tint: "bg-amber-500/15 text-amber-700",
-      accent: "from-amber-500/20 via-orange-400/5 to-transparent",
       ring: "border-amber-500/25",
     };
   }
   if (panel === "banquet") {
     return {
-      tint: "bg-violet-500/15 text-violet-700",
-      accent: "from-violet-500/20 via-purple-300/5 to-transparent",
-      ring: "border-violet-500/25",
+      tint: "bg-info/15 text-info",
+      ring: "border-info/25",
     };
   }
   return {
     tint: "bg-primary/15 text-primary",
-    accent: "from-primary/20 via-rose-400/5 to-transparent",
     ring: "border-primary/25",
   };
 }
@@ -153,7 +149,7 @@ function BusinessesPage() {
         action={
           <Button
             variant="outline"
-            className="gap-2 rounded-xl"
+            className="gap-2 rounded-lg"
             disabled={loading}
             onClick={() => void load()}
           >
@@ -170,10 +166,10 @@ function BusinessesPage() {
           </div>
         ) : loadError ? (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
-            <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {loadError}
             </div>
-            <Button variant="outline" className="rounded-xl" onClick={() => void load()}>
+            <Button variant="outline" className="rounded-lg" onClick={() => void load()}>
               Try again
             </Button>
           </div>
@@ -262,7 +258,7 @@ function SummaryStat({
           </div>
           <div className="mt-1 text-xs text-muted-foreground">{hint}</div>
         </div>
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-muted text-muted-foreground">
+        <span className="grid h-9 w-9 place-items-center rounded-lg bg-muted text-muted-foreground">
           {icon}
         </span>
       </div>
@@ -292,13 +288,6 @@ function BusinessOverviewCard({
     <article
       className={cn("card-elevated relative flex flex-col overflow-hidden border", theme.ring)}
     >
-      <div
-        className={cn(
-          "pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b",
-          theme.accent,
-        )}
-      />
-
       <div className="relative flex flex-col gap-4 p-5">
         <div className="flex items-start gap-3">
           {business.image ? (
@@ -310,7 +299,7 @@ function BusinessOverviewCard({
           ) : (
             <div
               className={cn(
-                "grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-lg font-bold",
+                "grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-lg font-semibold",
                 theme.tint,
               )}
             >
@@ -320,18 +309,18 @@ function BusinessOverviewCard({
           <div className="min-w-0 flex-1">
             <div className="truncate text-lg font-semibold tracking-tight">{business.name}</div>
             <div className="mt-0.5 text-xs capitalize text-muted-foreground">{label}</div>
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-2 flex flex-wrap gap-2">
               <StatusBadge status={open ? "Active" : "Inactive"} />
               <OrderingStatusBadges business={{ ...business, type: String(business.type) }} />
               {ready ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success/10 px-2.5 py-0.5 text-xs font-medium text-success">
+                <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success/10 px-3 py-0.5 text-xs font-medium text-success">
                   <CheckCircle2 className="h-3 w-3" /> Invoice ready
                 </span>
               ) : (
                 <Link
                   to="/settings"
                   search={{ tab: "businesses" }}
-                  className="inline-flex max-w-full items-center gap-1 rounded-full border border-warning/40 bg-warning/15 px-2.5 py-0.5 text-xs font-medium text-warning hover:bg-warning/25"
+                  className="inline-flex max-w-full items-center gap-1 rounded-full border border-warning/40 bg-warning/15 px-3 py-0.5 text-xs font-medium text-warning hover:bg-warning/25"
                 >
                   <AlertTriangle className="h-3 w-3 shrink-0" />
                   <span className="truncate">Invoice details incomplete</span>
@@ -343,7 +332,7 @@ function BusinessOverviewCard({
 
         {!banquet && (
           <div className="space-y-2">
-            <div className="flex items-center gap-1.5 text-sm">
+            <div className="flex items-center gap-2 text-sm">
               <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
               {hasRating ? (
                 <span className="font-semibold">
@@ -375,11 +364,11 @@ function BusinessOverviewCard({
           <div className="mb-2 flex items-center justify-between gap-2">
             <div className="text-xs font-semibold">Invoice details</div>
             {business.invoice_prefix ? (
-              <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+              <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
                 {business.invoice_prefix}
               </span>
             ) : (
-              <span className="text-[10px] text-muted-foreground">No prefix</span>
+              <span className="text-[11px] text-muted-foreground">No prefix</span>
             )}
           </div>
 
@@ -387,7 +376,7 @@ function BusinessOverviewCard({
             <Link
               to="/settings"
               search={{ tab: "businesses" }}
-              className="mb-3 block rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning hover:bg-warning/15"
+              className="mb-3 block rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning hover:bg-warning/15"
             >
               <span className="font-semibold">Invoice details incomplete</span>
               {missing.length > 0 ? (
@@ -399,7 +388,7 @@ function BusinessOverviewCard({
             </Link>
           )}
 
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-xs">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-xs">
             <dt className="text-muted-foreground">Legal name</dt>
             <dd className="truncate font-medium">{business.legal_name || "—"}</dd>
             <dt className="text-muted-foreground">GSTIN</dt>
@@ -410,7 +399,7 @@ function BusinessOverviewCard({
         </div>
 
         <div className="mt-auto flex flex-wrap gap-2 pt-1">
-          <Button asChild className="rounded-xl">
+          <Button asChild className="rounded-lg">
             <Link to="/settings" search={{ tab: "businesses" }}>
               Edit invoice details
             </Link>

@@ -319,7 +319,7 @@ export function CampaignForm({
               maxLength={255}
               onChange={(e) => set("name", e.target.value)}
               placeholder="Weekend biryani promo"
-              className="rounded-xl"
+              className="rounded-lg"
             />
             <Hint>Only visible to admins.</Hint>
           </Field>
@@ -330,7 +330,7 @@ export function CampaignForm({
               maxLength={255}
               onChange={(e) => set("title", e.target.value)}
               placeholder="Hi {name}, weekend offer!"
-              className="rounded-xl"
+              className="rounded-lg"
             />
           </Field>
           <Field label="Message" error={errors.body} htmlFor="c-body">
@@ -340,7 +340,7 @@ export function CampaignForm({
               maxLength={2000}
               onChange={(e) => set("body", e.target.value)}
               placeholder="Use {offer_code} for {offer_title}"
-              className="min-h-[96px] rounded-xl"
+              className="min-h-[96px] rounded-lg"
             />
             <Hint>
               Placeholders: <code>{"{name}"}</code>, <code>{"{offer_title}"}</code>,{" "}
@@ -354,10 +354,10 @@ export function CampaignForm({
                 <img
                   src={previewImage}
                   alt="Campaign"
-                  className="h-16 w-16 rounded-xl border border-border object-cover"
+                  className="h-16 w-16 rounded-lg border border-border object-cover"
                 />
               ) : (
-                <div className="grid h-16 w-16 place-items-center rounded-xl border border-dashed border-border text-muted-foreground">
+                <div className="grid h-16 w-16 place-items-center rounded-lg border border-dashed border-border text-muted-foreground">
                   <ImagePlus className="h-5 w-5" />
                 </div>
               )}
@@ -393,7 +393,7 @@ export function CampaignForm({
               onValueChange={(v) => set("offer_id", v === NO_OFFER ? "" : v)}
               disabled={offersLoading}
             >
-              <SelectTrigger className="rounded-xl">
+              <SelectTrigger className="rounded-lg">
                 <SelectValue placeholder={offersLoading ? "Loading offers…" : "No offer"} />
               </SelectTrigger>
               <SelectContent>
@@ -416,7 +416,7 @@ export function CampaignForm({
                 value={form.audience_type}
                 onValueChange={(v) => set("audience_type", v as CampaignAudienceType)}
               >
-                <SelectTrigger className="rounded-xl">
+                <SelectTrigger className="rounded-lg">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -437,14 +437,14 @@ export function CampaignForm({
                   max={3650}
                   value={form.audience_days}
                   onChange={(e) => set("audience_days", e.target.value)}
-                  className="rounded-xl"
+                  className="rounded-lg"
                 />
               </Field>
             )}
           </div>
           <Hint>{audienceOpt.help}</Hint>
           <div
-            className="flex items-center gap-2 rounded-xl bg-muted/50 px-3 py-2 text-sm"
+            className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-sm"
             aria-live="polite"
           >
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -452,7 +452,7 @@ export function CampaignForm({
               <span className="text-muted-foreground">Enter the number of days to estimate.</span>
             ) : audienceLoading ? (
               <span className="flex items-center gap-2 text-muted-foreground">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Estimating audience…
+                <Loader2 className="h-4 w-4 animate-spin" /> Estimating audience…
               </span>
             ) : audienceError ? (
               <span className="text-destructive">{audienceError}</span>
@@ -464,20 +464,20 @@ export function CampaignForm({
               </span>
             ) : null}
           </div>
-          <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <p className="flex items-start gap-2 text-xs text-muted-foreground">
+            <Info className="mt-0.5 h-4 w-4 shrink-0" />
             Each customer receives at most one campaign per rolling 24 hours, so customers who got a
             campaign in the last 24h are skipped and the real number sent can be lower.
           </p>
         </Section>
 
-        <p className="flex items-start gap-1.5 rounded-xl border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <p className="flex items-start gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" />
           Sent as an in-app notification and push to the customer app.
         </p>
 
         <Section title="When to send">
-          <div className="inline-flex rounded-xl border border-border p-1" role="radiogroup">
+          <div className="inline-flex rounded-lg border border-border p-1" role="radiogroup">
             {(
               [
                 ["now", "Send now"],
@@ -491,7 +491,7 @@ export function CampaignForm({
                 aria-checked={form.mode === value}
                 onClick={() => set("mode", value)}
                 className={cn(
-                  "rounded-lg px-4 py-1.5 text-sm font-medium transition-colors",
+                  "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
                   form.mode === value
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground",
@@ -508,7 +508,7 @@ export function CampaignForm({
                 type="datetime-local"
                 value={form.scheduled_at}
                 onChange={(e) => set("scheduled_at", e.target.value)}
-                className="max-w-xs rounded-xl"
+                className="max-w-xs rounded-lg"
               />
               <Hint>Must be in the future.</Hint>
             </Field>
@@ -518,7 +518,7 @@ export function CampaignForm({
         </Section>
 
         <div className="flex items-center gap-3">
-          <Button onClick={onSubmit} disabled={saving} className="rounded-xl">
+          <Button onClick={onSubmit} disabled={saving} className="rounded-lg">
             {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {editing ? "Save changes" : form.mode === "now" ? "Send campaign" : "Schedule campaign"}
           </Button>
@@ -541,7 +541,7 @@ export function CampaignForm({
 
       <aside className="lg:sticky lg:top-4 lg:self-start">
         <div className="rounded-2xl border border-border bg-card p-4">
-          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
             <Smartphone className="h-4 w-4" /> Push preview
           </div>
           <div className="rounded-2xl bg-muted/60 p-3">
@@ -558,7 +558,7 @@ export function CampaignForm({
               <img
                 src={previewImage}
                 alt=""
-                className="mt-3 max-h-40 w-full rounded-xl object-cover"
+                className="mt-3 max-h-40 w-full rounded-lg object-cover"
               />
             )}
           </div>
@@ -592,9 +592,7 @@ export function CampaignForm({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        {title}
-      </h2>
+      <h2 className="text-sm font-semibold text-muted-foreground">{title}</h2>
       {children}
     </section>
   );
@@ -612,7 +610,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {error && <p className="text-xs text-destructive">{error}</p>}

@@ -270,7 +270,7 @@ function HallEnquiriesPage() {
                 <Chip key={s} active={status === s} onClick={() => setSearch({ status: s })}>
                   {HALL_ENQUIRY_STATUS_LABELS[s]}
                   {s === "new" && newCount != null && newCount > 0 && (
-                    <span className="ml-1.5 rounded-full bg-destructive px-1.5 py-px text-[10px] font-semibold leading-none text-destructive-foreground">
+                    <span className="ml-2 rounded-full bg-destructive px-2 py-px text-[11px] font-semibold leading-none text-destructive-foreground">
                       {newCount > 99 ? "99+" : newCount}
                     </span>
                   )}
@@ -281,7 +281,7 @@ function HallEnquiriesPage() {
             {loading && !data ? (
               <div className="space-y-2">
                 {[0, 1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-28 w-full rounded-xl" />
+                  <Skeleton key={i} className="h-28 w-full rounded-lg" />
                 ))}
               </div>
             ) : error ? (
@@ -326,7 +326,7 @@ function HallEnquiriesPage() {
                       value={String(pageSize)}
                       onValueChange={(v) => setSearch({ page_size: Number(v) })}
                     >
-                      <SelectTrigger className="w-[110px]" aria-label="Rows per page">
+                      <SelectTrigger className="w-28" aria-label="Rows per page">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -443,7 +443,7 @@ function EnquiryCard({
             href={`tel:${e.phone}`}
             className="mt-1 inline-flex items-center gap-1 text-sm text-primary hover:underline"
           >
-            <Phone className="h-3.5 w-3.5" /> {e.phone}
+            <Phone className="h-4 w-4" /> {e.phone}
           </a>
         </div>
         <div className="text-xs text-muted-foreground">{formatTimestamp(e.created_at)}</div>
@@ -481,10 +481,10 @@ function EnquiryCard({
           {reviewable && (
             <>
               <Button size="sm" disabled={busy} onClick={onApprove}>
-                <Check className="mr-1.5 h-4 w-4" /> Approve
+                <Check className="mr-2 h-4 w-4" /> Approve
               </Button>
               <Button size="sm" variant="destructive" disabled={busy} onClick={onReject}>
-                <X className="mr-1.5 h-4 w-4" /> Reject
+                <X className="mr-2 h-4 w-4" /> Reject
               </Button>
             </>
           )}
@@ -556,7 +556,7 @@ function RejectDialog({
               </button>
             ))}
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="enquiry-reject-reason">
               Reason for rejection (shown to the customer)
             </Label>

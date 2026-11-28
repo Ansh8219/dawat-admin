@@ -39,7 +39,7 @@ export function CrossBusinessStrip() {
         return (
           <div
             key={b.business_public_id}
-            className="flex items-center gap-2 px-4 py-1.5 text-xs sm:px-6"
+            className="flex items-center gap-2 px-4 py-2 text-xs sm:px-6"
             role="status"
           >
             <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
@@ -52,7 +52,7 @@ export function CrossBusinessStrip() {
             <Button
               size="sm"
               variant="outline"
-              className="h-7 shrink-0 gap-1 rounded-lg border-destructive/30 bg-background px-2.5 text-xs"
+              className="h-7 shrink-0 gap-1 rounded-lg border-destructive/30 bg-background px-3 text-xs"
               onClick={() =>
                 void goTo({
                   businessPublicId: b.business_public_id,
@@ -71,7 +71,7 @@ export function CrossBusinessStrip() {
               title="Hide until something new arrives"
               onClick={() => setDismissed((prev) => new Set(prev).add(signature(b)))}
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
             </Button>
           </div>
         );

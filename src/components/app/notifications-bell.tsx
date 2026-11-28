@@ -128,7 +128,7 @@ export function NotificationsBell() {
         <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
           <Bell className="h-4 w-4" />
           {badge && (
-            <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold leading-none text-primary-foreground">
+            <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold leading-none text-primary-foreground">
               {badge}
             </span>
           )}
@@ -151,16 +151,16 @@ export function NotificationsBell() {
             onClick={() => void readAll.mutateAsync()}
           >
             {readAll.isPending ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <CheckCheck className="h-3.5 w-3.5" />
+              <CheckCheck className="h-4 w-4" />
             )}
             Mark all read
           </Button>
         </div>
 
         {businessTabs.length > 1 && (
-          <div className="flex gap-1 overflow-x-auto border-b px-2 py-1.5">
+          <div className="flex gap-1 overflow-x-auto border-b px-2 py-2">
             {(["all", ...businessTabs] as BellTab[]).map((t) => {
               const active = tab === t;
               const count = t === "all" ? totalUnread : (byBusiness?.[t] ?? 0);
@@ -172,7 +172,7 @@ export function NotificationsBell() {
                   type="button"
                   onClick={() => setTab(t)}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                    "inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors",
                     active
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -182,7 +182,7 @@ export function NotificationsBell() {
                   {count > 0 && (
                     <span
                       className={cn(
-                        "rounded-full px-1.5 text-[9px] font-bold",
+                        "rounded-full px-2 text-[11px] font-semibold",
                         active
                           ? "bg-primary-foreground/25"
                           : "bg-destructive text-destructive-foreground",
@@ -220,21 +220,21 @@ export function NotificationsBell() {
                   key={n.public_id}
                   type="button"
                   className={cn(
-                    "flex w-full items-start gap-2.5 border-b p-3 text-left text-sm transition-colors hover:bg-muted/40",
+                    "flex w-full items-start gap-3 border-b p-3 text-left text-sm transition-colors hover:bg-muted/40",
                     !n.is_read && "bg-primary/5",
                   )}
                   onClick={() => void onRowClick(n)}
                 >
                   <span
                     className={cn(
-                      "mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl",
+                      "mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg",
                       !n.is_read ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground",
                     )}
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <Icon className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex items-center gap-2">
                       <span className="truncate font-medium">{n.title}</span>
                       {!n.is_read && (
                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
@@ -243,7 +243,7 @@ export function NotificationsBell() {
                     <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">
                       {n.message}
                     </span>
-                    <span className="mt-1 block text-[10px] text-muted-foreground">
+                    <span className="mt-1 block text-[11px] text-muted-foreground">
                       {[
                         tab === "all" ? businessTag(n.business_type) : "",
                         notificationTypeLabel(n.type),

@@ -16,7 +16,7 @@ function NewCampaignPage() {
       <div className="max-w-6xl space-y-4 p-4 sm:p-6 lg:p-8">
         <Button asChild variant="ghost" size="sm" className="-ml-2">
           <Link to="/campaigns">
-            <ArrowLeft className="mr-1.5 h-4 w-4" /> All campaigns
+            <ArrowLeft className="mr-2 h-4 w-4" /> All campaigns
           </Link>
         </Button>
         <CampaignForm />

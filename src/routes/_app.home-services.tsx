@@ -326,8 +326,8 @@ function HomeServicesPage() {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <span className="inline-flex">
-                    <Button type="button" className="rounded-xl pointer-events-none" disabled>
-                      <Plus className="mr-1.5 h-4 w-4" />
+                    <Button type="button" className="rounded-lg pointer-events-none" disabled>
+                      <Plus className="mr-2 h-4 w-4" />
                       Add service
                     </Button>
                   </span>
@@ -338,8 +338,8 @@ function HomeServicesPage() {
               </Tooltip>
             </TooltipProvider>
           ) : (
-            <Button type="button" onClick={openCreate} className="rounded-xl" disabled={loading}>
-              <Plus className="mr-1.5 h-4 w-4" />
+            <Button type="button" onClick={openCreate} className="rounded-lg" disabled={loading}>
+              <Plus className="mr-2 h-4 w-4" />
               Add service
             </Button>
           )
@@ -349,7 +349,7 @@ function HomeServicesPage() {
       <div className="flex flex-1 flex-col gap-4 p-4 sm:p-6 lg:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Select value={activeFilter} onValueChange={(v) => setActiveFilter(v as ActiveFilter)}>
-            <SelectTrigger className="h-9 w-[180px] rounded-xl bg-card">
+            <SelectTrigger className="h-9 w-[180px] rounded-lg bg-card">
               <SelectValue placeholder="Filter" />
             </SelectTrigger>
             <SelectContent>
@@ -377,7 +377,7 @@ function HomeServicesPage() {
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-xl"
+                className="rounded-lg"
                 onClick={() => void refresh({ showLoading: true })}
               >
                 Retry
@@ -391,7 +391,7 @@ function HomeServicesPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-sm">
                 <thead>
-                  <tr className="border-b border-border/80 bg-muted/40 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <tr className="border-b border-border/80 bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
                     <th className="px-4 py-3">Image</th>
                     <th className="px-4 py-3">Name</th>
                     <th className="px-4 py-3">Key</th>
@@ -407,7 +407,7 @@ function HomeServicesPage() {
                       className="border-b border-border/60 last:border-0 hover:bg-muted/30"
                     >
                       <td className="px-4 py-3">
-                        <div className="h-12 w-12 overflow-hidden rounded-xl border border-border/70 bg-muted">
+                        <div className="h-12 w-12 overflow-hidden rounded-lg border border-border/70 bg-muted">
                           {item.image ? (
                             <img
                               src={item.image}
@@ -415,7 +415,7 @@ function HomeServicesPage() {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <div className="grid h-full place-items-center text-[10px] text-muted-foreground">
+                            <div className="grid h-full place-items-center text-[11px] text-muted-foreground">
                               N/A
                             </div>
                           )}
@@ -430,7 +430,7 @@ function HomeServicesPage() {
                         ) : null}
                       </td>
                       <td className="px-4 py-3">
-                        <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs">
+                        <code className="rounded-md bg-muted px-2 py-0.5 font-mono text-xs">
                           {item.key}
                         </code>
                       </td>
@@ -453,14 +453,14 @@ function HomeServicesPage() {
                           items={[
                             {
                               label: "Edit",
-                              icon: <Pencil className="mr-2 h-3.5 w-3.5" />,
+                              icon: <Pencil className="mr-2 h-4 w-4" />,
                               onClick: () => openEdit(item),
                             },
                             { separator: true, label: "", onClick: () => {} },
                             {
                               label: "Delete",
                               destructive: true,
-                              icon: <Trash2 className="mr-2 h-3.5 w-3.5" />,
+                              icon: <Trash2 className="mr-2 h-4 w-4" />,
                               onClick: () => setDeleteTarget(item),
                             },
                           ]}
@@ -487,18 +487,18 @@ function HomeServicesPage() {
           </SheetHeader>
 
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="hs-name">Name</Label>
               <Input
                 id="hs-name"
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder="Bakery"
-                className="rounded-xl"
+                className="rounded-lg"
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="hs-key">Key</Label>
               <Input
                 id="hs-key"
@@ -510,38 +510,38 @@ function HomeServicesPage() {
                   }))
                 }
                 placeholder="bakery"
-                className="rounded-xl font-mono text-sm"
+                className="rounded-lg font-mono text-sm"
               />
               <p className="text-[11px] text-muted-foreground">
                 Unique slug for app routing later. Pattern: <code>^[a-z][a-z0-9_]*$</code>
               </p>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="hs-description">Description</Label>
               <Textarea
                 id="hs-description"
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
                 placeholder="Optional short description"
-                className="min-h-[80px] rounded-xl"
+                className="min-h-[80px] rounded-lg"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="hs-sort">Sort order</Label>
                 <Input
                   id="hs-sort"
                   type="number"
                   value={form.sort_order}
                   onChange={(e) => setForm((f) => ({ ...f, sort_order: e.target.value }))}
-                  className="rounded-xl"
+                  className="rounded-lg"
                 />
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label>Active</Label>
-                <div className="flex h-9 items-center gap-2 rounded-xl border border-input px-3">
+                <div className="flex h-9 items-center gap-2 rounded-lg border border-input px-3">
                   <Switch
                     checked={form.is_active}
                     onCheckedChange={(checked) => setForm((f) => ({ ...f, is_active: checked }))}
@@ -553,7 +553,7 @@ function HomeServicesPage() {
               </div>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label>
                 Image{" "}
                 {editing ? (
@@ -564,7 +564,7 @@ function HomeServicesPage() {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-xl border border-dashed border-border bg-muted/30 p-3 text-left transition-colors hover:bg-muted/50",
+                  "flex w-full items-center gap-3 rounded-lg border border-dashed border-border bg-muted/30 p-3 text-left transition-colors hover:bg-muted/50",
                 )}
               >
                 <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-lg border border-border/70 bg-card">
@@ -596,7 +596,7 @@ function HomeServicesPage() {
             <Button
               type="button"
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               disabled={saving}
               onClick={() => setSheetOpen(false)}
             >
@@ -604,7 +604,7 @@ function HomeServicesPage() {
             </Button>
             <Button
               type="button"
-              className="rounded-xl"
+              className="rounded-lg"
               disabled={saving}
               onClick={() => void saveForm()}
             >

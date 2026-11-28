@@ -111,13 +111,13 @@ export function InvoiceEditor({
       {error && (
         <div
           role="alert"
-          className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
         >
           {error}
         </div>
       )}
 
-      <div className="mt-4 divide-y rounded-xl border">
+      <div className="mt-4 divide-y rounded-lg border">
         {invoice.lines.map((line) => {
           const isDelivery = line.line_type === "delivery";
           const current = qty[line.position] ?? line.quantity;
@@ -252,11 +252,11 @@ export function InvoiceEditor({
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="ghost" className="rounded-xl" disabled={saving} onClick={onCancel}>
+          <Button variant="ghost" className="rounded-lg" disabled={saving} onClick={onCancel}>
             Cancel
           </Button>
           <Button
-            className="gap-2 rounded-xl"
+            className="gap-2 rounded-lg"
             disabled={!canSave}
             onClick={() => setConfirmOpen(true)}
           >

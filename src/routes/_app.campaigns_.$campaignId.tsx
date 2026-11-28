@@ -136,14 +136,14 @@ function CampaignDetailPage() {
         action={
           campaign && isScheduled ? (
             <div className="flex gap-2">
-              <Button asChild variant="outline" className="rounded-xl">
+              <Button asChild variant="outline" className="rounded-lg">
                 <Link to="/campaigns/$campaignId/edit" params={{ campaignId: campaign.id }}>
                   <Pencil className="mr-2 h-4 w-4" /> Edit
                 </Link>
               </Button>
               <Button
                 variant="outline"
-                className="rounded-xl text-destructive"
+                className="rounded-lg text-destructive"
                 onClick={() => setConfirmCancel(true)}
               >
                 <XCircle className="mr-2 h-4 w-4" /> Cancel
@@ -155,7 +155,7 @@ function CampaignDetailPage() {
       <div className="max-w-5xl space-y-6 p-4 sm:p-6 lg:p-8">
         <Button asChild variant="ghost" size="sm" className="-ml-2">
           <Link to="/campaigns">
-            <ArrowLeft className="mr-1.5 h-4 w-4" /> All campaigns
+            <ArrowLeft className="mr-2 h-4 w-4" /> All campaigns
           </Link>
         </Button>
 
@@ -245,7 +245,7 @@ function Overview({ campaign: c }: { campaign: Campaign }) {
           <Counter label="Skipped" value={c.skipped_count} />
         </div>
         {(c.status === "sending" || (c.status === "scheduled" && c.total_recipients > 0)) && (
-          <div className="mt-4 space-y-1.5">
+          <div className="mt-4 space-y-2">
             <Progress value={pct} aria-label="Sending progress" />
             <p className="text-xs text-muted-foreground">
               {done} of {c.total_recipients} processed · updating every 5 seconds
@@ -260,13 +260,11 @@ function Overview({ campaign: c }: { campaign: Campaign }) {
       </div>
 
       <div className="rounded-2xl border border-border bg-card p-5">
-        <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Message
-        </div>
+        <div className="mb-2 text-xs font-semibold text-muted-foreground">Message</div>
         <div className="font-medium">{c.title}</div>
         <div className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{c.body}</div>
         {c.image_url && (
-          <img src={c.image_url} alt="" className="mt-3 max-h-48 rounded-xl object-cover" />
+          <img src={c.image_url} alt="" className="mt-3 max-h-48 rounded-lg object-cover" />
         )}
       </div>
     </>

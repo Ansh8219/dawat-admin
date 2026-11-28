@@ -68,10 +68,10 @@ export function OptionsDialog({
         </DialogHeader>
         {item.variants.length > 0 && (
           <div>
-            <div className="mb-1.5 text-xs font-semibold uppercase text-muted-foreground">
+            <div className="mb-2 text-xs font-semibold text-muted-foreground">
               Variant <span className="text-destructive">*</span>
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               {item.variants.map((v) => (
                 <button
                   key={v.name}
@@ -92,7 +92,7 @@ export function OptionsDialog({
           const err = groupError(g);
           return (
             <div key={g.name}>
-              <div className="mb-1.5 flex items-center justify-between text-xs font-semibold uppercase text-muted-foreground">
+              <div className="mb-2 flex items-center justify-between text-xs font-semibold text-muted-foreground">
                 <span>
                   {g.name}
                   {g.min_select > 0 && <span className="text-destructive"> *</span>}
@@ -103,7 +103,7 @@ export function OptionsDialog({
                     : `Min ${g.min_select}`}
                 </span>
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 {g.options.map((o) => {
                   const on = (chosen[g.name] ?? []).includes(o.name);
                   return (
@@ -128,7 +128,7 @@ export function OptionsDialog({
           );
         })}
         <Button
-          className="rounded-xl"
+          className="rounded-lg"
           disabled={invalid}
           onClick={() => onConfirm(item, variant, addons)}
         >

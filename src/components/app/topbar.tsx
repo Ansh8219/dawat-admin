@@ -77,7 +77,7 @@ export function TopBar({ onMenu }: { onMenu?: () => void }) {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder={`Search ${meta.label.toLowerCase()}…`}
-            className="w-full rounded-xl border-border/70 bg-muted/40 pl-9"
+            className="w-full rounded-lg border-border/70 bg-muted/40 pl-9"
             value={searchQ}
             onChange={(e) => setSearchQ(e.target.value)}
             onKeyDown={(e) => {
@@ -94,17 +94,19 @@ export function TopBar({ onMenu }: { onMenu?: () => void }) {
             <PanelSwitcher label={meta.label} gst={meta.gst} />
           ) : (
             <>
-              <div className="hidden items-center gap-2 rounded-xl border border-border/70 bg-muted/30 px-3 py-1.5 sm:flex">
+              <div className="hidden items-center gap-2 rounded-lg border border-border/70 bg-muted/30 px-3 py-2 sm:flex">
                 <div>
                   <div className="text-xs font-semibold leading-tight">{meta.label}</div>
-                  <div className="font-mono text-[9px] text-muted-foreground">GST · {meta.gst}</div>
+                  <div className="font-mono text-[11px] text-muted-foreground">
+                    GST · {meta.gst}
+                  </div>
                 </div>
                 <Lock
-                  className="h-3.5 w-3.5 text-muted-foreground"
+                  className="h-4 w-4 text-muted-foreground"
                   aria-label="Limited to this business"
                 />
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-xl border border-border/70 px-2.5 py-1 text-xs font-medium sm:hidden">
+              <span className="inline-flex items-center gap-2 rounded-lg border border-border/70 px-3 py-1 text-xs font-medium sm:hidden">
                 <Lock className="h-3 w-3 text-muted-foreground" />
                 {meta.label}
               </span>
@@ -120,7 +122,7 @@ export function TopBar({ onMenu }: { onMenu?: () => void }) {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-2 rounded-xl border border-border/60 py-1 pr-2 pl-1 transition-colors hover:bg-muted">
+              <button className="flex items-center gap-2 rounded-lg border border-border/60 py-1 pr-2 pl-1 transition-colors hover:bg-muted">
                 <Avatar className="h-8 w-8">
                   <AvatarFallback className="bg-primary/15 text-primary text-xs font-semibold">
                     {initials(displayName)}
@@ -165,9 +167,9 @@ export function TopBar({ onMenu }: { onMenu?: () => void }) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-lg">Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={confirmSignOut}
             >
               Sign out

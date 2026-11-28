@@ -146,27 +146,25 @@ export function AppSidebar({
           )}
         />
         {!collapsed && (
-          <div className="mt-2 w-full rounded-xl bg-primary/10 px-2.5 py-1.5 text-center">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Active panel
-            </div>
-            <div className="text-sm font-bold text-primary">{meta.label}</div>
-            <div className="truncate font-mono text-[9px] text-muted-foreground">
+          <div className="mt-3 w-full rounded-lg bg-muted px-3 py-2 text-center">
+            <div className="text-[11px] font-semibold text-muted-foreground">Active panel</div>
+            <div className="text-sm font-medium text-foreground">{meta.label}</div>
+            <div className="truncate font-mono text-[11px] text-muted-foreground">
               GST · {meta.gst}
             </div>
           </div>
         )}
       </div>
 
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+      <nav className="scrollbar-none flex-1 space-y-6 overflow-y-auto px-3 py-4">
         {filteredNav.map((group) => (
           <div key={group.section}>
             {!collapsed && (
-              <div className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="mb-2 px-2 text-[11px] font-semibold text-muted-foreground">
                 {group.section}
               </div>
             )}
-            <ul className="space-y-1">
+            <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const active =
                   item.to === "/"
@@ -179,21 +177,25 @@ export function AppSidebar({
                       to={item.to}
                       onClick={onNavigate}
                       className={cn(
-                        "group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+                        "group relative flex h-9 items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition-colors",
                         active
-                          ? "bg-primary text-primary-foreground shadow-sm"
+                          ? "bg-sidebar-accent text-sidebar-accent-foreground"
                           : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                         collapsed && "justify-center px-2",
                       )}
                     >
-                      <Icon className="h-[18px] w-[18px] shrink-0" />
+                      <Icon
+                        className={cn(
+                          "h-4 w-4 shrink-0",
+                          active ? "text-primary" : "text-muted-foreground",
+                        )}
+                      />
                       {!collapsed && <span className="truncate">{item.label}</span>}
                       {item.to === "/orders" && newOrderBadge > 0 && (
                         <span
                           className={cn(
-                            "inline-flex min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 py-0.5 text-[10px] font-bold text-destructive-foreground",
+                            "inline-flex min-w-5 items-center justify-center rounded-full bg-destructive px-2 text-[11px] leading-5 font-semibold text-destructive-foreground",
                             collapsed ? "absolute -right-0.5 -top-0.5 min-w-4 px-1" : "ml-auto",
-                            active && "bg-primary-foreground text-primary",
                           )}
                         >
                           {newOrderBadge > 99 ? "99+" : newOrderBadge}
@@ -211,7 +213,7 @@ export function AppSidebar({
       {!mobile && (
         <button
           onClick={toggle}
-          className="m-3 flex items-center justify-center gap-2 rounded-xl border border-sidebar-border py-2 text-xs font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          className="m-3 flex h-9 items-center justify-center gap-2 rounded-lg border border-sidebar-border py-2 text-xs font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         >
           {collapsed ? (
             <ChevronsRight className="h-4 w-4" />

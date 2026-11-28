@@ -286,7 +286,7 @@ function AnalyticsPage() {
         description="Sales, product, inventory, and financial reports."
         action={
           <Button
-            className="gap-2 rounded-xl"
+            className="gap-2 rounded-lg"
             disabled={exporting || rangeInvalid}
             onClick={() => void onExport()}
           >
@@ -302,14 +302,14 @@ function AnalyticsPage() {
 
       <div className="space-y-4 p-4 sm:p-6 lg:p-8">
         <div className="card-elevated flex flex-col gap-3 p-3 lg:flex-row lg:flex-wrap lg:items-end">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {PRESETS.map((p) => (
               <Button
                 key={p.id}
                 type="button"
                 size="sm"
                 variant={activePreset === p.id ? "default" : "outline"}
-                className="rounded-xl"
+                className="rounded-lg"
                 onClick={() => setSearch(presetRange(p.id))}
               >
                 {p.label}
@@ -322,7 +322,7 @@ function AnalyticsPage() {
               <Label className="text-xs text-muted-foreground">From (UTC)</Label>
               <Input
                 type="date"
-                className="mt-1 w-40 rounded-xl"
+                className="mt-1 w-40 rounded-lg"
                 value={range.from}
                 onChange={(e) => setSearch({ from: e.target.value || undefined })}
               />
@@ -332,7 +332,7 @@ function AnalyticsPage() {
               <Label className="text-xs text-muted-foreground">To (UTC)</Label>
               <Input
                 type="date"
-                className="mt-1 w-40 rounded-xl"
+                className="mt-1 w-40 rounded-lg"
                 value={range.to}
                 onChange={(e) => setSearch({ to: e.target.value || undefined })}
               />
@@ -342,8 +342,8 @@ function AnalyticsPage() {
           <div className="min-w-[12rem] flex-1">
             <Label className="text-xs text-muted-foreground">Business</Label>
             {scope.single ? (
-              <div className="mt-1 flex h-10 items-center gap-2 rounded-xl border bg-muted/30 px-3 text-sm">
-                <Lock className="h-3.5 w-3.5 text-muted-foreground" />
+              <div className="mt-1 flex h-10 items-center gap-2 rounded-lg border bg-muted/30 px-3 text-sm">
+                <Lock className="h-4 w-4 text-muted-foreground" />
                 {businesses.find((b) => b.type === scope.single)?.name ??
                   BUSINESS_TYPE_LABELS[scope.single]}
               </div>
@@ -354,7 +354,7 @@ function AnalyticsPage() {
                   setSearch({ business: value === "all" ? undefined : value })
                 }
               >
-                <SelectTrigger className="mt-1 rounded-xl">
+                <SelectTrigger className="mt-1 rounded-lg">
                   <SelectValue placeholder="All businesses" />
                 </SelectTrigger>
                 <SelectContent>
@@ -371,13 +371,13 @@ function AnalyticsPage() {
         </div>
 
         {rangeInvalid && (
-          <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             Start date must be on or before end date.
           </div>
         )}
 
         <Tabs value={tab} onValueChange={(value) => setSearch({ tab: value as AnalyticsTab })}>
-          <TabsList className="h-auto flex-wrap rounded-xl">
+          <TabsList className="h-auto flex-wrap rounded-lg">
             <TabsTrigger value="sales">Sales</TabsTrigger>
             <TabsTrigger value="products">Products</TabsTrigger>
             <TabsTrigger value="inventory">Inventory</TabsTrigger>
@@ -438,7 +438,7 @@ function QueryState({
         <p className="text-sm text-destructive">
           {error instanceof ApiError ? error.message : "Unable to load analytics."}
         </p>
-        <Button variant="outline" className="gap-2 rounded-xl" onClick={onRetry}>
+        <Button variant="outline" className="gap-2 rounded-lg" onClick={onRetry}>
           <RefreshCw className="h-4 w-4" /> Try again
         </Button>
       </div>
@@ -471,15 +471,13 @@ function Kpi({
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-soft">
       <div className="flex items-start justify-between gap-2">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-          {label}
-        </div>
+        <div className="text-[11px] font-semibold text-muted-foreground">{label}</div>
         {tip ? (
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
                 <button type="button" className="text-muted-foreground hover:text-foreground">
-                  <Info className="h-3.5 w-3.5" />
+                  <Info className="h-4 w-4" />
                 </button>
               </TooltipTrigger>
               <TooltipContent className="max-w-xs">{tip}</TooltipContent>
@@ -487,7 +485,7 @@ function Kpi({
           </TooltipProvider>
         ) : null}
       </div>
-      <div className="mt-2 text-2xl font-bold tracking-tight">{value}</div>
+      <div className="mt-2 text-2xl font-semibold tracking-tight">{value}</div>
       {hint ? <div className="mt-1 text-[11px] text-muted-foreground">{hint}</div> : null}
     </div>
   );
@@ -507,7 +505,7 @@ function ChartCard({
   return (
     <section className={cn("rounded-2xl border bg-card p-4 shadow-soft", className)}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-bold">{title}</h2>
+        <h2 className="text-sm font-semibold">{title}</h2>
         {action}
       </div>
       {children}
@@ -517,7 +515,7 @@ function ChartCard({
 
 function EmptyChart({ label = "No sales in this period" }: { label?: string }) {
   return (
-    <div className="flex h-56 items-center justify-center rounded-xl border border-dashed text-xs text-muted-foreground">
+    <div className="flex h-56 items-center justify-center rounded-lg border border-dashed text-xs text-muted-foreground">
       {label}
     </div>
   );
@@ -584,7 +582,7 @@ function SalesTab({
                       type="button"
                       onClick={() => onGroupBy(g)}
                       className={cn(
-                        "rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize",
+                        "rounded-full px-3 py-1 text-[11px] font-semibold capitalize",
                         groupBy === g
                           ? "bg-primary text-primary-foreground"
                           : "text-muted-foreground hover:text-foreground",
@@ -707,7 +705,7 @@ function SalesTab({
               <ChartCard title="By business">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
+                    <thead className="bg-muted/30 text-xs text-muted-foreground">
                       <tr>
                         <th className="px-3 py-2 text-left font-medium">Business</th>
                         <th className="px-3 py-2 text-right font-medium">Sales</th>
@@ -780,7 +778,7 @@ function SplitDonut({
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <ul className="min-w-0 flex-1 space-y-1.5">
+          <ul className="min-w-0 flex-1 space-y-2">
             {data.map((row, i) => (
               <li key={row.key} className="flex items-center justify-between gap-2 text-xs">
                 <span className="flex min-w-0 items-center gap-2">
@@ -837,7 +835,7 @@ function ProductsTab({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
+                  <thead className="bg-muted/30 text-xs text-muted-foreground">
                     <tr>
                       <th className="px-3 py-2 text-left font-medium">Item</th>
                       <th className="px-3 py-2 text-left font-medium">Category</th>
@@ -929,7 +927,7 @@ function ProductsTab({
               ) : (
                 <ul className="max-h-72 space-y-2 overflow-y-auto">
                   {data.slow_items.map((item) => (
-                    <li key={item.public_id} className="rounded-xl border px-3 py-2">
+                    <li key={item.public_id} className="rounded-lg border px-3 py-2">
                       <div className="truncate text-sm font-medium">{item.name}</div>
                       <div className="text-[11px] text-muted-foreground">
                         {item.item_code || "—"} · {item.category || "—"}
@@ -983,7 +981,7 @@ function InventoryTab({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
+                  <thead className="bg-muted/30 text-xs text-muted-foreground">
                     <tr>
                       <th className="px-3 py-2 text-left font-medium">Item</th>
                       <th className="px-3 py-2 text-left font-medium">SKU</th>
@@ -1018,7 +1016,7 @@ function InventoryTab({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
+                  <thead className="bg-muted/30 text-xs text-muted-foreground">
                     <tr>
                       <th className="px-3 py-2 text-left font-medium">Type</th>
                       <th className="px-3 py-2 text-left font-medium">Reason</th>
@@ -1043,7 +1041,7 @@ function InventoryTab({
                                   "inline-flex items-center gap-1 font-medium text-destructive",
                               )}
                             >
-                              {waste ? <AlertTriangle className="h-3.5 w-3.5" /> : null}
+                              {waste ? <AlertTriangle className="h-4 w-4" /> : null}
                               {row.reason || "—"}
                             </span>
                           </td>
@@ -1065,7 +1063,7 @@ function InventoryTab({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
+                  <thead className="bg-muted/30 text-xs text-muted-foreground">
                     <tr>
                       <th className="px-3 py-2 text-left font-medium">Supplier</th>
                       <th className="px-3 py-2 text-right font-medium">Bills</th>

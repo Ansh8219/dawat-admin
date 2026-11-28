@@ -31,16 +31,13 @@ import { businessTypeToPanel } from "@/lib/panel";
 import { usePanel, usePanelMeta } from "@/lib/use-panel";
 import { cn } from "@/lib/utils";
 import {
-  IndianRupee,
   ShoppingBag,
-  TrendingUp,
   Plus,
   PackageX,
   ChevronRight,
   Bell,
   ChefHat,
   CheckCircle2,
-  Star,
   RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -84,21 +81,21 @@ const stageMeta: {
 }[] = [
   {
     id: "new",
-    label: "New Orders",
+    label: "New orders",
     icon: Bell,
-    tone: "border-primary/40 bg-primary/5 text-primary",
+    tone: "border-primary/40 bg-card text-primary",
   },
   {
     id: "preparing",
     label: "Preparing",
     icon: ChefHat,
-    tone: "border-info/30 bg-info/5 text-info",
+    tone: "border-border bg-card text-info",
   },
   {
     id: "ready",
-    label: "Food Ready",
+    label: "Food ready",
     icon: CheckCircle2,
-    tone: "border-success/30 bg-success/5 text-success",
+    tone: "border-border bg-card text-success",
   },
   {
     id: "done_today",
@@ -345,7 +342,7 @@ function FoodDashboard() {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="text-sm text-destructive">{listError}</p>
-        <Button className="rounded-xl" onClick={() => void loadBusinesses()}>
+        <Button className="rounded-lg" onClick={() => void loadBusinesses()}>
           Try again
         </Button>
       </div>
@@ -366,14 +363,14 @@ function FoodDashboard() {
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{title} Home</h1>
+              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{title} Home</h1>
               {data && (
                 <OrderingStatusBadges
                   business={{ ...data.business, type: String(data.business.type) }}
                 />
               )}
               {data && data.counts.new > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
                   <Bell className="h-3 w-3 animate-pulse" />
                   {data.counts.new} waiting
                 </span>
@@ -398,7 +395,7 @@ function FoodDashboard() {
                     type="button"
                     onClick={() => pickBusiness(biz)}
                     className={cn(
-                      "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
+                      "rounded-full px-3 py-2 text-xs font-semibold transition-colors",
                       active
                         ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:text-foreground",
@@ -420,7 +417,7 @@ function FoodDashboard() {
             <Button
               variant="outline"
               size="icon"
-              className="rounded-xl"
+              className="rounded-lg"
               disabled={!selectedId || loadingDash}
               onClick={() => selectedId && void loadDashboard(selectedId)}
               aria-label="Refresh dashboard"
@@ -428,7 +425,7 @@ function FoodDashboard() {
               <RefreshCw className={cn("h-4 w-4", loadingDash && "animate-spin")} />
             </Button>
 
-            <Button className="rounded-xl gap-2" onClick={() => void navigate({ to: "/pos" })}>
+            <Button className="rounded-lg gap-2" onClick={() => void navigate({ to: "/pos" })}>
               <Plus className="h-4 w-4" />
               New Order
             </Button>
@@ -445,7 +442,7 @@ function FoodDashboard() {
           <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 px-6 py-16 text-center">
             <p className="text-sm text-destructive">{dashError}</p>
             <Button
-              className="rounded-xl"
+              className="rounded-lg"
               onClick={() => selectedId && void loadDashboard(selectedId)}
             >
               Try again
@@ -454,7 +451,7 @@ function FoodDashboard() {
         ) : data ? (
           <>
             {dashError && (
-              <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                 {dashError} (showing last loaded data)
               </div>
             )}
@@ -473,14 +470,12 @@ function FoodDashboard() {
                     )}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="grid h-11 w-11 place-items-center rounded-xl bg-background/80">
+                      <div className="grid h-10 w-10 place-items-center rounded-lg bg-muted">
                         <Icon className="h-5 w-5" />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold uppercase tracking-wide opacity-80">
-                          {s.label}
-                        </div>
-                        <div className="text-3xl font-bold tracking-tight text-foreground">
+                        <div className="text-xs font-medium text-muted-foreground">{s.label}</div>
+                        <div className="text-3xl font-medium tabular-nums tracking-tight text-foreground">
                           {count}
                         </div>
                       </div>
@@ -493,27 +488,23 @@ function FoodDashboard() {
 
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <Kpi
-                label="Today's Sales"
+                label="Today's sales"
                 value={formatOrderMoney(data.kpis.today_sales)}
-                icon={IndianRupee}
                 hint={salesChangeHint(data.kpis.sales_change_pct)}
               />
               <Kpi
-                label="Orders Today"
+                label="Orders today"
                 value={String(data.kpis.orders_today)}
-                icon={ShoppingBag}
                 hint={`${data.counts.done_today} completed`}
               />
               <Kpi
-                label="Avg Ticket"
+                label="Average ticket"
                 value={formatOrderMoney(data.kpis.avg_ticket)}
-                icon={TrendingUp}
                 hint="Across channels"
               />
               <Kpi
                 label="Rating"
                 value={data.kpis.rating != null ? String(data.kpis.rating) : "No ratings yet"}
-                icon={Star}
                 hint={
                   data.kpis.rating_count > 0
                     ? `${data.kpis.rating_count} reviews`
@@ -561,7 +552,7 @@ function FoodDashboard() {
 
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <section className="rounded-2xl border bg-card p-4 shadow-soft">
-                <h2 className="mb-3 text-sm font-bold">Top Selling</h2>
+                <h2 className="mb-3 text-sm font-semibold">Top Selling</h2>
                 {data.top_selling.length === 0 ? (
                   <p className="py-4 text-center text-xs text-muted-foreground">
                     No sales yet today
@@ -570,7 +561,7 @@ function FoodDashboard() {
                   <div className="space-y-2">
                     {data.top_selling.map((m, i) => (
                       <div key={m.public_id} className="flex items-center gap-3">
-                        <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-xs font-bold text-primary">
+                        <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-xs font-semibold text-primary">
                           {i + 1}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -590,7 +581,7 @@ function FoodDashboard() {
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <PackageX className="h-4 w-4 text-warning" />
-                    <h2 className="text-sm font-bold">Stock Alerts</h2>
+                    <h2 className="text-sm font-semibold">Stock Alerts</h2>
                   </div>
                   <Link
                     to="/inventory"
@@ -608,7 +599,7 @@ function FoodDashboard() {
                     {data.stock_alerts.map((i) => (
                       <div
                         key={i.public_id}
-                        className="flex items-center justify-between rounded-xl bg-muted/40 px-3 py-2"
+                        className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2"
                       >
                         <div className="min-w-0">
                           <div className="truncate text-sm font-medium">{i.name}</div>
@@ -643,7 +634,7 @@ function ChartCard({
   return (
     <section className={cn("rounded-2xl border bg-card p-4 shadow-soft", className)}>
       <div className="mb-3 flex items-start justify-between gap-2">
-        <h2 className="text-sm font-bold">{title}</h2>
+        <h2 className="text-sm font-semibold">{title}</h2>
         {hint ? <span className="text-[11px] text-muted-foreground">{hint}</span> : null}
       </div>
       {children}
@@ -653,7 +644,7 @@ function ChartCard({
 
 function ChartEmpty({ title }: { title: string }) {
   return (
-    <div className="flex h-48 items-center justify-center rounded-xl border border-dashed bg-muted/20 px-4 text-center text-xs text-muted-foreground">
+    <div className="flex h-48 items-center justify-center rounded-lg border border-dashed bg-muted/20 px-4 text-center text-xs text-muted-foreground">
       {title}
     </div>
   );
@@ -812,7 +803,7 @@ function SplitDonut({
           </PieChart>
         </ResponsiveContainer>
       </div>
-      <ul className="min-w-0 flex-1 space-y-1.5">
+      <ul className="min-w-0 flex-1 space-y-2">
         {rows.map((row, i) => (
           <li key={row.key} className="flex items-center justify-between gap-2 text-xs">
             <span className="flex min-w-0 items-center gap-2">
@@ -848,10 +839,7 @@ function CategoryBars({ data }: { data: DashboardCategorySales[] }) {
               </span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary transition-[width]"
-                style={{ width: `${pct}%` }}
-              />
+              <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
             </div>
           </div>
         );
@@ -860,29 +848,12 @@ function CategoryBars({ data }: { data: DashboardCategorySales[] }) {
   );
 }
 
-function Kpi({
-  label,
-  value,
-  icon: Icon,
-  hint,
-}: {
-  label: string;
-  value: string;
-  icon: typeof IndianRupee;
-  hint: string;
-}) {
+function Kpi({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-soft">
-      <div className="flex items-start justify-between gap-2">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-          {label}
-        </div>
-        <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary/10 text-primary">
-          <Icon className="h-4 w-4" />
-        </div>
-      </div>
-      <div className="mt-2 text-2xl font-bold tracking-tight">{value}</div>
-      <div className="mt-1 text-[11px] text-muted-foreground">{hint}</div>
+      <div className="text-xs font-medium text-muted-foreground">{label}</div>
+      <div className="mt-2 text-3xl font-medium tabular-nums tracking-tight">{value}</div>
+      <div className="mt-1 text-xs text-muted-foreground">{hint}</div>
     </div>
   );
 }

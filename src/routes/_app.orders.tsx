@@ -506,9 +506,9 @@ function OrdersPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Orders</h1>
+              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Orders</h1>
               {tabCounts.new > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
                   <Bell className="h-3 w-3 animate-pulse" />
                   {tabCounts.new} new
                 </span>
@@ -518,7 +518,7 @@ function OrdersPage() {
           </div>
 
           <Button
-            className={cn("rounded-xl gap-2", !manageOrders && "hidden")}
+            className={cn("rounded-lg gap-2", !manageOrders && "hidden")}
             onClick={() => void navigate({ to: "/pos" })}
           >
             <Plus className="h-4 w-4" />
@@ -546,13 +546,13 @@ function OrdersPage() {
                   item.id === "new" && tabCount > 0 && !active && "text-primary",
                 )}
               >
-                {item.id === "new" && tabCount > 0 && <Bell className="h-3.5 w-3.5" />}
-                {item.id === "preparing" && <ChefHat className="h-3.5 w-3.5" />}
+                {item.id === "new" && tabCount > 0 && <Bell className="h-4 w-4" />}
+                {item.id === "preparing" && <ChefHat className="h-4 w-4" />}
                 <span className="hidden sm:inline">{item.label}</span>
                 <span className="sm:hidden">{item.short}</span>
                 <span
                   className={cn(
-                    "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold",
+                    "inline-flex min-w-5 items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-semibold",
                     active
                       ? "bg-primary text-primary-foreground"
                       : item.id === "new" && tabCount > 0
@@ -576,14 +576,14 @@ function OrdersPage() {
               placeholder="Search this page…"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              className="rounded-xl border-border/80 bg-card pl-9"
+              className="rounded-lg border-border/80 bg-card pl-9"
             />
           </div>
         </div>
 
         {tab === "new" && tabCounts.new > 0 && (
           <div className="flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/8 px-4 py-3 text-sm">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground">
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-primary-foreground">
               <Bell className="h-4 w-4 animate-pulse" />
             </span>
             <div className="min-w-0 flex-1">
@@ -599,17 +599,17 @@ function OrdersPage() {
 
         {loading ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 py-24 text-muted-foreground">
-            <p className="animate-pulse text-sm">Loading orders…</p>
+            <p className="text-sm">Loading orders…</p>
           </div>
         ) : loadError ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 py-24 text-center">
-            <div className="max-w-md rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <div className="max-w-md rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {loadError}
             </div>
             <Button
               type="button"
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               onClick={() => void refresh({ showLoading: true })}
             >
               Try again
@@ -663,7 +663,7 @@ function OrdersPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="rounded-xl"
+                    className="rounded-lg"
                     disabled={safePage <= 1}
                     onClick={() => setPage((current) => Math.max(1, current - 1))}
                   >
@@ -673,7 +673,7 @@ function OrdersPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="rounded-xl"
+                    className="rounded-lg"
                     disabled={safePage >= totalPages}
                     onClick={() => setPage((current) => current + 1)}
                   >
@@ -693,7 +693,7 @@ function OrdersPage() {
           </DialogHeader>
           {acceptTarget && (
             <div className="space-y-4">
-              <div className="rounded-xl border bg-muted/30 p-3">
+              <div className="rounded-lg border bg-muted/30 p-3">
                 <div className="text-sm font-semibold">{orderDisplayCode(acceptTarget)}</div>
                 <div className="text-xs text-muted-foreground">
                   {orderCustomerName(acceptTarget)} · {orderItemCount(acceptTarget)}{" "}
@@ -713,7 +713,7 @@ function OrdersPage() {
                         setPrepCustom("");
                       }}
                       className={cn(
-                        "rounded-xl border py-3 text-sm font-bold transition-colors",
+                        "rounded-lg border py-3 text-sm font-semibold transition-colors",
                         !prepCustom && prepChoice === minutes
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-card hover:border-primary/40",
@@ -729,20 +729,20 @@ function OrdersPage() {
                   value={prepCustom}
                   onChange={(e) => setPrepCustom(e.target.value.replace(/[^\d]/g, ""))}
                   placeholder="At least 1"
-                  className="mt-1 rounded-xl"
+                  className="mt-1 rounded-lg"
                 />
               </div>
               <div className="flex gap-2">
                 <Button
                   variant="outline"
-                  className="flex-1 rounded-xl text-destructive hover:bg-destructive/10"
+                  className="flex-1 rounded-lg text-destructive hover:bg-destructive/10"
                   disabled={actingId === acceptTarget.public_id}
                   onClick={() => openReject(acceptTarget)}
                 >
                   Reject
                 </Button>
                 <Button
-                  className="flex-[1.4] rounded-xl"
+                  className="flex-[1.4] rounded-lg"
                   disabled={actingId === acceptTarget.public_id}
                   onClick={() => void confirmAccept()}
                 >
@@ -767,7 +767,7 @@ function OrdersPage() {
                 Only a new order can be rejected. Reason is optional, up to 255 characters.
               </p>
               {isAutoRefundPayment(rejectTarget.payment_method) && (
-                <p className="rounded-xl border border-info/30 bg-info/10 px-3 py-2 text-sm text-info">
+                <p className="rounded-lg border border-info/30 bg-info/10 px-3 py-2 text-sm text-info">
                   Customer will be refunded automatically (wallet: instantly, online: 5–7 working
                   days).
                 </p>
@@ -777,7 +777,7 @@ function OrdersPage() {
                 maxLength={255}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="Out of stock"
-                className="min-h-24 rounded-xl"
+                className="min-h-24 rounded-lg"
               />
               <div className="flex justify-end text-[11px] text-muted-foreground">
                 {rejectReason.length}/255
@@ -785,14 +785,14 @@ function OrdersPage() {
               <div className="flex gap-2">
                 <Button
                   variant="outline"
-                  className="flex-1 rounded-xl"
+                  className="flex-1 rounded-lg"
                   onClick={() => setRejectTarget(null)}
                 >
                   Cancel
                 </Button>
                 <Button
                   variant="destructive"
-                  className="flex-1 rounded-xl"
+                  className="flex-1 rounded-lg"
                   disabled={actingId === rejectTarget.public_id}
                   onClick={() => void confirmReject()}
                 >
@@ -811,13 +811,13 @@ function OrdersPage() {
               <SheetHeader>
                 <SheetTitle className="flex items-center justify-between gap-3 pr-6">
                   <span>{orderDisplayCode(selected)}</span>
-                  <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">
                     {orderStatusLabel(selected.status)}
                   </span>
                 </SheetTitle>
               </SheetHeader>
               <div className="mt-4 space-y-4">
-                <div className="rounded-xl border p-3">
+                <div className="rounded-lg border p-3">
                   {orderTableLabel(selected) && (
                     <div className="mb-2">
                       <TableChip label={orderTableLabel(selected)!} />
@@ -842,7 +842,7 @@ function OrdersPage() {
                 {isReadyTrackStatus(selected.status) && <ReadyTrack order={selected} />}
 
                 {isCancelledStatus(selected.status) && (
-                  <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">
+                  <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <CancelledBadge />
                       {formatCancelledAt(selected.cancelled_at) && (
@@ -860,33 +860,31 @@ function OrdersPage() {
                 )}
 
                 {selected.reject_reason && (
-                  <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm">
-                    <div className="text-xs font-semibold uppercase text-destructive">
-                      Reject reason
-                    </div>
+                  <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">
+                    <div className="text-xs font-semibold text-destructive">Reject reason</div>
                     <div className="mt-1">{selected.reject_reason}</div>
                   </div>
                 )}
 
                 <div className={cn("flex flex-wrap gap-2", !manageOrders && "hidden")}>
                   {isPlacedStatus(selected.status) && (
-                    <Button className="rounded-xl" onClick={() => openAccept(selected)}>
+                    <Button className="rounded-lg" onClick={() => openAccept(selected)}>
                       Accept
                     </Button>
                   )}
                   {selected.status === "accepted" && (
-                    <Button className="rounded-xl" onClick={() => void startPreparing(selected)}>
+                    <Button className="rounded-lg" onClick={() => void startPreparing(selected)}>
                       Start preparing
                     </Button>
                   )}
                   {selected.status === "preparing" && (
-                    <Button className="rounded-xl" onClick={() => void markReady(selected)}>
+                    <Button className="rounded-lg" onClick={() => void markReady(selected)}>
                       Mark ready
                     </Button>
                   )}
                   {canHandoverOrder(selected) && (
                     <Button
-                      className="gap-2 rounded-xl"
+                      className="gap-2 rounded-lg"
                       disabled={actingId === selected.public_id}
                       onClick={() => void handover(selected)}
                     >
@@ -896,7 +894,7 @@ function OrdersPage() {
                   )}
                   {canCollectOrder(selected) && (
                     <Button
-                      className="gap-2 rounded-xl"
+                      className="gap-2 rounded-lg"
                       disabled={actingId === selected.public_id}
                       onClick={() => void markCollected(selected)}
                     >
@@ -907,7 +905,7 @@ function OrdersPage() {
                   {isPlacedStatus(selected.status) && (
                     <Button
                       variant="outline"
-                      className="rounded-xl text-destructive"
+                      className="rounded-lg text-destructive"
                       onClick={() => openReject(selected)}
                     >
                       Reject
@@ -916,10 +914,8 @@ function OrdersPage() {
                 </div>
 
                 <div>
-                  <div className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
-                    Items
-                  </div>
-                  <div className="space-y-1.5">
+                  <div className="mb-2 text-xs font-semibold text-muted-foreground">Items</div>
+                  <div className="space-y-2">
                     {(selected.items ?? []).map((item) => (
                       <div
                         key={item.public_id}
@@ -971,7 +967,7 @@ function OrderCharges({ order }: { order: AdminOrder }) {
   const tip = order.tip_amount ?? 0;
   const offerLabel = order.applied_offer?.code || order.applied_offer?.title;
   return (
-    <div className="space-y-1.5 rounded-xl bg-primary/5 p-3 text-sm">
+    <div className="space-y-2 rounded-lg bg-primary/5 p-3 text-sm">
       <div className="flex items-center justify-between text-muted-foreground">
         <span>Subtotal</span>
         <span>{formatOrderMoney(order.subtotal)}</span>
@@ -996,7 +992,7 @@ function OrderCharges({ order }: { order: AdminOrder }) {
         </div>
       )}
       <div className="flex items-center justify-between border-t border-primary/15 pt-2">
-        <span className="flex flex-wrap items-center gap-1.5">
+        <span className="flex flex-wrap items-center gap-2">
           Total ·{" "}
           {isPayAtCounterUnpaid(order) ? (
             <PaymentChip order={order} />
@@ -1006,7 +1002,7 @@ function OrderCharges({ order }: { order: AdminOrder }) {
             </>
           )}
         </span>
-        <span className="text-lg font-bold text-primary">
+        <span className="text-lg font-semibold text-primary">
           {formatOrderMoney(orderBillTotal(order))}
         </span>
       </div>
@@ -1064,9 +1060,9 @@ function OrderTicket({
   return (
     <article
       className={cn(
-        "flex flex-col overflow-hidden rounded-2xl border bg-card shadow-soft transition-all hover:shadow-elevated",
+        "flex flex-col overflow-hidden rounded-2xl border bg-card shadow-soft transition-[color,background-color,border-color,box-shadow] hover:shadow-elevated",
         isPlaced && "border-primary/45 ring-1 ring-primary/15",
-        highlighted && "border-primary ring-2 ring-primary/40 animate-pulse",
+        highlighted && "border-primary ring-2 ring-primary/40",
         isPreparing && !isLate && "border-success/50",
         isLate && "order-late-blink border-destructive ring-1 ring-destructive/40",
       )}
@@ -1086,12 +1082,12 @@ function OrderTicket({
 
       <button type="button" onClick={onOpen} className="flex flex-1 flex-col p-4 text-left">
         <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0 space-y-1.5">
+          <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-foreground">
+              <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-semibold text-foreground">
                 {orderStatusLabel(order.status)}
               </span>
-              <span className="text-sm font-bold tracking-tight">{orderDisplayCode(order)}</span>
+              <span className="text-sm font-semibold">{orderDisplayCode(order)}</span>
             </div>
             <div className="text-[11px] text-muted-foreground">
               {itemCount} {itemCount === 1 ? "item" : "items"} · {formatPlacedAt(order.created_at)}
@@ -1102,22 +1098,22 @@ function OrderTicket({
           {liveClock && waiting != null ? (
             <div
               className={cn(
-                "flex shrink-0 flex-col items-end rounded-xl px-2.5 py-1.5",
+                "flex shrink-0 flex-col items-end rounded-lg px-3 py-2",
                 isLate
                   ? "bg-destructive text-destructive-foreground"
                   : "bg-muted/80 text-foreground",
               )}
             >
-              <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide opacity-70">
+              <div className="flex items-center gap-1 text-[11px] font-semibold opacity-70">
                 <Timer className="h-3 w-3" />
                 {isLate ? "Late" : "Since placed"}
               </div>
-              <div className="font-mono text-lg font-bold tabular-nums leading-none">
+              <div className="font-mono text-lg font-semibold tabular-nums leading-none">
                 {formatDuration(waiting)}
               </div>
             </div>
           ) : closedAt ? (
-            <div className="shrink-0 rounded-xl bg-muted/80 px-2.5 py-1.5 text-right text-xs font-semibold text-foreground">
+            <div className="shrink-0 rounded-lg bg-muted/80 px-3 py-2 text-right text-xs font-semibold text-foreground">
               {closedAt}
             </div>
           ) : null}
@@ -1125,7 +1121,7 @@ function OrderTicket({
 
         <div className="mt-3">
           {tableLabel && (
-            <div className="mb-1.5">
+            <div className="mb-2">
               <TableChip label={tableLabel} />
             </div>
           )}
@@ -1145,21 +1141,19 @@ function OrderTicket({
         {isReadyTrack && <ReadyTrack order={order} compact />}
 
         {isCancelled && (
-          <div className="mt-3 rounded-xl border border-destructive/25 bg-destructive/5 px-2.5 py-2">
+          <div className="mt-3 rounded-lg border border-destructive/25 bg-destructive/5 px-3 py-2">
             <CancelledBadge />
             {order.cancel_reason?.trim() && (
-              <div className="mt-1.5 line-clamp-2 text-xs text-foreground">
-                {order.cancel_reason}
-              </div>
+              <div className="mt-2 line-clamp-2 text-xs text-foreground">{order.cancel_reason}</div>
             )}
           </div>
         )}
 
-        <div className="mt-3 space-y-1.5 border-t border-border/60 pt-3">
+        <div className="mt-3 space-y-2 border-t border-border/60 pt-3">
           {(order.items ?? []).map((item) => (
             <div key={item.public_id} className="flex items-start justify-between gap-3 text-sm">
               <span className="min-w-0 break-words text-foreground">
-                <span className="mr-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded bg-muted px-1 text-xs font-bold text-muted-foreground">
+                <span className="mr-2 inline-flex h-5 min-w-5 items-center justify-center rounded bg-muted px-1 text-xs font-semibold text-muted-foreground">
                   {item.quantity}
                 </span>
                 {itemLabel(item)}
@@ -1174,10 +1168,10 @@ function OrderTicket({
         <div className="mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-border/60 pt-3">
           <PaymentChip order={order} />
           <div className="text-right">
-            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Total</div>
-            <div className="text-lg font-bold">{formatOrderMoney(orderBillTotal(order))}</div>
+            <div className="text-[11px] text-muted-foreground">Total</div>
+            <div className="text-lg font-semibold">{formatOrderMoney(orderBillTotal(order))}</div>
             {order.delivery_fee != null && (
-              <div className="text-[10px] text-muted-foreground">
+              <div className="text-[11px] text-muted-foreground">
                 incl. delivery {formatOrderMoney(order.delivery_fee)}
                 {order.distance_km != null ? ` · ${order.distance_km} km` : ""}
               </div>
@@ -1192,7 +1186,7 @@ function OrderTicket({
             type="button"
             disabled={busy}
             onClick={onReject}
-            className="flex flex-1 items-center justify-center gap-1.5 bg-card px-3 py-3.5 text-sm font-bold uppercase tracking-wide text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-2 bg-card px-3 py-4 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
           >
             <XCircle className="h-4 w-4" />
             Reject
@@ -1203,7 +1197,7 @@ function OrderTicket({
             type="button"
             disabled={busy}
             onClick={onAccept}
-            className="flex flex-[2] items-center justify-center gap-2 bg-primary px-3 py-3.5 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+            className="flex flex-[2] items-center justify-center gap-2 bg-primary px-3 py-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
           >
             Accept
           </button>
@@ -1212,7 +1206,7 @@ function OrderTicket({
             type="button"
             disabled={busy}
             onClick={onStartPreparing}
-            className="flex flex-1 items-center justify-center gap-2 bg-info px-3 py-3.5 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-info/90 disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-2 bg-info px-3 py-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-info/90 disabled:opacity-50"
           >
             {busy ? "Starting…" : "Start preparing"}
           </button>
@@ -1221,7 +1215,7 @@ function OrderTicket({
             type="button"
             disabled={busy}
             onClick={onHandover}
-            className="flex flex-1 items-center justify-center gap-2 bg-success px-3 py-3.5 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-success/90 disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-2 bg-success px-3 py-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-success/90 disabled:opacity-50"
           >
             <HandPlatter className="h-4 w-4" />
             {busy ? "Handing over…" : "Hand over"}
@@ -1231,7 +1225,7 @@ function OrderTicket({
             type="button"
             disabled={busy}
             onClick={onCollect}
-            className="flex flex-1 items-center justify-center gap-2 bg-success px-3 py-3.5 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-success/90 disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-2 bg-success px-3 py-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-success/90 disabled:opacity-50"
           >
             <CheckCircle2 className="h-4 w-4" />
             {busy ? "Collecting…" : "Mark collected"}
@@ -1241,12 +1235,12 @@ function OrderTicket({
             type="button"
             disabled={busy}
             onClick={onReady}
-            className="flex flex-1 items-center justify-center gap-2 bg-success px-3 py-3.5 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-success/90 disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-2 bg-success px-3 py-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-success/90 disabled:opacity-50"
           >
             {busy ? "Updating…" : "Mark ready"}
           </button>
         ) : (
-          <div className="flex flex-1 items-center justify-center gap-2 bg-muted/40 px-3 py-3.5 text-sm font-medium text-muted-foreground">
+          <div className="flex flex-1 items-center justify-center gap-2 bg-muted/40 px-3 py-4 text-sm font-medium text-muted-foreground">
             {isRejected ? (
               <>
                 <XCircle className="h-4 w-4 text-destructive" />
@@ -1302,13 +1296,11 @@ function ReadyTrack({ order, compact = false }: { order: AdminOrder; compact?: b
   return (
     <div
       className={cn(
-        "rounded-xl border border-success/25 bg-success/5",
-        compact ? "mt-3 px-2.5 py-2" : "p-3",
+        "rounded-lg border border-success/25 bg-success/5",
+        compact ? "mt-3 px-3 py-2" : "p-3",
       )}
     >
-      <div className="text-[10px] font-semibold uppercase tracking-wide text-success">
-        {orderStatusLabel(order.status)}
-      </div>
+      <div className="text-[11px] font-semibold text-success">{orderStatusLabel(order.status)}</div>
       {isQrTableOrder(order) ? (
         <p className="mt-1 text-xs text-muted-foreground">
           {order.status === "ready_for_pickup" || order.status === "ready"
@@ -1322,11 +1314,11 @@ function ReadyTrack({ order, compact = false }: { order: AdminOrder; compact?: b
           Ready for pickup. Mark collected when the customer takes it.
         </p>
       ) : driver ? (
-        <div className="mt-2 flex items-center gap-2.5">
+        <div className="mt-2 flex items-center gap-3">
           {photo ? (
             <img src={photo} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
           ) : (
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-success/15 text-[11px] font-bold text-success">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-success/15 text-[11px] font-semibold text-success">
               {driverInitials(name || "Driver")}
             </div>
           )}

@@ -240,7 +240,7 @@ function StoreKeeperDetailPage() {
         crumbs={["Admin", "Staff", "Store Keepers"]}
         description="Check profile and assignment on the left. Verify document images on the right."
         action={
-          <Button variant="outline" className="rounded-xl gap-2" asChild>
+          <Button variant="outline" className="rounded-lg gap-2" asChild>
             <Link to="/people" search={{ role: "store_keepers", status: "pending" }}>
               <ArrowLeft className="h-4 w-4" /> Back to list
             </Link>
@@ -251,17 +251,17 @@ function StoreKeeperDetailPage() {
       <div className="space-y-5 p-4 sm:p-6 lg:p-8">
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-3 py-24 text-muted-foreground">
-            <p className="animate-pulse text-sm">Loading application…</p>
+            <p className="text-sm">Loading application…</p>
           </div>
         ) : loadError ? (
           <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
-            <div className="max-w-md rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <div className="max-w-md rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {loadError}
             </div>
             <Button
               type="button"
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               onClick={() => void load()}
             >
               Try again
@@ -291,7 +291,7 @@ function StoreKeeperDetailPage() {
                   </Avatar>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="truncate text-lg font-bold tracking-tight">
+                      <h2 className="truncate text-lg font-semibold tracking-tight">
                         {display(storeKeeper.profile?.full_name)}
                       </h2>
                       <StatusBadge
@@ -333,7 +333,7 @@ function StoreKeeperDetailPage() {
                     <div className="flex shrink-0 flex-wrap gap-2">
                       <Button
                         variant="outline"
-                        className="rounded-xl gap-2 border-destructive/40 text-destructive hover:bg-destructive/10"
+                        className="rounded-lg gap-2 border-destructive/40 text-destructive hover:bg-destructive/10"
                         onClick={() => {
                           setRejectReason("");
                           setRejectedFields([]);
@@ -342,12 +342,12 @@ function StoreKeeperDetailPage() {
                       >
                         <XCircle className="h-4 w-4" /> Reject
                       </Button>
-                      <Button className="rounded-xl gap-2" onClick={() => setApproveOpen(true)}>
+                      <Button className="rounded-lg gap-2" onClick={() => setApproveOpen(true)}>
                         <CheckCircle2 className="h-4 w-4" /> Approve
                       </Button>
                     </div>
                   ) : (
-                    <div className="rounded-xl border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                    <div className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
                       Only pending applications can be reviewed.
                     </div>
                   )}
@@ -359,7 +359,7 @@ function StoreKeeperDetailPage() {
               <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
                 <div className="flex items-start gap-2">
                   <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
-                  <div className="space-y-1.5 text-sm">
+                  <div className="space-y-2 text-sm">
                     <p className="font-semibold text-amber-900 dark:text-amber-200">
                       Resubmitted for re-verification
                     </p>
@@ -402,7 +402,7 @@ function StoreKeeperDetailPage() {
               <div className="space-y-4">
                 <div className="flex items-center gap-2 px-0.5">
                   <UserRound className="h-4 w-4 text-primary" />
-                  <h3 className="text-sm font-bold">Application details</h3>
+                  <h3 className="text-sm font-semibold">Application details</h3>
                 </div>
 
                 <DetailCard title="Profile" icon={UserRound}>
@@ -454,7 +454,7 @@ function StoreKeeperDetailPage() {
                 <div className="flex items-center justify-between gap-2 px-0.5">
                   <div className="flex items-center gap-2">
                     <FileImage className="h-4 w-4 text-primary" />
-                    <h3 className="text-sm font-bold">Documents to verify</h3>
+                    <h3 className="text-sm font-semibold">Documents to verify</h3>
                   </div>
                   <span className="text-xs text-muted-foreground">
                     {documents.filter((d) => d.src).length}/{documents.length} uploaded
@@ -497,11 +497,11 @@ function StoreKeeperDetailPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-xl" disabled={submitting}>
+            <AlertDialogCancel className="rounded-lg" disabled={submitting}>
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
-              className="rounded-xl"
+              className="rounded-lg"
               disabled={submitting}
               onClick={(e) => {
                 e.preventDefault();
@@ -530,24 +530,22 @@ function StoreKeeperDetailPage() {
           </AlertDialogHeader>
 
           <div className="space-y-4 py-1">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="sk-reject-reason">Reason</Label>
               <Textarea
                 id="sk-reject-reason"
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="e.g. Aadhaar image is unclear."
-                className="min-h-20 rounded-xl"
+                className="min-h-20 rounded-lg"
               />
             </div>
 
             <div className="space-y-3">
               <Label>Rejected fields</Label>
               {fieldGroups.map(([group, fields]) => (
-                <div key={group} className="rounded-xl border p-3">
-                  <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    {group}
-                  </div>
+                <div key={group} className="rounded-lg border p-3">
+                  <div className="mb-2 text-xs font-semibold text-muted-foreground">{group}</div>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {fields.map((f) => {
                       const checked = rejectedFields.includes(f.value);
@@ -555,7 +553,7 @@ function StoreKeeperDetailPage() {
                         <label
                           key={f.value}
                           className={cn(
-                            "flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-sm transition-colors",
+                            "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors",
                             checked
                               ? "border-destructive/40 bg-destructive/5"
                               : "border-transparent hover:bg-muted/50",
@@ -576,11 +574,11 @@ function StoreKeeperDetailPage() {
           </div>
 
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-xl" disabled={submitting}>
+            <AlertDialogCancel className="rounded-lg" disabled={submitting}>
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
-              className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={submitting}
               onClick={(e) => {
                 e.preventDefault();
@@ -647,8 +645,8 @@ function DetailCard({
 }) {
   return (
     <section className="rounded-2xl border bg-card p-4 shadow-soft">
-      <div className="mb-3 flex items-center gap-2 border-b border-border/60 pb-2.5">
-        {Icon ? <Icon className="h-3.5 w-3.5 text-muted-foreground" /> : null}
+      <div className="mb-3 flex items-center gap-2 border-b border-border/60 pb-3">
+        {Icon ? <Icon className="h-4 w-4 text-muted-foreground" /> : null}
         <h4 className="text-sm font-semibold">{title}</h4>
       </div>
       <div className="divide-y divide-border/50">{children}</div>
@@ -672,10 +670,10 @@ function Field({
         needsRecheck && "-mx-2 rounded-lg bg-amber-500/10 px-2",
       )}
     >
-      <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
+      <span className="flex shrink-0 items-center gap-2 text-muted-foreground">
         {label}
         {needsRecheck ? (
-          <span className="rounded bg-amber-500/20 px-1 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+          <span className="rounded bg-amber-500/20 px-1 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
             Needs re-check
           </span>
         ) : null}
@@ -702,15 +700,15 @@ function DocCard({
     return (
       <div
         className={cn(
-          "flex flex-col justify-between rounded-xl border border-dashed bg-muted/20 p-3",
+          "flex flex-col justify-between rounded-lg border border-dashed bg-muted/20 p-3",
           needsRecheck && "border-amber-500/50 bg-amber-500/5",
         )}
       >
         <div>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-medium">{label}</p>
             {needsRecheck ? (
-              <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+              <span className="rounded-md bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
                 Needs re-check
               </span>
             ) : null}
@@ -727,27 +725,27 @@ function DocCard({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border bg-background",
+        "overflow-hidden rounded-lg border bg-background",
         needsRecheck && "border-amber-500/60 ring-1 ring-amber-500/30",
       )}
     >
       <div className="relative aspect-[4/3] bg-muted/40">
         <img src={src} alt={label} className="h-full w-full object-cover" />
         {needsRecheck ? (
-          <span className="absolute left-2 top-2 rounded-md bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-sm">
+          <span className="absolute left-2 top-2 rounded-md bg-amber-500 px-2 py-0.5 text-[11px] font-semibold text-white shadow-sm">
             Needs re-check
           </span>
         ) : null}
       </div>
-      <div className="flex items-center justify-between gap-2 border-t px-3 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-t px-3 py-3">
         <p className="truncate text-sm font-medium">{label}</p>
         <Button
           size="sm"
           variant="outline"
-          className="h-8 shrink-0 rounded-lg gap-1.5 text-xs"
+          className="h-8 shrink-0 rounded-lg gap-2 text-xs"
           onClick={onPreview}
         >
-          <Eye className="h-3.5 w-3.5" />
+          <Eye className="h-4 w-4" />
           Preview
         </Button>
       </div>

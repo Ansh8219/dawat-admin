@@ -107,12 +107,14 @@ export function HallDashboard() {
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Banquet Hall Home</h1>
+              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                Banquet Hall Home
+              </h1>
               {pending > 0 && (
                 <Link
                   to="/hall-bookings"
                   search={{ status: "pending_approval" }}
-                  className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground"
+                  className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground"
                 >
                   <Bell className="h-3 w-3 animate-pulse" />
                   {pending} awaiting approval
@@ -122,12 +124,12 @@ export function HallDashboard() {
             <p className="mt-0.5 text-xs text-muted-foreground">Bookings · advances · hall load</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button asChild variant="outline" className="rounded-xl">
+            <Button asChild variant="outline" className="rounded-lg">
               <Link to="/hall-bookings">All bookings</Link>
             </Button>
             <Button
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               onClick={() => void load()}
               disabled={loading}
             >
@@ -207,7 +209,7 @@ function Body({
   return (
     <div className={cn("space-y-4 p-4 transition-opacity sm:p-6 lg:p-8", loading && "opacity-70")}>
       {error && (
-        <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           Refresh failed: {error}
         </p>
       )}
@@ -217,10 +219,12 @@ function Body({
         <Link
           to="/hall-bookings"
           search={{ status: "pending_approval" }}
-          className="group relative overflow-hidden rounded-2xl border border-warning/40 bg-gradient-to-br from-warning/20 via-warning/10 to-card p-4 shadow-soft transition-shadow hover:shadow-md"
+          className="group relative overflow-hidden rounded-2xl border border-warning/40 bg-warning/10 p-4 shadow-soft transition-shadow hover:shadow-md"
         >
           <KpiHead label="Pending approvals" icon={CalendarClock} tone="warn" />
-          <div className="mt-2 text-3xl font-bold tracking-tight">{cards.pending_approvals}</div>
+          <div className="mt-2 text-3xl font-semibold tracking-tight">
+            {cards.pending_approvals}
+          </div>
           <div className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-warning-foreground">
             Review now
             <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
@@ -307,13 +311,13 @@ function Body({
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              <ul className="space-y-1.5">
+              <ul className="space-y-2">
                 {statusData.map((d) => (
                   <li key={d.status}>
                     <button
                       type="button"
                       onClick={() => openStatus(d.status)}
-                      className="group w-full rounded-lg px-2 py-1.5 text-left hover:bg-muted/60"
+                      className="group w-full rounded-lg px-2 py-2 text-left hover:bg-muted/60"
                     >
                       <div className="flex items-center justify-between text-sm">
                         <span className="flex items-center gap-2">
@@ -327,7 +331,7 @@ function Body({
                       </div>
                       <div className="mt-1 h-1 overflow-hidden rounded-full bg-muted">
                         <div
-                          className="h-full rounded-full transition-all"
+                          className="h-full rounded-full"
                           style={{
                             width: `${(d.count / maxStatus) * 100}%`,
                             background: STATUS_COLOR[d.status],
@@ -357,13 +361,13 @@ function Body({
                     <Link
                       to="/hall-bookings"
                       search={{ booking: b.public_id }}
-                      className="flex items-center gap-3 rounded-xl border p-3 transition-colors hover:border-primary/40 hover:bg-muted/40"
+                      className="flex items-center gap-3 rounded-lg border p-3 transition-colors hover:border-primary/40 hover:bg-muted/40"
                     >
-                      <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                      <div className="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                         <div className="text-center leading-tight">
-                          <div className="text-[10px] font-semibold uppercase">{p.wd}</div>
-                          <div className="text-lg font-bold">{p.day}</div>
-                          <div className="text-[10px] font-semibold uppercase">{p.mon}</div>
+                          <div className="text-[11px] font-semibold">{p.wd}</div>
+                          <div className="text-lg font-semibold">{p.day}</div>
+                          <div className="text-[11px] font-semibold">{p.mon}</div>
                         </div>
                       </div>
                       <div className="min-w-0 flex-1">
@@ -377,7 +381,7 @@ function Body({
                       </div>
                       <div className="shrink-0 text-right text-xs text-muted-foreground">
                         <div className="flex items-center justify-end gap-1 font-medium text-foreground">
-                          <Users className="h-3.5 w-3.5" /> {b.guests}
+                          <Users className="h-4 w-4" /> {b.guests}
                         </div>
                         {b.occasion && <div className="max-w-28 truncate">{b.occasion}</div>}
                       </div>
@@ -407,7 +411,7 @@ function Body({
                       />
                       <span className="truncate text-sm font-semibold">{h.name}</span>
                       {!h.is_active && (
-                        <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
                           Inactive
                         </span>
                       )}
@@ -416,7 +420,7 @@ function Body({
                       {formatInr(h.advance_this_month)}
                     </span>
                   </div>
-                  <div className="mt-1.5 flex items-center gap-2">
+                  <div className="mt-2 flex items-center gap-2">
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                       <div
                         className="h-full rounded-full bg-primary"
@@ -500,12 +504,13 @@ function KpiHead({
 }) {
   return (
     <div className="flex items-start justify-between gap-2">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </div>
-      <div className={cn("grid h-8 w-8 place-items-center rounded-lg", TONES[tone])}>
-        <Icon className="h-4 w-4" />
-      </div>
+      <div className="text-xs font-medium text-muted-foreground">{label}</div>
+      <Icon
+        className={cn(
+          "h-4 w-4",
+          tone === "warn" ? "text-warning-foreground" : "text-muted-foreground",
+        )}
+      />
     </div>
   );
 }
@@ -526,7 +531,7 @@ function Kpi({
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-soft">
       <KpiHead label={label} icon={icon} tone={tone} />
-      <div className="mt-2 text-3xl font-bold tracking-tight">{value}</div>
+      <div className="mt-2 text-3xl font-semibold tracking-tight">{value}</div>
       <div className="mt-1 text-[11px] text-muted-foreground">{hint}</div>
     </div>
   );
@@ -546,20 +551,15 @@ function MoneyCard({
   tone: "success" | "danger";
 }) {
   return (
-    <div
-      className={cn(
-        "flex items-center gap-4 rounded-2xl border bg-gradient-to-br to-card p-5 shadow-soft",
-        tone === "success" ? "from-success/10" : "from-destructive/10",
-      )}
-    >
-      <div className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-xl", TONES[tone])}>
+    <div className={cn("flex items-center gap-4 rounded-2xl border bg-card p-5 shadow-soft")}>
+      <div className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-lg", TONES[tone])}>
         <Icon className="h-6 w-6" />
       </div>
       <div className="min-w-0">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <div className="text-[11px] font-semibold text-muted-foreground">
           {label} · {sub}
         </div>
-        <div className="mt-1 truncate text-2xl font-bold tracking-tight">{value}</div>
+        <div className="mt-1 truncate text-2xl font-semibold tracking-tight">{value}</div>
       </div>
     </div>
   );
@@ -579,7 +579,7 @@ function Card({
   return (
     <section className={cn("rounded-2xl border bg-card p-4 shadow-soft", className)}>
       <div className="mb-3 flex items-start justify-between gap-2">
-        <h2 className="text-sm font-bold">{title}</h2>
+        <h2 className="text-sm font-semibold">{title}</h2>
         {hint ? <span className="text-[11px] text-muted-foreground">{hint}</span> : null}
       </div>
       {children}
@@ -589,7 +589,7 @@ function Card({
 
 function Empty({ text, icon: Icon = CalendarDays }: { text: string; icon?: typeof Mail }) {
   return (
-    <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-muted/20 px-4 text-center text-xs text-muted-foreground">
+    <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-muted/20 px-4 text-center text-xs text-muted-foreground">
       <Icon className="h-5 w-5" />
       {text}
     </div>

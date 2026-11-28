@@ -259,12 +259,12 @@ export function PickupMap({
             }}
             onKeyDown={onSearchKeyDown}
             placeholder="Daawat Restaurant, Rajpura"
-            className="rounded-xl"
+            className="rounded-lg"
             autoComplete="off"
           />
           <Button
             type="button"
-            className="rounded-xl"
+            className="rounded-lg"
             onClick={() => void runSearch(query)}
             disabled={searching}
           >
@@ -277,7 +277,7 @@ export function PickupMap({
           </Button>
         </div>
         {open && (searching || searchError || hits.length > 0) && (
-          <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border bg-popover shadow-md">
+          <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border bg-popover shadow-md">
             {searching && <div className="px-3 py-2 text-sm text-muted-foreground">Searching…</div>}
             {!searching && searchError && (
               <div className="px-3 py-2 text-sm text-muted-foreground">{searchError}</div>
@@ -301,9 +301,9 @@ export function PickupMap({
         <Label>Pickup on map</Label>
         <div
           ref={containerRef}
-          className="pickup-map mt-1 h-72 w-full overflow-hidden rounded-xl border"
+          className="pickup-map mt-1 h-72 w-full overflow-hidden rounded-lg border"
         />
-        <p className="mt-1.5 text-xs text-muted-foreground">
+        <p className="mt-2 text-xs text-muted-foreground">
           {hasPin
             ? "Search a place, drag the pin, or click the map to move pickup."
             : "Search a place, or click the map to drop the pickup pin."}

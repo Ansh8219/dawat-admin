@@ -166,7 +166,7 @@ export function BusinessProfileForm() {
     return (
       <div className="card-elevated p-4">
         <p className="text-sm text-destructive">{loadError || "Business not found."}</p>
-        <Button variant="outline" className="mt-3 rounded-xl" onClick={() => void load()}>
+        <Button variant="outline" className="mt-3 rounded-lg" onClick={() => void load()}>
           Retry
         </Button>
       </div>
@@ -186,7 +186,7 @@ export function BusinessProfileForm() {
             value={titleCase(profile.panel_unit)}
             readOnly
             disabled
-            className="mt-1 rounded-xl"
+            className="mt-1 rounded-lg"
           />
         </div>
         <div>
@@ -204,18 +204,18 @@ export function BusinessProfileForm() {
             onBlur={() => {
               if (name.trim() !== profile.name) setNameError(validateName(name));
             }}
-            className="mt-1 rounded-xl"
+            className="mt-1 rounded-lg"
           />
           {nameError ? <p className="mt-1 text-xs text-destructive">{nameError}</p> : null}
         </div>
         <div>
           <Label htmlFor="bp-logo">Logo</Label>
           <div className="mt-1 flex items-center gap-3">
-            <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border bg-muted/30">
+            <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-lg border bg-muted/30">
               {shownLogo ? (
                 <img src={shownLogo} alt="Business logo" className="h-full w-full object-contain" />
               ) : (
-                <span className="text-[10px] text-muted-foreground">No logo</span>
+                <span className="text-[11px] text-muted-foreground">No logo</span>
               )}
             </div>
             <div className="min-w-0 flex-1">
@@ -225,7 +225,7 @@ export function BusinessProfileForm() {
                 accept="image/png,image/jpeg,image/webp,image/svg+xml"
                 disabled={saving}
                 onChange={onPickLogo}
-                className="rounded-xl"
+                className="rounded-lg"
               />
               <p className="mt-1 text-xs text-muted-foreground">
                 {logoFile ? `Selected: ${logoFile.name}` : "PNG, JPG, WEBP or SVG · max 10 MB"}
@@ -241,10 +241,10 @@ export function BusinessProfileForm() {
             value={profile.email || user?.email || ""}
             readOnly
             disabled
-            className="mt-1 rounded-xl"
+            className="mt-1 rounded-lg"
           />
         </div>
-        <Button type="submit" className="rounded-xl" disabled={!dirty || saving}>
+        <Button type="submit" className="rounded-lg" disabled={!dirty || saving}>
           {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
           {saving ? "Saving…" : "Save Business"}
         </Button>

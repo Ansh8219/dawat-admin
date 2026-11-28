@@ -490,25 +490,25 @@ function TablesPage() {
             <Button
               type="button"
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               onClick={() => void manualRefresh()}
               disabled={refreshing || loading}
             >
-              <RefreshCw className={cn("mr-1.5 h-4 w-4", refreshing && "animate-spin")} />
+              <RefreshCw className={cn("mr-2 h-4 w-4", refreshing && "animate-spin")} />
               Refresh
             </Button>
             <Button
               type="button"
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               onClick={() => window.print()}
               disabled={activeCount === 0}
             >
-              <Download className="mr-1.5 h-4 w-4" />
+              <Download className="mr-2 h-4 w-4" />
               Print QR sheet
             </Button>
-            <Button type="button" className="rounded-xl" onClick={openCreate}>
-              <Plus className="mr-1.5 h-4 w-4" />
+            <Button type="button" className="rounded-lg" onClick={openCreate}>
+              <Plus className="mr-2 h-4 w-4" />
               Add table
             </Button>
           </div>
@@ -551,14 +551,14 @@ function TablesPage() {
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Search table number or QR URL…"
-                  className="h-10 rounded-xl bg-card pl-9"
+                  className="h-10 rounded-lg bg-card pl-9"
                 />
               </div>
               <Select
                 value={activeFilter}
                 onValueChange={(v) => setActiveFilter(v as ActiveFilter)}
               >
-                <SelectTrigger className="h-10 w-[160px] rounded-xl bg-card">
+                <SelectTrigger className="h-10 w-[160px] rounded-lg bg-card">
                   <SelectValue placeholder="Filter" />
                 </SelectTrigger>
                 <SelectContent>
@@ -583,7 +583,7 @@ function TablesPage() {
                   <Button
                     type="button"
                     variant="outline"
-                    className="rounded-xl"
+                    className="rounded-lg"
                     onClick={() => void refresh({ showLoading: true })}
                   >
                     Retry
@@ -605,8 +605,8 @@ function TablesPage() {
                     </p>
                   </div>
                   {results.length === 0 ? (
-                    <Button type="button" className="rounded-xl" onClick={openCreate}>
-                      <Plus className="mr-1.5 h-4 w-4" />
+                    <Button type="button" className="rounded-lg" onClick={openCreate}>
+                      <Plus className="mr-2 h-4 w-4" />
                       Create first table
                     </Button>
                   ) : null}
@@ -616,7 +616,7 @@ function TablesPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[760px] text-sm">
                       <thead>
-                        <tr className="border-b border-border/80 bg-muted/40 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        <tr className="border-b border-border/80 bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
                           <th className="px-4 py-3">Table</th>
                           <th className="px-4 py-3">Status</th>
                           <th className="px-4 py-3">Seats</th>
@@ -641,7 +641,7 @@ function TablesPage() {
                                 <div className="flex items-center gap-3">
                                   <div
                                     className={cn(
-                                      "flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold",
+                                      "flex h-10 w-10 items-center justify-center rounded-lg text-sm font-semibold",
                                       table.is_active
                                         ? "bg-primary/10 text-primary"
                                         : "bg-muted text-muted-foreground",
@@ -663,8 +663,8 @@ function TablesPage() {
                                 <TableStatusCell table={table} />
                               </td>
                               <td className="px-4 py-3">
-                                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                                  <Users className="h-3.5 w-3.5" />
+                                <span className="inline-flex items-center gap-2 text-muted-foreground">
+                                  <Users className="h-4 w-4" />
                                   {table.seats}
                                 </span>
                               </td>
@@ -684,14 +684,14 @@ function TablesPage() {
                                   type="button"
                                   size="sm"
                                   variant="outline"
-                                  className="rounded-xl"
+                                  className="rounded-lg"
                                   disabled={downloadingId === table.public_id}
                                   onClick={() => void downloadQr(table)}
                                 >
                                   {downloadingId === table.public_id ? (
-                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    <Loader2 className="h-4 w-4 animate-spin" />
                                   ) : (
-                                    <Download className="h-3.5 w-3.5" />
+                                    <Download className="h-4 w-4" />
                                   )}
                                   View / Download
                                 </Button>
@@ -745,7 +745,7 @@ function TablesPage() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-8 rounded-xl"
+                          className="h-8 rounded-lg"
                           disabled={safePage === 1}
                           onClick={() => setPage((p) => Math.max(1, p - 1))}
                         >
@@ -757,7 +757,7 @@ function TablesPage() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-8 rounded-xl"
+                          className="h-8 rounded-lg"
                           disabled={safePage === totalPages}
                           onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                         >
@@ -793,7 +793,7 @@ function TablesPage() {
                     type="button"
                     size="icon"
                     variant="ghost"
-                    className="rounded-xl"
+                    className="rounded-lg"
                     onClick={() => openEdit(selected)}
                     aria-label="Edit table"
                   >
@@ -822,16 +822,16 @@ function TablesPage() {
                         type="button"
                         size="sm"
                         variant={selected.status === "occupied" ? "outline" : "default"}
-                        className="rounded-xl"
+                        className="rounded-lg"
                         disabled={
                           statusSavingId === selected.public_id || selected.status === "occupied"
                         }
                         onClick={() => void changeStatus(selected, "occupied")}
                       >
                         {statusSavingId === selected.public_id ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
-                          <UserCheck className="h-3.5 w-3.5" />
+                          <UserCheck className="h-4 w-4" />
                         )}
                         Mark occupied
                       </Button>
@@ -839,16 +839,16 @@ function TablesPage() {
                         type="button"
                         size="sm"
                         variant={selected.status === "occupied" ? "default" : "outline"}
-                        className="rounded-xl"
+                        className="rounded-lg"
                         disabled={
                           statusSavingId === selected.public_id || selected.status !== "occupied"
                         }
                         onClick={() => void changeStatus(selected, "available")}
                       >
                         {statusSavingId === selected.public_id ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
-                          <DoorOpen className="h-3.5 w-3.5" />
+                          <DoorOpen className="h-4 w-4" />
                         )}
                         Mark available
                       </Button>
@@ -857,11 +857,11 @@ function TablesPage() {
                 </div>
 
                 <Tabs value={detailTab} onValueChange={setDetailTab}>
-                  <TabsList className="grid h-auto w-full grid-cols-3 rounded-xl">
+                  <TabsList className="grid h-auto w-full grid-cols-3 rounded-lg">
                     <TabsTrigger value="today" className="rounded-lg">
                       Today
                       {(selected.today_bookings?.length ?? 0) > 0 ? (
-                        <span className="ml-1 rounded-full bg-primary/15 px-1.5 text-[10px] font-bold text-primary">
+                        <span className="ml-1 rounded-full bg-primary/15 px-2 text-[11px] font-semibold text-primary">
                           {selected.today_bookings.length}
                         </span>
                       ) : null}
@@ -892,9 +892,7 @@ function TablesPage() {
                     <div
                       className={cn(
                         "relative flex min-h-[260px] items-center justify-center rounded-2xl p-5",
-                        selected.is_active
-                          ? "bg-[radial-gradient(ellipse_at_center,var(--primary-soft),transparent_70%)]"
-                          : "bg-muted/50",
+                        selected.is_active ? "bg-primary-soft" : "bg-muted/50",
                       )}
                     >
                       {!selected.is_active ? (
@@ -912,16 +910,16 @@ function TablesPage() {
                         <img
                           src={qrPreviewUrl}
                           alt={`QR for table ${selected.table_number}`}
-                          className="h-[220px] w-[220px] rounded-xl bg-white p-2 shadow-[var(--shadow-soft)]"
+                          className="h-[220px] w-[220px] rounded-lg bg-white p-2 shadow-[var(--shadow-soft)]"
                         />
                       ) : null}
                     </div>
 
-                    <div className="space-y-1.5">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-semibold text-muted-foreground">
                         Guest order link
                       </p>
-                      <p className="break-all rounded-xl bg-muted/50 px-3 py-2 font-mono text-[11px] text-muted-foreground">
+                      <p className="break-all rounded-lg bg-muted/50 px-3 py-2 font-mono text-[11px] text-muted-foreground">
                         {selected.qr_url}
                       </p>
                     </div>
@@ -931,35 +929,35 @@ function TablesPage() {
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="rounded-xl"
+                        className="rounded-lg"
                         onClick={() => void copyUrl(selected.qr_url)}
                       >
-                        <Copy className="h-3.5 w-3.5" />
+                        <Copy className="h-4 w-4" />
                         Copy link
                       </Button>
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="rounded-xl"
+                        className="rounded-lg"
                         asChild
                       >
                         <a href={selected.qr_url} target="_blank" rel="noreferrer">
-                          <ExternalLink className="h-3.5 w-3.5" />
+                          <ExternalLink className="h-4 w-4" />
                           Open
                         </a>
                       </Button>
                       <Button
                         type="button"
                         size="sm"
-                        className="rounded-xl"
+                        className="rounded-lg"
                         disabled={downloadingId === selected.public_id}
                         onClick={() => void downloadQr(selected)}
                       >
                         {downloadingId === selected.public_id ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
-                          <Download className="h-3.5 w-3.5" />
+                          <Download className="h-4 w-4" />
                         )}
                         Download QR
                       </Button>
@@ -967,13 +965,13 @@ function TablesPage() {
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        className="rounded-lg text-destructive hover:bg-destructive/10 hover:text-destructive"
                         onClick={() => {
                           setDeleteError("");
                           setDeleteTarget(selected);
                         }}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                         Delete
                       </Button>
                     </div>
@@ -1005,7 +1003,7 @@ function TablesPage() {
                 key={t.public_id}
                 className="flex flex-col items-center gap-2 border border-border p-4 text-center"
               >
-                <p className="text-lg font-bold">Daawat · {t.table_number}</p>
+                <p className="text-lg font-semibold">Daawat · {t.table_number}</p>
                 <img src={qrImageUrl(t.qr_url, 160)} alt="" className="h-40 w-40" />
                 <p className="text-xs">Scan to order & pay</p>
               </div>
@@ -1027,7 +1025,7 @@ function TablesPage() {
                 onChange={(e) => setForm((f) => ({ ...f, table_number: e.target.value }))}
                 placeholder="e.g. table01"
                 maxLength={64}
-                className="rounded-xl"
+                className="rounded-lg"
                 autoFocus
               />
               <p className="text-[11px] text-muted-foreground">
@@ -1043,7 +1041,7 @@ function TablesPage() {
                 min={1}
                 value={form.seats}
                 onChange={(e) => setForm((f) => ({ ...f, seats: e.target.value }))}
-                className="rounded-xl"
+                className="rounded-lg"
               />
               <div className="flex flex-wrap gap-2">
                 {SEAT_PRESETS.map((n) => (
@@ -1052,7 +1050,7 @@ function TablesPage() {
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, seats: String(n) }))}
                     className={cn(
-                      "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
+                      "rounded-lg border px-3 py-1 text-xs font-medium transition-colors",
                       form.seats === String(n)
                         ? "border-primary bg-primary/10 text-primary"
                         : "border-border text-muted-foreground hover:bg-muted",
@@ -1064,7 +1062,7 @@ function TablesPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-border px-3 py-3">
+            <div className="flex items-center justify-between rounded-lg border border-border px-3 py-3">
               <div>
                 <p className="text-sm font-medium">Active</p>
                 <p className="text-[11px] text-muted-foreground">Guests can scan and order</p>
@@ -1076,10 +1074,8 @@ function TablesPage() {
             </div>
 
             {editing ? (
-              <div className="space-y-1.5 rounded-xl bg-muted/50 px-3 py-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  QR URL
-                </p>
+              <div className="space-y-2 rounded-lg bg-muted/50 px-3 py-3">
+                <p className="text-[11px] font-semibold text-muted-foreground">QR URL</p>
                 <p className="break-all font-mono text-[11px] text-muted-foreground">
                   {editing.qr_url}
                 </p>
@@ -1088,7 +1084,7 @@ function TablesPage() {
                 </p>
               </div>
             ) : (
-              <p className="rounded-xl bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+              <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
                 A unique QR code is generated automatically when you create the table.
               </p>
             )}
@@ -1097,7 +1093,7 @@ function TablesPage() {
               <Button
                 type="button"
                 variant="outline"
-                className="flex-1 rounded-xl"
+                className="flex-1 rounded-lg"
                 onClick={() => setSheetOpen(false)}
                 disabled={saving}
               >
@@ -1105,7 +1101,7 @@ function TablesPage() {
               </Button>
               <Button
                 type="button"
-                className="flex-1 rounded-xl"
+                className="flex-1 rounded-lg"
                 onClick={() => void saveForm()}
                 disabled={saving}
               >
@@ -1188,9 +1184,7 @@ function StatChip({
 }) {
   return (
     <div className="rounded-2xl border border-border/80 bg-card px-4 py-3 shadow-[var(--shadow-soft)]">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
+      <p className="text-[11px] font-semibold text-muted-foreground">{label}</p>
       <p className={cn("mt-1 text-2xl font-semibold tracking-tight", tone)}>{value}</p>
       <p className="text-xs text-muted-foreground">{hint}</p>
     </div>

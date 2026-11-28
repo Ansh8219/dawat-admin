@@ -329,8 +329,8 @@ function CustomerLevelsPage() {
         crumbs={["Growth", "Customer Levels"]}
         description="Levels customers unlock as they earn lifetime coins. Every new customer starts on the starting level."
         action={
-          <Button type="button" onClick={openCreate} className="rounded-xl">
-            <Plus className="mr-1.5 h-4 w-4" />
+          <Button type="button" onClick={openCreate} className="rounded-lg">
+            <Plus className="mr-2 h-4 w-4" />
             Add level
           </Button>
         }
@@ -352,7 +352,7 @@ function CustomerLevelsPage() {
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-xl"
+                className="rounded-lg"
                 onClick={() => void refresh({ showLoading: true })}
               >
                 Retry
@@ -366,7 +366,7 @@ function CustomerLevelsPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-sm">
                 <thead>
-                  <tr className="border-b border-border/80 bg-muted/40 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <tr className="border-b border-border/80 bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
                     <th className="px-4 py-3">Name</th>
                     <th className="px-4 py-3">Key</th>
                     <th className="px-4 py-3 text-right">Unlocks at (coins)</th>
@@ -380,7 +380,7 @@ function CustomerLevelsPage() {
                       {
                         requires: "rewards",
                         label: "Edit",
-                        icon: <Pencil className="mr-2 h-3.5 w-3.5" />,
+                        icon: <Pencil className="mr-2 h-4 w-4" />,
                         onClick: () => openEdit(level),
                       },
                     ];
@@ -391,7 +391,7 @@ function CustomerLevelsPage() {
                           requires: "rewards",
                           label: "Delete",
                           destructive: true,
-                          icon: <Trash2 className="mr-2 h-3.5 w-3.5" />,
+                          icon: <Trash2 className="mr-2 h-4 w-4" />,
                           onClick: () => setDeleteTarget(level),
                         },
                       );
@@ -405,14 +405,14 @@ function CustomerLevelsPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-medium text-foreground">{level.name}</span>
                             {level.is_base ? (
-                              <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                              <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
                                 Starting level
                               </span>
                             ) : null}
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs">
+                          <code className="rounded-md bg-muted px-2 py-0.5 font-mono text-xs">
                             {level.key}
                           </code>
                         </td>
@@ -465,7 +465,7 @@ function CustomerLevelsPage() {
                   onChange={(e) => setField("name", e.target.value)}
                   placeholder="Elite+"
                   aria-invalid={!!fieldErrors.name}
-                  className={cn("rounded-xl", fieldErrors.name && "border-destructive")}
+                  className={cn("rounded-lg", fieldErrors.name && "border-destructive")}
                 />
               </FormRow>
 
@@ -491,7 +491,7 @@ function CustomerLevelsPage() {
                   placeholder="elite_plus"
                   aria-invalid={!!fieldErrors.key}
                   className={cn(
-                    "rounded-xl font-mono text-sm",
+                    "rounded-lg font-mono text-sm",
                     fieldErrors.key && "border-destructive",
                   )}
                 />
@@ -515,7 +515,7 @@ function CustomerLevelsPage() {
                   placeholder="2000"
                   aria-invalid={!!fieldErrors.min_lifetime_coins}
                   className={cn(
-                    "rounded-xl",
+                    "rounded-lg",
                     fieldErrors.min_lifetime_coins && "border-destructive",
                   )}
                 />
@@ -540,7 +540,7 @@ function CustomerLevelsPage() {
                   placeholder="Top foodies"
                   aria-invalid={!!fieldErrors.description}
                   className={cn(
-                    "min-h-[80px] rounded-xl",
+                    "min-h-[80px] rounded-lg",
                     fieldErrors.description && "border-destructive",
                   )}
                 />
@@ -551,13 +551,13 @@ function CustomerLevelsPage() {
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-xl"
+                className="rounded-lg"
                 disabled={saving}
                 onClick={() => setSheetOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="rounded-xl" disabled={saving}>
+              <Button type="submit" className="rounded-lg" disabled={saving}>
                 {saving ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -654,7 +654,7 @@ function FormRow({
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
       {children}
       {error ? (

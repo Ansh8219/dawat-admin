@@ -174,7 +174,7 @@ export function HallImagesTab({
                 void drop(img.public_id);
               }}
               className={cn(
-                "group relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted",
+                "group relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-muted",
                 canManage && !busy && "cursor-grab",
                 dragId === img.public_id && "opacity-40",
                 overId === img.public_id &&
@@ -189,7 +189,7 @@ export function HallImagesTab({
                 className="h-full w-full object-cover"
               />
               {idx === 0 && (
-                <span className="absolute left-2 top-2 rounded-md bg-background/90 px-1.5 py-0.5 text-[10px] font-semibold">
+                <span className="absolute left-2 top-2 rounded-md bg-background/90 px-2 py-0.5 text-[11px] font-semibold">
                   Cover
                 </span>
               )}
@@ -202,7 +202,7 @@ export function HallImagesTab({
                   className="absolute right-2 top-2 h-7 w-7 opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
                   onClick={() => setDeleteTarget(img)}
                 >
-                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
               )}
             </li>

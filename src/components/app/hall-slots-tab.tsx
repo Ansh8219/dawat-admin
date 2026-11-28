@@ -220,12 +220,12 @@ export function HallSlotsTab({
           {sorted.map((s) => (
             <li
               key={s.public_id}
-              className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3"
+              className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-3"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 font-medium">
                   {s.label}
-                  <Badge variant="outline" className="font-mono text-[10px]">
+                  <Badge variant="outline" className="font-mono text-[11px]">
                     {s.code}
                   </Badge>
                   {!s.is_active && <Badge variant="secondary">Inactive</Badge>}
@@ -243,10 +243,10 @@ export function HallSlotsTab({
                     onCheckedChange={(v) => void toggle(s, v)}
                   />
                   <Button size="sm" variant="outline" onClick={() => openEdit(s)}>
-                    <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit
+                    <Pencil className="mr-2 h-4 w-4" /> Edit
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => setDeleteTarget(s)}>
-                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                    <Trash2 className="h-4 w-4 text-destructive" />
                   </Button>
                 </div>
               )}
@@ -267,7 +267,7 @@ export function HallSlotsTab({
               if (!saving) void save();
             }}
           >
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="slot-code">Code *</Label>
               <Input
                 id="slot-code"
@@ -280,7 +280,7 @@ export function HallSlotsTab({
               {err("code")}
               {editing && <p className="text-xs text-muted-foreground">Code cannot be changed.</p>}
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="slot-label">Label *</Label>
               <Input
                 id="slot-label"
@@ -292,7 +292,7 @@ export function HallSlotsTab({
               {err("label")}
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="slot-start">Start time *</Label>
                 <Input
                   id="slot-start"
@@ -302,7 +302,7 @@ export function HallSlotsTab({
                 />
                 {err("start_time")}
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="slot-end">End time *</Label>
                 <Input
                   id="slot-end"
@@ -315,7 +315,7 @@ export function HallSlotsTab({
             </div>
             {editing && (
               <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <Label htmlFor="slot-sort">Sort order</Label>
                   <Input
                     id="slot-sort"

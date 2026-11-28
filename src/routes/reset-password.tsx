@@ -71,9 +71,9 @@ function ResetPasswordPage() {
       footer={
         <Link
           to="/login"
-          className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
+          className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in
+          <ArrowLeft className="h-4 w-4" /> Back to sign in
         </Link>
       }
     >
@@ -84,7 +84,7 @@ function ResetPasswordPage() {
           </div>
           <Button
             type="button"
-            className="w-full rounded-xl"
+            className="w-full rounded-lg"
             onClick={() => void navigate({ to: "/login" })}
           >
             Sign in
@@ -92,10 +92,10 @@ function ResetPasswordPage() {
         </div>
       ) : !token ? (
         <div className="space-y-4">
-          <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             Invalid or incomplete reset link.
           </div>
-          <Button asChild variant="outline" className="w-full rounded-xl">
+          <Button asChild variant="outline" className="w-full rounded-lg">
             <Link to="/forgot-password">Request a new link</Link>
           </Button>
         </div>
@@ -112,7 +112,7 @@ function ResetPasswordPage() {
                 placeholder="Enter new password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="rounded-xl pl-9 pr-10"
+                className="rounded-lg pl-9 pr-10"
                 required
               />
               <button
@@ -137,19 +137,19 @@ function ResetPasswordPage() {
                 placeholder="Confirm new password"
                 value={passwordConfirm}
                 onChange={(e) => setPasswordConfirm(e.target.value)}
-                className="rounded-xl pl-9"
+                className="rounded-lg pl-9"
                 required
               />
             </div>
           </div>
 
           {error && (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {error}
             </div>
           )}
 
-          <Button type="submit" className="w-full rounded-xl" disabled={loading}>
+          <Button type="submit" className="w-full rounded-lg" disabled={loading}>
             {loading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Updating…

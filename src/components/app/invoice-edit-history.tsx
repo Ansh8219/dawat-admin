@@ -83,10 +83,10 @@ export function InvoiceEditHistory({
             </>
           ) : error ? (
             <div className="space-y-3">
-              <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                 {error}
               </div>
-              <Button variant="outline" className="rounded-xl" onClick={() => void load()}>
+              <Button variant="outline" className="rounded-lg" onClick={() => void load()}>
                 Try again
               </Button>
             </div>
@@ -109,7 +109,7 @@ function HistoryEntry({ entry, defaultOpen }: { entry: InvoiceEditEntry; default
   const diffs = diffInvoiceLines(before, after).filter((d) => d.kind !== "unchanged");
 
   return (
-    <div className="rounded-xl border">
+    <div className="rounded-lg border">
       <button
         type="button"
         className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left"
@@ -127,7 +127,7 @@ function HistoryEntry({ entry, defaultOpen }: { entry: InvoiceEditEntry; default
         <div className="flex shrink-0 items-center gap-2">
           <span className="flex items-center gap-1 text-sm tabular-nums">
             <span className="text-muted-foreground">{formatInvoiceMoney(before.total_amount)}</span>
-            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+            <ArrowRight className="h-4 w-4 text-muted-foreground" />
             <span className="font-semibold">{formatInvoiceMoney(after.total_amount)}</span>
           </span>
           <ChevronDown

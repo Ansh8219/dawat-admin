@@ -390,7 +390,7 @@ function RecipeMissingBadge({ onClick }: { onClick: () => void }) {
               e.stopPropagation();
               onClick();
             }}
-            className="mt-1 inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 hover:bg-amber-500/25 dark:text-amber-400"
+            className="mt-1 inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 hover:bg-amber-500/25 dark:text-amber-400"
           >
             <AlertTriangle className="h-3 w-3" /> Recipe missing
           </button>
@@ -1296,7 +1296,7 @@ function MenuPage() {
         crumbs={["Operations", "Menu"]}
         description={`Products for ${meta.label} only — GST ${meta.gst}. Loaded from the admin menu API.`}
         action={
-          <Button className="rounded-xl gap-2" onClick={openAdd}>
+          <Button className="rounded-lg gap-2" onClick={openAdd}>
             <Plus className="h-4 w-4" /> Add Item
           </Button>
         }
@@ -1304,17 +1304,17 @@ function MenuPage() {
       <div className="grid gap-4 p-4 lg:grid-cols-[220px_1fr] sm:p-6 lg:p-8">
         {loading ? (
           <div className="col-span-full flex flex-col items-center justify-center gap-3 py-24 text-muted-foreground">
-            <p className="animate-pulse text-sm">Loading menu…</p>
+            <p className="text-sm">Loading menu…</p>
           </div>
         ) : loadError ? (
           <div className="col-span-full flex flex-col items-center justify-center gap-4 py-24 text-center">
-            <div className="max-w-md rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <div className="max-w-md rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {loadError}
             </div>
             <Button
               type="button"
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               onClick={() => void reloadMenu()}
             >
               Try again
@@ -1324,9 +1324,7 @@ function MenuPage() {
           <>
             <div className="card-elevated h-fit p-3">
               <div className="mb-2 flex items-center justify-between px-2">
-                <div className="text-xs font-semibold uppercase text-muted-foreground">
-                  Categories
-                </div>
+                <div className="text-xs font-semibold text-muted-foreground">Categories</div>
                 <Link
                   to="/menu-categories"
                   className="text-[11px] font-medium text-primary hover:underline"
@@ -1342,7 +1340,7 @@ function MenuPage() {
                     onClick={() => setRecipeMissingOnly((v) => !v)}
                     className={`flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium ${recipeMissingOnly ? "border-amber-500/60 bg-amber-500/15 text-amber-700 dark:text-amber-400" : "border-dashed hover:bg-muted"}`}
                   >
-                    <AlertTriangle className="h-3.5 w-3.5" />
+                    <AlertTriangle className="h-4 w-4" />
                     Recipe missing
                     <span className="ml-auto text-xs">{recipeMissingCount}</span>
                   </button>
@@ -1375,7 +1373,7 @@ function MenuPage() {
                         onClick={() => setCategory(c.public_id)}
                         className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm ${category === c.public_id ? "bg-primary/10 font-medium text-primary" : "hover:bg-muted"}`}
                       >
-                        <GripVertical className="h-3.5 w-3.5 text-muted-foreground" />
+                        <GripVertical className="h-4 w-4 text-muted-foreground" />
                         <span className="flex-1 text-left">{c.name}</span>
                         <span className="text-xs text-muted-foreground">
                           {
@@ -1393,7 +1391,7 @@ function MenuPage() {
 
             <div className="space-y-4">
               {!hasCategories ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/30 bg-amber-50 px-4 py-3 text-sm text-amber-950">
                   <div className="flex items-start gap-2">
                     <Tags className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                     <div>
@@ -1421,10 +1419,10 @@ function MenuPage() {
                       value={q}
                       onChange={(e) => setQ(e.target.value)}
                       placeholder="Search…"
-                      className="w-56 rounded-xl pl-9"
+                      className="w-56 rounded-lg pl-9"
                     />
                   </div>
-                  <div className="flex rounded-xl border p-0.5">
+                  <div className="flex rounded-lg border p-0.5">
                     <Button
                       size="sm"
                       variant={view === "grid" ? "default" : "ghost"}
@@ -1446,7 +1444,7 @@ function MenuPage() {
               </div>
 
               {selected.size > 0 && (
-                <div className="flex items-center justify-between rounded-xl bg-primary/10 p-3 text-sm">
+                <div className="flex items-center justify-between rounded-lg bg-primary/10 p-3 text-sm">
                   <span>
                     <b>{selected.size}</b> selected
                   </span>
@@ -1485,7 +1483,7 @@ function MenuPage() {
               {view === "grid" ? (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                   {filtered.length === 0 ? (
-                    <p className="col-span-full rounded-xl border border-dashed px-4 py-12 text-center text-sm text-muted-foreground">
+                    <p className="col-span-full rounded-lg border border-dashed px-4 py-12 text-center text-sm text-muted-foreground">
                       No menu items yet. Add your first dish to get started.
                     </p>
                   ) : (
@@ -1495,7 +1493,7 @@ function MenuPage() {
                       return (
                         <div
                           key={m.public_id}
-                          className={`card-elevated group relative overflow-hidden p-3 transition-all ${selected.has(m.public_id) ? "ring-2 ring-primary" : ""}`}
+                          className={`card-elevated group relative overflow-hidden p-3 transition-[color,background-color,border-color,box-shadow] ${selected.has(m.public_id) ? "ring-2 ring-primary" : ""}`}
                         >
                           <div className="absolute right-2 top-2 z-10">
                             <RowActions
@@ -1525,7 +1523,7 @@ function MenuPage() {
                             onChange={() => toggleSel(m.public_id)}
                             className="absolute left-4 top-4 z-10 h-4 w-4 accent-primary"
                           />
-                          <div className="mb-3 grid h-28 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-primary/10 to-gold/20 text-4xl">
+                          <div className="mb-3 grid h-28 place-items-center overflow-hidden rounded-lg bg-muted text-4xl">
                             {thumb ? (
                               <img
                                 src={thumb}
@@ -1538,10 +1536,10 @@ function MenuPage() {
                           </div>
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex items-center gap-2">
                                 <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-emerald-500 bg-emerald-500" />
                                 {m.item_code && (
-                                  <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+                                  <span className="shrink-0 rounded bg-muted px-2 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground">
                                     #{m.item_code}
                                   </span>
                                 )}
@@ -1557,12 +1555,12 @@ function MenuPage() {
                                 />
                               ) : null}
                               {m.tags && m.tags.length > 0 && (
-                                <div className="mt-1.5 flex flex-wrap gap-1">
+                                <div className="mt-2 flex flex-wrap gap-1">
                                   {m.tags.slice(0, 2).map((t) => (
                                     <Badge
                                       key={t}
                                       variant="secondary"
-                                      className="rounded-md px-1.5 py-0 text-[10px] font-medium"
+                                      className="rounded-md px-2 py-0 text-[11px] font-medium"
                                     >
                                       {t}
                                     </Badge>
@@ -1570,7 +1568,7 @@ function MenuPage() {
                                 </div>
                               )}
                             </div>
-                            <div className="text-sm font-bold text-primary">
+                            <div className="text-sm font-semibold text-primary">
                               {inr(itemPrice(m))}
                             </div>
                           </div>
@@ -1578,7 +1576,7 @@ function MenuPage() {
                             <span className="text-xs capitalize text-muted-foreground">
                               {m.menu_type}
                             </span>
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-2">
                               <span className="text-xs">
                                 {avail[m.public_id] ? "Available" : "Unavailable"}
                               </span>
@@ -1597,7 +1595,7 @@ function MenuPage() {
               ) : (
                 <div className="card-elevated overflow-hidden">
                   <table className="w-full text-sm">
-                    <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
+                    <thead className="bg-muted/30 text-xs text-muted-foreground">
                       <tr>
                         <th className="w-8 px-4 py-3" />
                         <th className="px-4 py-3 text-left font-medium">Code</th>
@@ -1724,13 +1722,13 @@ function MenuPage() {
 
           {detailLoading ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 py-24 text-muted-foreground">
-              <p className="animate-pulse text-sm">Loading item…</p>
+              <p className="text-sm">Loading item…</p>
             </div>
           ) : (
             <div className="flex-1 space-y-6 overflow-y-auto overflow-x-hidden px-6 py-5">
               {/* Item details */}
               <section className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <h3 className="text-xs font-semibold text-muted-foreground">
                   {formCopy.itemSectionTitle}
                 </h3>
                 <div className="grid gap-3 sm:grid-cols-[1fr_11rem]">
@@ -1740,7 +1738,7 @@ function MenuPage() {
                       value={form.name}
                       onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                       placeholder={formCopy.namePlaceholder}
-                      className="mt-1 rounded-xl"
+                      className="mt-1 rounded-lg"
                     />
                   </div>
                   <div>
@@ -1757,7 +1755,7 @@ function MenuPage() {
                       autoComplete="off"
                       spellCheck={false}
                       aria-invalid={Boolean(itemCodeMessage)}
-                      className="mt-1 rounded-xl font-mono uppercase"
+                      className="mt-1 rounded-lg font-mono uppercase"
                     />
                     {itemCodeMessage ? (
                       <p className="mt-1 text-xs text-destructive">{itemCodeMessage}</p>
@@ -1770,7 +1768,7 @@ function MenuPage() {
                   <div>
                     <Label>Category *</Label>
                     {!hasCategories ? (
-                      <div className="mt-1 rounded-xl border border-amber-500/30 bg-amber-50 px-3 py-3 text-sm text-amber-950">
+                      <div className="mt-1 rounded-lg border border-amber-500/30 bg-amber-50 px-3 py-3 text-sm text-amber-950">
                         <div className="flex items-start gap-2">
                           <Tags className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                           <div className="space-y-2">
@@ -1788,12 +1786,12 @@ function MenuPage() {
                         </div>
                       </div>
                     ) : (
-                      <div className="mt-1 space-y-1.5">
+                      <div className="mt-1 space-y-2">
                         <Select
                           value={form.categoryPublicId || undefined}
                           onValueChange={onCategorySelect}
                         >
-                          <SelectTrigger className="rounded-xl">
+                          <SelectTrigger className="rounded-lg">
                             <SelectValue placeholder="Select category" />
                           </SelectTrigger>
                           <SelectContent>
@@ -1823,13 +1821,13 @@ function MenuPage() {
                           value={form.serves}
                           onChange={(e) => setForm((f) => ({ ...f, serves: e.target.value }))}
                           placeholder="e.g. Serves 1–2"
-                          className="rounded-xl"
+                          className="rounded-lg"
                           autoFocus
                         />
                         <Button
                           type="button"
                           variant="outline"
-                          className="shrink-0 rounded-xl"
+                          className="shrink-0 rounded-lg"
                           onClick={() => {
                             setCustomServes(false);
                             setForm((f) => ({ ...f, serves: formCopy.defaultServes }));
@@ -1840,7 +1838,7 @@ function MenuPage() {
                       </div>
                     ) : (
                       <Select value={form.serves} onValueChange={onServesSelect}>
-                        <SelectTrigger className="mt-1 rounded-xl">
+                        <SelectTrigger className="mt-1 rounded-lg">
                           <SelectValue placeholder="Select serving size" />
                         </SelectTrigger>
                         <SelectContent>
@@ -1861,7 +1859,7 @@ function MenuPage() {
                     value={form.desc}
                     onChange={(e) => setForm((f) => ({ ...f, desc: e.target.value }))}
                     placeholder={formCopy.descriptionPlaceholder}
-                    className="mt-1 min-h-20 rounded-xl"
+                    className="mt-1 min-h-20 rounded-lg"
                   />
                 </div>
                 <div>
@@ -1921,7 +1919,7 @@ function MenuPage() {
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={imageSlotsLeft <= 0}
-                    className="mt-2 grid h-28 w-full place-items-center rounded-xl border-2 border-dashed border-border bg-muted/20 text-sm text-muted-foreground hover:bg-muted/40 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-2 grid h-28 w-full place-items-center rounded-lg border-2 border-dashed border-border bg-muted/20 text-sm text-muted-foreground hover:bg-muted/40 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <div className="text-center">
                       <ImageIcon className="mx-auto mb-1 h-5 w-5" />
@@ -1939,10 +1937,8 @@ function MenuPage() {
 
               {/* Dietary — Daawat is 100% vegetarian */}
               <section className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Dietary type
-                </h3>
-                <div className="flex items-center gap-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 px-3 py-2.5 text-sm font-medium text-emerald-700">
+                <h3 className="text-xs font-semibold text-muted-foreground">Dietary type</h3>
+                <div className="flex items-center gap-2 rounded-lg border-2 border-emerald-500 bg-emerald-50 px-3 py-3 text-sm font-medium text-emerald-700">
                   <span className="h-3 w-3 rounded-sm border-2 border-emerald-600 bg-emerald-500" />
                   Pure veg — Daawat is 100% vegetarian
                 </div>
@@ -1952,9 +1948,7 @@ function MenuPage() {
 
               {/* Pricing */}
               <section className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Pricing
-                </h3>
+                <h3 className="text-xs font-semibold text-muted-foreground">Pricing</h3>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <Label>{formCopy.priceLabel}</Label>
@@ -1964,7 +1958,7 @@ function MenuPage() {
                       value={form.price}
                       onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
                       placeholder="320"
-                      className="mt-1 rounded-xl"
+                      className="mt-1 rounded-lg"
                     />
                   </div>
                   <div>
@@ -1973,7 +1967,7 @@ function MenuPage() {
                       value={form.unit}
                       onValueChange={(v: MenuUnit) => setForm((f) => ({ ...f, unit: v }))}
                     >
-                      <SelectTrigger className="mt-1 rounded-xl">
+                      <SelectTrigger className="mt-1 rounded-lg">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1992,9 +1986,7 @@ function MenuPage() {
 
               {/* Taxes & charges — Zomato section */}
               <section className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Taxes & charges
-                </h3>
+                <h3 className="text-xs font-semibold text-muted-foreground">Taxes & charges</h3>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <Label>Tax on the item</Label>
@@ -2004,7 +1996,7 @@ function MenuPage() {
                         setForm((f) => ({ ...f, tax: v as ProductForm["tax"] }))
                       }
                     >
-                      <SelectTrigger className="mt-1 rounded-xl">
+                      <SelectTrigger className="mt-1 rounded-lg">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -2022,7 +2014,7 @@ function MenuPage() {
                       value={form.packagingCharge}
                       onValueChange={(v) => setForm((f) => ({ ...f, packagingCharge: v }))}
                     >
-                      <SelectTrigger className="mt-1 rounded-xl">
+                      <SelectTrigger className="mt-1 rounded-lg">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -2041,9 +2033,7 @@ function MenuPage() {
 
               {/* Tags */}
               <section className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Tags
-                </h3>
+                <h3 className="text-xs font-semibold text-muted-foreground">Tags</h3>
                 <div className="flex flex-wrap gap-2">
                   {formCopy.tags.map((tag) => {
                     const active = form.tags.includes(tag);
@@ -2071,9 +2061,7 @@ function MenuPage() {
               <section className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      Variant pricing
-                    </h3>
+                    <h3 className="text-xs font-semibold text-muted-foreground">Variant pricing</h3>
                     <p className="mt-0.5 text-xs text-muted-foreground">{formCopy.variantHint}</p>
                   </div>
                   <Button
@@ -2083,11 +2071,11 @@ function MenuPage() {
                     className="rounded-lg"
                     onClick={addVariant}
                   >
-                    <Plus className="mr-1 h-3.5 w-3.5" /> Add variant
+                    <Plus className="mr-1 h-4 w-4" /> Add variant
                   </Button>
                 </div>
                 {form.variants.length === 0 ? (
-                  <p className="rounded-xl border border-dashed px-3 py-4 text-center text-xs text-muted-foreground">
+                  <p className="rounded-lg border border-dashed px-3 py-4 text-center text-xs text-muted-foreground">
                     No variants — base price above will be used
                   </p>
                 ) : (
@@ -2101,7 +2089,7 @@ function MenuPage() {
                               value={v.name}
                               onChange={(e) => updateVariant(v.id, { name: e.target.value })}
                               placeholder="Custom variant"
-                              className="rounded-xl"
+                              className="rounded-lg"
                               autoFocus
                             />
                           ) : (
@@ -2116,7 +2104,7 @@ function MenuPage() {
                                 updateVariant(v.id, { name: value });
                               }}
                             >
-                              <SelectTrigger className="rounded-xl">
+                              <SelectTrigger className="rounded-lg">
                                 <SelectValue placeholder="Select variant" />
                               </SelectTrigger>
                               <SelectContent>
@@ -2135,7 +2123,7 @@ function MenuPage() {
                             value={v.price}
                             onChange={(e) => updateVariant(v.id, { price: e.target.value })}
                             placeholder="₹"
-                            className="w-28 shrink-0 rounded-xl"
+                            className="w-28 shrink-0 rounded-lg"
                           />
                           <Button
                             type="button"
@@ -2159,9 +2147,7 @@ function MenuPage() {
               <section className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      Add-ons
-                    </h3>
+                    <h3 className="text-xs font-semibold text-muted-foreground">Add-ons</h3>
                     <p className="mt-0.5 text-xs text-muted-foreground">{formCopy.addonHint}</p>
                   </div>
                   <Button
@@ -2171,17 +2157,17 @@ function MenuPage() {
                     className="rounded-lg"
                     onClick={addAddonGroup}
                   >
-                    <Plus className="mr-1 h-3.5 w-3.5" /> Add group
+                    <Plus className="mr-1 h-4 w-4" /> Add group
                   </Button>
                 </div>
                 {form.addons.length === 0 ? (
-                  <p className="rounded-xl border border-dashed px-3 py-4 text-center text-xs text-muted-foreground">
+                  <p className="rounded-lg border border-dashed px-3 py-4 text-center text-xs text-muted-foreground">
                     No add-on groups yet
                   </p>
                 ) : (
                   <div className="space-y-4">
                     {form.addons.map((group) => (
-                      <div key={group.id} className="space-y-3 rounded-xl border bg-muted/20 p-3">
+                      <div key={group.id} className="space-y-3 rounded-lg border bg-muted/20 p-3">
                         <div className="flex items-start gap-2">
                           <div className="min-w-0 flex-1 space-y-2">
                             {customAddonIds.has(group.id) ? (
@@ -2192,7 +2178,7 @@ function MenuPage() {
                                     updateAddonGroup(group.id, { name: e.target.value })
                                   }
                                   placeholder="Group name — e.g. Beverages"
-                                  className="rounded-xl bg-background"
+                                  className="rounded-lg bg-background"
                                   autoFocus
                                 />
                                 <button
@@ -2224,7 +2210,7 @@ function MenuPage() {
                                   updateAddonGroup(group.id, { name: value });
                                 }}
                               >
-                                <SelectTrigger className="rounded-xl bg-background">
+                                <SelectTrigger className="rounded-lg bg-background">
                                   <SelectValue placeholder="Select add-on group" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -2249,7 +2235,7 @@ function MenuPage() {
                                       min: Math.max(0, Number(e.target.value) || 0),
                                     })
                                   }
-                                  className="mt-1 rounded-xl bg-background"
+                                  className="mt-1 rounded-lg bg-background"
                                 />
                               </div>
                               <div>
@@ -2263,7 +2249,7 @@ function MenuPage() {
                                       max: Math.max(0, Number(e.target.value) || 0),
                                     })
                                   }
-                                  className="mt-1 rounded-xl bg-background"
+                                  className="mt-1 rounded-lg bg-background"
                                 />
                               </div>
                             </div>
@@ -2287,7 +2273,7 @@ function MenuPage() {
                                   updateAddonOption(group.id, opt.id, { name: e.target.value })
                                 }
                                 placeholder="Coke"
-                                className="rounded-xl bg-background"
+                                className="rounded-lg bg-background"
                               />
                               <Input
                                 type="number"
@@ -2297,7 +2283,7 @@ function MenuPage() {
                                   updateAddonOption(group.id, opt.id, { price: e.target.value })
                                 }
                                 placeholder="₹"
-                                className="w-24 rounded-xl bg-background"
+                                className="w-24 rounded-lg bg-background"
                               />
                               <Button
                                 type="button"
@@ -2333,7 +2319,7 @@ function MenuPage() {
               <section ref={recipeSectionRef} className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <h3 className="text-xs font-semibold text-muted-foreground">
                       Recipe / Ingredients <span className="text-destructive">*</span>
                     </h3>
                     <p className="mt-0.5 text-xs text-muted-foreground">
@@ -2349,22 +2335,22 @@ function MenuPage() {
                     onClick={addRecipeLine}
                     disabled={inventoryLoading}
                   >
-                    <Plus className="mr-1 h-3.5 w-3.5" /> Add line
+                    <Plus className="mr-1 h-4 w-4" /> Add line
                   </Button>
                 </div>
 
                 {recipeError ? (
-                  <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                  <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                     {recipeError}
                   </p>
                 ) : null}
 
                 {inventoryLoading ? (
-                  <p className="rounded-xl border border-dashed px-3 py-4 text-center text-xs text-muted-foreground">
+                  <p className="rounded-lg border border-dashed px-3 py-4 text-center text-xs text-muted-foreground">
                     Loading inventory items…
                   </p>
                 ) : form.recipe.length === 0 ? (
-                  <p className="rounded-xl border border-dashed px-3 py-4 text-center text-xs text-muted-foreground">
+                  <p className="rounded-lg border border-dashed px-3 py-4 text-center text-xs text-muted-foreground">
                     No ingredients yet — add at least one line
                   </p>
                 ) : (
@@ -2381,9 +2367,9 @@ function MenuPage() {
                       return (
                         <div
                           key={line.id}
-                          className="min-w-0 space-y-2 rounded-xl border bg-muted/20 p-3"
+                          className="min-w-0 space-y-2 rounded-lg border bg-muted/20 p-3"
                         >
-                          <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                          <div className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
                             <span className="rounded-full border bg-background px-2 py-0.5">
                               {line.scope === "variant"
                                 ? `Variant · ${line.variant_name || "—"}`
@@ -2413,7 +2399,7 @@ function MenuPage() {
                                 })
                               }
                             >
-                              <SelectTrigger className="w-full min-w-0 rounded-xl bg-background">
+                              <SelectTrigger className="w-full min-w-0 rounded-lg bg-background">
                                 <SelectValue placeholder="Inventory item" />
                               </SelectTrigger>
                               <SelectContent>
@@ -2436,7 +2422,7 @@ function MenuPage() {
                                   updateRecipeLine(line.id, { quantity_per_unit: e.target.value })
                                 }
                                 placeholder="Qty"
-                                className="rounded-xl bg-background"
+                                className="rounded-lg bg-background"
                               />
                             </div>
                             <Select
@@ -2444,7 +2430,7 @@ function MenuPage() {
                               disabled={!inv}
                               onValueChange={(value) => updateRecipeLine(line.id, { unit: value })}
                             >
-                              <SelectTrigger className="w-full min-w-0 rounded-xl bg-background">
+                              <SelectTrigger className="w-full min-w-0 rounded-lg bg-background">
                                 <SelectValue placeholder="Unit" />
                               </SelectTrigger>
                               <SelectContent>
@@ -2479,7 +2465,7 @@ function MenuPage() {
                                 })
                               }
                             >
-                              <SelectTrigger className="w-full min-w-0 rounded-xl bg-background">
+                              <SelectTrigger className="w-full min-w-0 rounded-lg bg-background">
                                 <SelectValue placeholder="Scope" />
                               </SelectTrigger>
                               <SelectContent>
@@ -2497,7 +2483,7 @@ function MenuPage() {
                                   updateRecipeLine(line.id, { variant_name: value })
                                 }
                               >
-                                <SelectTrigger className="w-full min-w-0 rounded-xl bg-background">
+                                <SelectTrigger className="w-full min-w-0 rounded-lg bg-background">
                                   <SelectValue placeholder="Variant name" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -2524,7 +2510,7 @@ function MenuPage() {
                                     })
                                   }
                                 >
-                                  <SelectTrigger className="w-full min-w-0 rounded-xl bg-background">
+                                  <SelectTrigger className="w-full min-w-0 rounded-lg bg-background">
                                     <SelectValue placeholder="Addon group" />
                                   </SelectTrigger>
                                   <SelectContent>
@@ -2544,7 +2530,7 @@ function MenuPage() {
                                     updateRecipeLine(line.id, { addon_option_name: value })
                                   }
                                 >
-                                  <SelectTrigger className="w-full min-w-0 rounded-xl bg-background sm:col-span-2">
+                                  <SelectTrigger className="w-full min-w-0 rounded-lg bg-background sm:col-span-2">
                                     <SelectValue placeholder="Addon option" />
                                   </SelectTrigger>
                                   <SelectContent>
@@ -2565,7 +2551,7 @@ function MenuPage() {
                             value={line.notes}
                             onChange={(e) => updateRecipeLine(line.id, { notes: e.target.value })}
                             placeholder="Notes (optional)"
-                            className="rounded-xl bg-background"
+                            className="rounded-lg bg-background"
                           />
                         </div>
                       );
@@ -2580,14 +2566,14 @@ function MenuPage() {
             <div className="flex justify-end gap-2 border-t bg-background px-6 py-4">
               <Button
                 variant="outline"
-                className="rounded-xl"
+                className="rounded-lg"
                 onClick={() => setModal(false)}
                 disabled={saving}
               >
                 Cancel
               </Button>
               <Button
-                className="rounded-xl"
+                className="rounded-lg"
                 onClick={() => void saveProduct()}
                 disabled={saving || detailLoading || !hasCategories}
               >

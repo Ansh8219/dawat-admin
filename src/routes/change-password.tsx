@@ -93,7 +93,7 @@ function ChangePasswordPage() {
           value={value}
           onChange={(e) => set(e.target.value)}
           aria-invalid={Boolean(errors[id])}
-          className="rounded-xl pl-9 pr-10"
+          className="rounded-lg pl-9 pr-10"
         />
         <button
           type="button"
@@ -117,9 +117,9 @@ function ChangePasswordPage() {
         <button
           type="button"
           onClick={signOut}
-          className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
+          className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
         >
-          <LogOut className="h-3.5 w-3.5" /> Logout
+          <LogOut className="h-4 w-4" /> Logout
         </button>
       }
     >
@@ -127,7 +127,7 @@ function ChangePasswordPage() {
         {errors.general && (
           <div
             role="alert"
-            className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
           >
             {errors.general}
           </div>
@@ -147,7 +147,7 @@ function ChangePasswordPage() {
           setPasswordConfirm,
           "new-password",
         )}
-        <Button type="submit" className="w-full rounded-xl" disabled={loading}>
+        <Button type="submit" className="w-full rounded-lg" disabled={loading}>
           {loading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Updating…

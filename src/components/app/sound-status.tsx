@@ -30,7 +30,7 @@ function DesktopAlertsToggle() {
   };
 
   return (
-    <div className="flex items-start gap-2.5 rounded-xl border p-2.5">
+    <div className="flex items-start gap-3 rounded-lg border p-3">
       <BellRing className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
       <div className="min-w-0 flex-1">
         <div className="text-xs font-semibold">Desktop alerts</div>
@@ -40,7 +40,7 @@ function DesktopAlertsToggle() {
         <Button
           size="sm"
           variant={state === "on" ? "outline" : "default"}
-          className="h-7 shrink-0 rounded-lg px-2.5 text-xs"
+          className="h-7 shrink-0 rounded-lg px-3 text-xs"
           onClick={async () => {
             if (state === "on") {
               disableDesktopAlerts();
@@ -76,7 +76,7 @@ export function SoundStatus() {
           title={on ? "Order sounds are on" : "Click anywhere on the page to enable order sounds"}
           className={cn("relative", !on && "text-warning")}
         >
-          {on ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4 animate-pulse" />}
+          {on ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
           {on && needsAction && (
             <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-warning" />
           )}
@@ -96,7 +96,7 @@ export function SoundStatus() {
           </p>
         )}
         <DesktopAlertsToggle />
-        <ul className="list-disc space-y-1.5 pl-4 text-xs text-muted-foreground">
+        <ul className="list-disc space-y-2 pl-4 text-xs text-muted-foreground">
           <li>
             Rings for new orders, cancellations, counter payments, hall enquiries, stock alerts and
             late orders, from every business, whichever panel you are on.

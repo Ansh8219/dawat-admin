@@ -213,13 +213,13 @@ export function CustomerCoinsPanel({
     <div className="space-y-4">
       {loadError && !data ? (
         <div className="space-y-3">
-          <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             {loadError}
           </div>
           <Button
             type="button"
             variant="outline"
-            className="rounded-xl"
+            className="rounded-lg"
             onClick={() => void load(page)}
           >
             Try again
@@ -247,21 +247,19 @@ export function CustomerCoinsPanel({
           </div>
 
           <div className="flex items-center justify-between">
-            <div className="text-xs font-semibold uppercase text-muted-foreground">
-              Coin history
-            </div>
-            <Button type="button" size="sm" className="h-8 rounded-xl" onClick={openAdjust}>
+            <div className="text-xs font-semibold text-muted-foreground">Coin history</div>
+            <Button type="button" size="sm" className="h-8 rounded-lg" onClick={openAdjust}>
               Adjust coins
             </Button>
           </div>
 
           {loadError ? (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+            <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
               {loadError}
             </div>
           ) : null}
 
-          <div className="relative overflow-hidden rounded-xl border">
+          <div className="relative overflow-hidden rounded-lg border">
             {loading ? (
               <div className="absolute inset-0 z-10 grid place-items-center bg-background/60">
                 <Loader2 className="h-4 w-4 animate-spin text-primary" />
@@ -269,7 +267,7 @@ export function CustomerCoinsPanel({
             ) : null}
             <div className="overflow-x-auto">
               <table className="w-full min-w-[460px] text-xs">
-                <thead className="bg-muted/30 uppercase text-muted-foreground">
+                <thead className="bg-muted/30 text-muted-foreground">
                   <tr>
                     <th className="px-3 py-2 text-left font-medium">Date</th>
                     <th className="px-3 py-2 text-left font-medium">Type</th>
@@ -333,7 +331,7 @@ export function CustomerCoinsPanel({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 rounded-xl"
+                  className="h-8 rounded-lg"
                   disabled={page <= 1 || loading}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
@@ -342,7 +340,7 @@ export function CustomerCoinsPanel({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 rounded-xl"
+                  className="h-8 rounded-lg"
                   disabled={page >= totalPages || loading}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 >
@@ -375,8 +373,8 @@ export function CustomerCoinsPanel({
                 </b>{" "}
                 {isDebit ? "from" : "to"} {customerName}?
               </p>
-              <div className="rounded-xl border bg-muted/30 p-3 text-xs">
-                <div className="font-semibold uppercase text-muted-foreground">Reason</div>
+              <div className="rounded-lg border bg-muted/30 p-3 text-xs">
+                <div className="font-semibold text-muted-foreground">Reason</div>
                 <div className="mt-1 break-words">{form.note.trim()}</div>
               </div>
               {isDebit ? (
@@ -388,7 +386,7 @@ export function CustomerCoinsPanel({
                 <Button
                   type="button"
                   variant="outline"
-                  className="flex-1 rounded-xl"
+                  className="flex-1 rounded-lg"
                   disabled={submitting}
                   onClick={() => setConfirming(false)}
                 >
@@ -397,7 +395,7 @@ export function CustomerCoinsPanel({
                 <Button
                   type="button"
                   variant={isDebit ? "destructive" : "default"}
-                  className="flex-1 rounded-xl"
+                  className="flex-1 rounded-lg"
                   disabled={submitting}
                   onClick={() => void submitAdjust()}
                 >
@@ -443,7 +441,7 @@ export function CustomerCoinsPanel({
                 </p>
               ) : null}
 
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="coin-amount">Coins</Label>
                 <Input
                   id="coin-amount"
@@ -456,14 +454,14 @@ export function CustomerCoinsPanel({
                   onChange={(e) => setField("coins", e.target.value)}
                   placeholder="50"
                   aria-invalid={!!fieldErrors.coins}
-                  className={cn("rounded-xl", fieldErrors.coins && "border-destructive")}
+                  className={cn("rounded-lg", fieldErrors.coins && "border-destructive")}
                 />
                 {fieldErrors.coins ? (
                   <p className="text-[11px] font-medium text-destructive">{fieldErrors.coins}</p>
                 ) : null}
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="coin-note">Reason</Label>
                 <Textarea
                   id="coin-note"
@@ -472,7 +470,7 @@ export function CustomerCoinsPanel({
                   onChange={(e) => setField("note", e.target.value)}
                   placeholder="Correction"
                   aria-invalid={!!fieldErrors.note}
-                  className={cn("min-h-20 rounded-xl", fieldErrors.note && "border-destructive")}
+                  className={cn("min-h-20 rounded-lg", fieldErrors.note && "border-destructive")}
                 />
                 {fieldErrors.note ? (
                   <p className="text-[11px] font-medium text-destructive">{fieldErrors.note}</p>
@@ -488,12 +486,12 @@ export function CustomerCoinsPanel({
                 <Button
                   type="button"
                   variant="outline"
-                  className="flex-1 rounded-xl"
+                  className="flex-1 rounded-lg"
                   onClick={() => setAdjustOpen(false)}
                 >
                   Cancel
                 </Button>
-                <Button type="submit" className="flex-1 rounded-xl">
+                <Button type="submit" className="flex-1 rounded-lg">
                   Continue
                 </Button>
               </div>
@@ -507,9 +505,9 @@ export function CustomerCoinsPanel({
 
 function SummaryCard({ label, value, small }: { label: string; value: string; small?: boolean }) {
   return (
-    <div className="rounded-xl border p-2.5">
-      <div className="text-[10px] uppercase text-muted-foreground">{label}</div>
-      <div className={cn("mt-0.5 font-bold", small ? "text-xs" : "text-base tabular-nums")}>
+    <div className="rounded-lg border p-3">
+      <div className="text-[11px] text-muted-foreground">{label}</div>
+      <div className={cn("mt-0.5 font-semibold", small ? "text-xs" : "text-base tabular-nums")}>
         {value}
       </div>
     </div>
@@ -535,7 +533,7 @@ function DirectionButton({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "flex items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors",
+        "flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors",
         active
           ? destructive
             ? "border-destructive bg-destructive/10 text-destructive"
@@ -564,7 +562,7 @@ function OrderIdChip({ id }: { id: string }) {
           .then(() => toast.success("Order ID copied"))
           .catch(() => toast.error("Unable to copy"));
       }}
-      className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] hover:bg-muted/70"
+      className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] hover:bg-muted/70"
     >
       {id.slice(0, 8)}
       <Copy className="h-3 w-3 text-muted-foreground" />

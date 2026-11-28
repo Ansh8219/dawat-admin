@@ -46,8 +46,8 @@ export function ManagerPermissions({ value, onChange, idPrefix }: Props) {
   };
 
   return (
-    <div className="rounded-xl border border-border/70">
-      <div className="grid grid-cols-[minmax(0,1fr)_64px_72px] items-center gap-2 border-b border-border/70 bg-muted/40 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+    <div className="rounded-lg border border-border/70">
+      <div className="grid grid-cols-[minmax(0,1fr)_64px_72px] items-center gap-2 border-b border-border/70 bg-muted/40 px-3 py-2 text-xs font-semibold text-muted-foreground">
         <label className="flex cursor-pointer items-center gap-2 normal-case tracking-normal">
           <Checkbox
             checked={allSelected}
@@ -116,7 +116,7 @@ export function ManagerBusinessTypes({ value, onChange, idPrefix }: BusinessType
           <label
             key={type}
             htmlFor={id}
-            className="flex cursor-pointer items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-sm has-[button[data-state=checked]]:border-primary/50 has-[button[data-state=checked]]:bg-primary/5"
+            className="flex cursor-pointer items-center gap-2 rounded-lg border border-border/70 px-3 py-2 text-sm has-[button[data-state=checked]]:border-primary/50 has-[button[data-state=checked]]:bg-primary/5"
           >
             <Checkbox
               id={id}

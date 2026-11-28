@@ -34,7 +34,7 @@ function CountBadge({ value, muted }: { value: number; muted?: boolean }) {
   return (
     <span
       className={cn(
-        "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold leading-none",
+        "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-2 text-[11px] font-semibold leading-none",
         muted ? "bg-muted text-muted-foreground" : "bg-destructive text-destructive-foreground",
       )}
     >
@@ -90,17 +90,17 @@ export function PanelSwitcher({ label, gst }: { label: string; gst: string }) {
         <button
           type="button"
           className={cn(
-            "relative flex items-center gap-2 rounded-xl border bg-muted/30 px-3 py-1.5 text-left transition-colors hover:bg-muted",
+            "relative flex items-center gap-2 rounded-lg border bg-muted/30 px-3 py-2 text-left transition-colors hover:bg-muted",
             attention ? "border-destructive/40" : "border-border/70",
           )}
           title={attention ? "Other panels need attention, click to see" : "Switch panel"}
         >
           <div className="hidden sm:block">
             <div className="text-xs font-semibold leading-tight">{label}</div>
-            <div className="font-mono text-[9px] text-muted-foreground">GST · {gst}</div>
+            <div className="font-mono text-[11px] text-muted-foreground">GST · {gst}</div>
           </div>
           <span className="flex items-center gap-1 text-xs font-medium sm:hidden">
-            <ArrowLeftRight className="h-3.5 w-3.5" />
+            <ArrowLeftRight className="h-4 w-4" />
             {label}
           </span>
           {otherWork > 0 ? (
@@ -111,13 +111,13 @@ export function PanelSwitcher({ label, gst }: { label: string; gst: string }) {
               aria-label="Unread on other panels"
             />
           ) : null}
-          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+          <ChevronDown className="h-4 w-4 text-muted-foreground" />
           {otherWork > 0 && (
             <span className="absolute -right-1 -top-1 h-2.5 w-2.5 animate-ping rounded-full bg-destructive/70" />
           )}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80 p-1.5">
+      <DropdownMenuContent align="end" className="w-80 p-2">
         <DropdownMenuLabel className="text-xs text-muted-foreground">Your panels</DropdownMenuLabel>
         {rows.length === 0 ? (
           <div className="px-2 py-3 text-xs text-muted-foreground">Loading…</div>
@@ -129,14 +129,14 @@ export function PanelSwitcher({ label, gst }: { label: string; gst: string }) {
             return (
               <DropdownMenuItem
                 key={r.biz.public_id}
-                className={cn("items-start gap-2.5 rounded-lg p-2", r.current && "bg-muted/60")}
+                className={cn("items-start gap-3 rounded-lg p-2", r.current && "bg-muted/60")}
                 onSelect={() => !r.current && pick(r.biz)}
               >
                 <span className="mt-0.5 text-lg leading-none">{tag?.emoji ?? "🏢"}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex items-center gap-2">
                     <span className="truncate text-sm font-semibold">{r.biz.name}</span>
-                    {r.current && <Check className="h-3.5 w-3.5 text-primary" />}
+                    {r.current && <Check className="h-4 w-4 text-primary" />}
                   </span>
                   <span
                     className={cn(
@@ -167,7 +167,7 @@ export function PanelSwitcher({ label, gst }: { label: string; gst: string }) {
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem className="gap-2 rounded-lg text-xs" onSelect={openPicker}>
-          <LayoutGrid className="h-3.5 w-3.5" /> Open panel picker
+          <LayoutGrid className="h-4 w-4" /> Open panel picker
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -303,8 +303,8 @@ function MenuCategoriesPage() {
         crumbs={["Operations", "Menu Categories"]}
         description={`Organize ${meta.label} menu sections with images, sort order, and active state.`}
         action={
-          <Button type="button" onClick={openCreate} className="rounded-xl">
-            <Plus className="mr-1.5 h-4 w-4" />
+          <Button type="button" onClick={openCreate} className="rounded-lg">
+            <Plus className="mr-2 h-4 w-4" />
             Add category
           </Button>
         }
@@ -313,7 +313,7 @@ function MenuCategoriesPage() {
       <div className="flex flex-1 flex-col gap-4 p-4 sm:p-6 lg:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Select value={activeFilter} onValueChange={(v) => setActiveFilter(v as ActiveFilter)}>
-            <SelectTrigger className="h-9 w-[180px] rounded-xl bg-card">
+            <SelectTrigger className="h-9 w-[180px] rounded-lg bg-card">
               <SelectValue placeholder="Filter" />
             </SelectTrigger>
             <SelectContent>
@@ -338,7 +338,7 @@ function MenuCategoriesPage() {
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-xl"
+                className="rounded-lg"
                 onClick={() => void refresh({ showLoading: true })}
               >
                 Retry
@@ -349,8 +349,8 @@ function MenuCategoriesPage() {
               <p className="max-w-md text-sm text-muted-foreground">
                 No menu categories yet. Create categories here before adding items on the Menu page.
               </p>
-              <Button type="button" className="rounded-xl" onClick={openCreate}>
-                <Plus className="mr-1.5 h-4 w-4" />
+              <Button type="button" className="rounded-lg" onClick={openCreate}>
+                <Plus className="mr-2 h-4 w-4" />
                 Create first category
               </Button>
             </div>
@@ -358,7 +358,7 @@ function MenuCategoriesPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-sm">
                 <thead>
-                  <tr className="border-b border-border/80 bg-muted/40 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <tr className="border-b border-border/80 bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
                     <th className="px-4 py-3">Image</th>
                     <th className="px-4 py-3">Name</th>
                     <th className="px-4 py-3">Items</th>
@@ -374,7 +374,7 @@ function MenuCategoriesPage() {
                       className="border-b border-border/60 last:border-0 hover:bg-muted/30"
                     >
                       <td className="px-4 py-3">
-                        <div className="h-12 w-12 overflow-hidden rounded-xl border border-border/70 bg-muted">
+                        <div className="h-12 w-12 overflow-hidden rounded-lg border border-border/70 bg-muted">
                           {item.image ? (
                             <img
                               src={item.image}
@@ -382,7 +382,7 @@ function MenuCategoriesPage() {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <div className="grid h-full place-items-center text-[10px] text-muted-foreground">
+                            <div className="grid h-full place-items-center text-[11px] text-muted-foreground">
                               N/A
                             </div>
                           )}
@@ -419,7 +419,7 @@ function MenuCategoriesPage() {
                             {
                               requires: "menu",
                               label: "Edit",
-                              icon: <Pencil className="mr-2 h-3.5 w-3.5" />,
+                              icon: <Pencil className="mr-2 h-4 w-4" />,
                               onClick: () => openEdit(item),
                             },
                             { separator: true, label: "", onClick: () => {} },
@@ -427,7 +427,7 @@ function MenuCategoriesPage() {
                               requires: "menu",
                               label: "Delete",
                               destructive: true,
-                              icon: <Trash2 className="mr-2 h-3.5 w-3.5" />,
+                              icon: <Trash2 className="mr-2 h-4 w-4" />,
                               onClick: () => setDeleteTarget(item),
                             },
                           ]}
@@ -454,31 +454,31 @@ function MenuCategoriesPage() {
           </SheetHeader>
 
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="mc-name">Name</Label>
               <Input
                 id="mc-name"
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder="e.g. Pizza"
-                className="rounded-xl"
+                className="rounded-lg"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="mc-sort">Sort order</Label>
                 <Input
                   id="mc-sort"
                   type="number"
                   value={form.sort_order}
                   onChange={(e) => setForm((f) => ({ ...f, sort_order: e.target.value }))}
-                  className="rounded-xl"
+                  className="rounded-lg"
                 />
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label>Active</Label>
-                <div className="flex h-9 items-center gap-2 rounded-xl border border-input px-3">
+                <div className="flex h-9 items-center gap-2 rounded-lg border border-input px-3">
                   <Switch
                     checked={form.is_active}
                     onCheckedChange={(checked) => setForm((f) => ({ ...f, is_active: checked }))}
@@ -490,7 +490,7 @@ function MenuCategoriesPage() {
               </div>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label>
                 Image{" "}
                 {editing ? (
@@ -501,7 +501,7 @@ function MenuCategoriesPage() {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-xl border border-dashed border-border bg-muted/30 p-3 text-left transition-colors hover:bg-muted/50",
+                  "flex w-full items-center gap-3 rounded-lg border border-dashed border-border bg-muted/30 p-3 text-left transition-colors hover:bg-muted/50",
                 )}
               >
                 <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-lg border border-border/70 bg-card">
@@ -535,7 +535,7 @@ function MenuCategoriesPage() {
             <Button
               type="button"
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               disabled={saving}
               onClick={() => setSheetOpen(false)}
             >
@@ -543,7 +543,7 @@ function MenuCategoriesPage() {
             </Button>
             <Button
               type="button"
-              className="rounded-xl"
+              className="rounded-lg"
               disabled={saving}
               onClick={() => void saveForm()}
             >

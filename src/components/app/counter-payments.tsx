@@ -170,7 +170,7 @@ export function CounterPayments() {
 
   return (
     <Tabs value={tab} onValueChange={(v) => setTab(v as CounterOrderStatusFilter)}>
-      <TabsList className="rounded-xl">
+      <TabsList className="rounded-lg">
         <TabsTrigger value="pending">Pending</TabsTrigger>
         <TabsTrigger value="paid">Paid</TabsTrigger>
       </TabsList>
@@ -303,7 +303,7 @@ function CounterList({ status }: { status: CounterOrderStatusFilter }) {
         <Button
           variant="outline"
           size="icon"
-          className="rounded-xl"
+          className="rounded-lg"
           onClick={refresh}
           disabled={loading}
           aria-label="Refresh"
@@ -394,11 +394,13 @@ function PendingCard({
   return (
     <button
       onClick={onOpen}
-      className="card-elevated flex flex-col overflow-hidden text-left transition-all hover:border-primary/50 hover:shadow-md"
+      className="card-elevated flex flex-col overflow-hidden text-left transition-[color,background-color,border-color,box-shadow] hover:border-primary/50 hover:shadow-md"
     >
       <div className="flex w-full items-start justify-between gap-2 p-4">
         <div className="min-w-0">
-          <div className="text-2xl font-bold leading-tight">{tableLabel(order.table_number)}</div>
+          <div className="text-2xl font-semibold leading-tight">
+            {tableLabel(order.table_number)}
+          </div>
           {(order.customer?.name || order.customer?.phone) && (
             <div className="mt-1 truncate text-sm text-muted-foreground">
               {order.customer?.name}
@@ -420,14 +422,14 @@ function PendingCard({
         <div className="text-xs text-muted-foreground">
           {order.item_count} item{order.item_count === 1 ? "" : "s"}
           {extras > 0 && (
-            <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 font-medium text-primary">
+            <span className="ml-2 rounded bg-primary/10 px-2 py-0.5 font-medium text-primary">
               {extras} extra{extras === 1 ? "" : "s"}
             </span>
           )}
         </div>
         <div className="text-right">
-          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Total</div>
-          <div className="text-xl font-bold text-primary">{money(order.total)}</div>
+          <div className="text-[11px] text-muted-foreground">Total</div>
+          <div className="text-xl font-semibold text-primary">{money(order.total)}</div>
         </div>
       </div>
     </button>
@@ -438,7 +440,7 @@ function PaidTable({ rows, dimmed }: { rows: CounterOrder[]; dimmed: boolean }) 
   return (
     <div className="card-elevated overflow-x-auto">
       <table className={cn("w-full text-sm", dimmed && "opacity-60")}>
-        <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
+        <thead className="bg-muted/30 text-xs text-muted-foreground">
           <tr>
             <th className="px-4 py-3 text-left font-medium">Table</th>
             <th className="px-4 py-3 text-right font-medium">Total</th>
@@ -579,14 +581,14 @@ function CounterOrderScreen({
 
               <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
                 <section>
-                  <div className="mb-1.5 text-xs font-semibold uppercase text-muted-foreground">
+                  <div className="mb-2 text-xs font-semibold text-muted-foreground">
                     Guest's order
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     {guestItems.map((it) => (
                       <div
                         key={it.public_id}
-                        className="flex items-start justify-between gap-3 rounded-lg border p-2.5 text-sm"
+                        className="flex items-start justify-between gap-3 rounded-lg border p-3 text-sm"
                       >
                         <LineText item={it} />
                         <span className="shrink-0 font-medium">{money(it.line_total)}</span>
@@ -597,17 +599,17 @@ function CounterOrderScreen({
 
                 {extraItems.length > 0 && (
                   <section>
-                    <div className="mb-1.5 text-xs font-semibold uppercase text-muted-foreground">
+                    <div className="mb-2 text-xs font-semibold text-muted-foreground">
                       Added at counter
                     </div>
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       {extraItems.map((it) => {
                         const busy = busyLine === it.public_id;
                         return (
                           <div
                             key={it.public_id}
                             className={cn(
-                              "rounded-lg border border-primary/30 bg-primary/5 p-2.5 text-sm",
+                              "rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm",
                               busy && "opacity-60",
                             )}
                           >
@@ -617,7 +619,7 @@ function CounterOrderScreen({
                             </div>
                             <div className="mt-2 flex items-center justify-between gap-2">
                               <div className="text-[11px] text-muted-foreground">
-                                <span className="mr-1.5 rounded bg-primary px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary-foreground">
+                                <span className="mr-2 rounded bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
                                   Extra
                                 </span>
                                 {it.added_by && `added by ${it.added_by.name}`}
@@ -683,7 +685,7 @@ function CounterOrderScreen({
                     <span>− {money(order.discount_amount)}</span>
                   </div>
                 )}
-                <div className="mt-1 flex items-center justify-between border-t pt-2 text-base font-bold">
+                <div className="mt-1 flex items-center justify-between border-t pt-2 text-base font-semibold">
                   <span>Total</span>
                   <span className="text-xl text-primary">{money(order.total)}</span>
                 </div>
@@ -691,14 +693,14 @@ function CounterOrderScreen({
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <Button
                       variant="outline"
-                      className="rounded-xl"
+                      className="rounded-lg"
                       onClick={() => setPicking(true)}
                       disabled={!!busyLine}
                     >
                       <Plus className="mr-2 h-4 w-4" /> Add items
                     </Button>
                     <Button
-                      className="rounded-xl"
+                      className="rounded-lg"
                       onClick={() => setSettling(true)}
                       disabled={!!busyLine}
                     >
@@ -758,7 +760,7 @@ function CounterOrderScreen({
 function LineText({ item }: { item: CounterOrderItem }) {
   return (
     <span className="min-w-0 break-words">
-      <span className="mr-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded bg-muted px-1 text-xs font-bold text-muted-foreground">
+      <span className="mr-2 inline-flex h-5 min-w-5 items-center justify-center rounded bg-muted px-1 text-xs font-semibold text-muted-foreground">
         {item.quantity}
       </span>
       {itemLabel(item)}
@@ -963,13 +965,13 @@ function MenuPicker({
           </DialogHeader>
 
           {businesses.length > 1 && (
-            <div className="flex gap-1.5">
+            <div className="flex gap-2">
               {businesses.map((b) => (
                 <button
                   key={b.public_id}
                   onClick={() => setBizId(b.public_id)}
                   className={cn(
-                    "rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors",
+                    "rounded-lg border px-3 py-2 text-xs font-semibold transition-colors",
                     bizId === b.public_id
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border hover:bg-muted",
@@ -987,11 +989,11 @@ function MenuPicker({
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search item…"
               maxLength={64}
-              className="rounded-xl pl-9"
+              className="rounded-lg pl-9"
             />
           </div>
           {menu && menu.categories.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {[{ public_id: "all", name: "All" }, ...menu.categories].map((c) => (
                 <button
                   key={c.public_id}
@@ -1034,13 +1036,13 @@ function MenuPicker({
                     <button
                       key={m.public_id}
                       onClick={() => onPick(m)}
-                      className="flex flex-col rounded-xl border p-2.5 text-left transition-all hover:border-primary/50 hover:shadow-sm"
+                      className="flex flex-col rounded-lg border p-3 text-left transition-[color,background-color,border-color,box-shadow] hover:border-primary/50 hover:shadow-sm"
                     >
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-[11px] text-muted-foreground">
                         {m.item_code ? `#${m.item_code}` : ""}
                       </span>
                       <span className="line-clamp-2 text-sm font-medium">{m.name}</span>
-                      <span className="mt-1 text-sm font-bold text-primary">
+                      <span className="mt-1 text-sm font-semibold text-primary">
                         {m.variants.length > 0
                           ? `from ${money(Math.min(...m.variants.map((v) => v.price)))}`
                           : money(m.price)}
@@ -1065,7 +1067,7 @@ function MenuPicker({
                 Tap items to add them to this order.
               </div>
             ) : (
-              <div className="max-h-40 space-y-1.5 overflow-y-auto">
+              <div className="max-h-40 space-y-2 overflow-y-auto">
                 {lines.map((l) => (
                   <div
                     key={l.key}
@@ -1126,7 +1128,7 @@ function MenuPicker({
               </div>
             )}
             <Button
-              className="mt-3 w-full rounded-xl"
+              className="mt-3 w-full rounded-lg"
               disabled={lines.length === 0 || submitting}
               onClick={() => void submit()}
             >
@@ -1199,25 +1201,21 @@ function SettleDialog({
         </DialogHeader>
         {order && (
           <div className="space-y-4">
-            <div className="flex items-end justify-between rounded-xl bg-primary/5 p-3">
+            <div className="flex items-end justify-between rounded-lg bg-primary/5 p-3">
               <div>
-                <div className="text-lg font-bold">{tableLabel(order.table_number)}</div>
+                <div className="text-lg font-semibold">{tableLabel(order.table_number)}</div>
                 <div className="text-xs text-muted-foreground">
                   {order.item_count} item{order.item_count === 1 ? "" : "s"}
                   {order.customer?.name ? ` · ${order.customer.name}` : ""}
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                  Final total
-                </div>
-                <div className="text-2xl font-bold text-primary">{money(order.total)}</div>
+                <div className="text-[11px] text-muted-foreground">Final total</div>
+                <div className="text-2xl font-semibold text-primary">{money(order.total)}</div>
               </div>
             </div>
             <div>
-              <div className="mb-1.5 text-xs font-semibold uppercase text-muted-foreground">
-                Payment method
-              </div>
+              <div className="mb-2 text-xs font-semibold text-muted-foreground">Payment method</div>
               <div className="grid grid-cols-3 gap-2">
                 {METHODS.map(({ m, label, icon: Icon }) => (
                   <button
@@ -1238,7 +1236,7 @@ function SettleDialog({
               </div>
             </div>
             <Button
-              className="w-full rounded-xl"
+              className="w-full rounded-lg"
               disabled={!method || submitting}
               onClick={() => void confirm()}
             >
@@ -1363,8 +1361,8 @@ function CounterReceiptDialog({
           </DialogHeader>
           {r && t && (
             <>
-              <div className="rounded-xl border-2 border-dashed p-4 font-mono text-xs">
-                <div className="text-center text-base font-bold uppercase">
+              <div className="rounded-lg border-2 border-dashed p-4 font-mono text-xs">
+                <div className="text-center text-base font-semibold uppercase">
                   {sellerNames(r) || "Receipt"}
                 </div>
                 <div className="my-2 border-t border-dashed" />
@@ -1387,7 +1385,7 @@ function CounterReceiptDialog({
                       <span>{money(it.line_total)}</span>
                     </div>
                     {it.addons.length > 0 && (
-                      <div className="text-[10px] text-muted-foreground">
+                      <div className="text-[11px] text-muted-foreground">
                         + {it.addons.map((a) => a.name).join(", ")}
                       </div>
                     )}
@@ -1404,11 +1402,11 @@ function CounterReceiptDialog({
                     <span>− {money(r.discount_amount)}</span>
                   </div>
                 )}
-                <div className="mt-1 flex justify-between font-bold">
+                <div className="mt-1 flex justify-between font-semibold">
                   <span>TOTAL</span>
                   <span>{money(r.total)}</span>
                 </div>
-                <div className="mt-2 text-[10px] text-muted-foreground">
+                <div className="mt-2 text-[11px] text-muted-foreground">
                   <div>Included in total:</div>
                   {t.complete ? (
                     <>
@@ -1428,12 +1426,12 @@ function CounterReceiptDialog({
                     </div>
                   )}
                 </div>
-                <div className="mt-2 text-center text-[10px] text-muted-foreground">Thank you!</div>
+                <div className="mt-2 text-center text-[11px] text-muted-foreground">Thank you!</div>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
-                  className="flex-1 rounded-xl"
+                  className="flex-1 rounded-lg"
                   onClick={() => printCounterReceipt(r, gst)}
                 >
                   <Printer className="mr-2 h-4 w-4" /> Print
@@ -1444,7 +1442,7 @@ function CounterReceiptDialog({
                     <Button
                       key={i.public_id}
                       variant="outline"
-                      className="flex-1 rounded-xl"
+                      className="flex-1 rounded-lg"
                       disabled={!detail}
                       onClick={() => detail && setViewing(detail)}
                     >
@@ -1457,7 +1455,7 @@ function CounterReceiptDialog({
                     </Button>
                   );
                 })}
-                <Button className="w-full rounded-xl" onClick={onClose}>
+                <Button className="w-full rounded-lg" onClick={onClose}>
                   Done
                 </Button>
               </div>
@@ -1475,10 +1473,10 @@ function CounterReceiptDialog({
             <>
               <InvoiceDocument invoice={viewing} />
               <div className="flex gap-2">
-                <Button variant="outline" className="rounded-xl" onClick={() => setViewing(null)}>
+                <Button variant="outline" className="rounded-lg" onClick={() => setViewing(null)}>
                   Back to receipt
                 </Button>
-                <Button className="rounded-xl" onClick={() => printInvoicePdf(viewing.public_id)}>
+                <Button className="rounded-lg" onClick={() => printInvoicePdf(viewing.public_id)}>
                   <Printer className="mr-2 h-4 w-4" /> Print GST invoice
                 </Button>
               </div>

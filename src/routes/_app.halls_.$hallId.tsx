@@ -177,7 +177,7 @@ function EditHallPage() {
       <div className="max-w-4xl space-y-4 p-4 sm:p-6 lg:p-8">
         <Button asChild variant="ghost" size="sm" className="-ml-2">
           <Link to="/halls">
-            <ArrowLeft className="mr-1.5 h-4 w-4" /> All halls
+            <ArrowLeft className="mr-2 h-4 w-4" /> All halls
           </Link>
         </Button>
 

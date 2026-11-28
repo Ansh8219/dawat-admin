@@ -290,7 +290,7 @@ function InvoicesPage() {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="gap-2 rounded-xl"
+                  className="gap-2 rounded-lg"
                   disabled={!!exporting || !!rangeError}
                 >
                   {exporting ? (
@@ -308,7 +308,7 @@ function InvoicesPage() {
             </DropdownMenu>
             <Button
               variant="outline"
-              className="gap-2 rounded-xl"
+              className="gap-2 rounded-lg"
               disabled={loading}
               onClick={() => void load()}
             >
@@ -330,15 +330,15 @@ function InvoicesPage() {
                   value={qInput}
                   onChange={(e) => setQInput(e.target.value)}
                   placeholder="Invoice no, customer phone or order id"
-                  className="rounded-xl pl-9"
+                  className="rounded-lg pl-9"
                 />
               </div>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground">Business</Label>
               {scope.single ? (
-                <div className="mt-1 flex h-10 items-center gap-2 rounded-xl border bg-muted/30 px-3 text-sm">
-                  <Lock className="h-3.5 w-3.5 text-muted-foreground" />
+                <div className="mt-1 flex h-10 items-center gap-2 rounded-lg border bg-muted/30 px-3 text-sm">
+                  <Lock className="h-4 w-4 text-muted-foreground" />
                   {businesses.find((b) => b.type === scope.single)?.name ??
                     BUSINESS_TYPE_LABELS[scope.single]}
                 </div>
@@ -349,7 +349,7 @@ function InvoicesPage() {
                     setSearch({ business: value === ALL ? undefined : value })
                   }
                 >
-                  <SelectTrigger className="mt-1 h-10 rounded-xl">
+                  <SelectTrigger className="mt-1 h-10 rounded-lg">
                     <SelectValue placeholder="All businesses" />
                   </SelectTrigger>
                   <SelectContent>
@@ -370,7 +370,7 @@ function InvoicesPage() {
                 value={search.from ?? ""}
                 max={search.to || undefined}
                 onChange={(e) => setSearch({ from: e.target.value || undefined })}
-                className="mt-1 rounded-xl"
+                className="mt-1 rounded-lg"
               />
             </div>
             <div>
@@ -380,7 +380,7 @@ function InvoicesPage() {
                 value={search.to ?? ""}
                 min={search.from || undefined}
                 onChange={(e) => setSearch({ to: e.target.value || undefined })}
-                className="mt-1 rounded-xl"
+                className="mt-1 rounded-lg"
               />
             </div>
           </div>
@@ -418,12 +418,12 @@ function InvoicesPage() {
                   void navigate({ search: {}, replace: true });
                 }}
               >
-                <X className="h-3.5 w-3.5" /> Clear filters
+                <X className="h-4 w-4" /> Clear filters
               </Button>
             )}
           </div>
           {rangeError && (
-            <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {rangeError}
             </p>
           )}
@@ -451,14 +451,14 @@ function InvoicesPage() {
         <div className="card-elevated overflow-hidden">
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-3 py-24 text-muted-foreground">
-              <p className="animate-pulse text-sm">Loading invoices…</p>
+              <p className="text-sm">Loading invoices…</p>
             </div>
           ) : loadError ? (
             <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
-              <div className="max-w-md rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              <div className="max-w-md rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                 {loadError}
               </div>
-              <Button variant="outline" className="rounded-xl" onClick={() => void load()}>
+              <Button variant="outline" className="rounded-lg" onClick={() => void load()}>
                 Try again
               </Button>
             </div>
@@ -466,7 +466,7 @@ function InvoicesPage() {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
+                  <thead className="bg-muted/30 text-xs text-muted-foreground">
                     <tr>
                       <th className="px-4 py-3 text-left font-medium">Invoice no</th>
                       <th className="px-4 py-3 text-left font-medium">Date (IST)</th>
@@ -517,7 +517,7 @@ function InvoicesPage() {
                           <td className="whitespace-nowrap px-4 py-3 font-mono text-xs font-semibold">
                             {inv.invoice_number}
                             {inv.status && inv.status !== "issued" && (
-                              <span className="ml-2 rounded bg-destructive/10 px-1.5 py-0.5 font-sans text-[10px] uppercase text-destructive">
+                              <span className="ml-2 rounded bg-destructive/10 px-2 py-0.5 font-sans text-[11px] text-destructive capitalize">
                                 {inv.status}
                               </span>
                             )}
@@ -606,7 +606,7 @@ function InvoicesPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 rounded-xl"
+                      className="h-8 rounded-lg"
                       disabled={safePage === 1}
                       onClick={() =>
                         setSearch(
@@ -623,7 +623,7 @@ function InvoicesPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 rounded-xl"
+                      className="h-8 rounded-lg"
                       disabled={safePage === totalPages}
                       onClick={() => setSearch({ page: safePage + 1 }, { keepPage: true })}
                     >
@@ -652,11 +652,11 @@ function SummaryStat({
   return (
     <div
       className={cn(
-        "rounded-xl border bg-muted/20 px-3 py-2",
+        "rounded-lg border bg-muted/20 px-3 py-2",
         strong && "border-primary/30 bg-primary/5",
       )}
     >
-      <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dt className="text-[11px] text-muted-foreground">{label}</dt>
       <dd
         className={cn(
           "mt-0.5 font-semibold tabular-nums",

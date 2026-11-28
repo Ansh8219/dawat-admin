@@ -169,7 +169,7 @@ function HallsPage() {
                 key={h.public_id}
                 className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center"
               >
-                <div className="h-20 w-full shrink-0 overflow-hidden rounded-xl bg-muted sm:w-32">
+                <div className="h-20 w-full shrink-0 overflow-hidden rounded-lg bg-muted sm:w-32">
                   {h.images[0]?.url ? (
                     <img
                       src={h.images[0].url}
@@ -211,7 +211,7 @@ function HallsPage() {
                     />
                     <Button asChild size="sm" variant="outline">
                       <Link to="/halls/$hallId" params={{ hallId: h.public_id }}>
-                        <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit
+                        <Pencil className="mr-2 h-4 w-4" /> Edit
                       </Link>
                     </Button>
                     <Button
@@ -220,11 +220,11 @@ function HallsPage() {
                       disabled={togglingId === h.public_id}
                       onClick={() => void setActive(h, !h.is_active)}
                     >
-                      <Power className="mr-1.5 h-3.5 w-3.5" />
+                      <Power className="mr-2 h-4 w-4" />
                       {h.is_active ? "Deactivate" : "Activate"}
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => setDeleteTarget(h)}>
-                      <Trash2 className="mr-1.5 h-3.5 w-3.5 text-destructive" /> Delete
+                      <Trash2 className="mr-2 h-4 w-4 text-destructive" /> Delete
                     </Button>
                   </div>
                 )}

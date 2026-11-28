@@ -90,7 +90,7 @@ export function CampaignRecipients({
             setPage(1);
           }}
         >
-          <SelectTrigger className="w-40 rounded-xl" aria-label="Filter by status">
+          <SelectTrigger className="w-40 rounded-lg" aria-label="Filter by status">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -106,7 +106,7 @@ export function CampaignRecipients({
         {loading ? (
           <div className="space-y-2 p-4">
             {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-full rounded-xl" />
+              <Skeleton key={i} className="h-10 w-full rounded-lg" />
             ))}
           </div>
         ) : error ? (
@@ -130,7 +130,7 @@ export function CampaignRecipients({
           <>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3 font-medium">Customer</th>
                     <th className="px-4 py-3 font-medium">Status</th>
@@ -141,17 +141,17 @@ export function CampaignRecipients({
                 <tbody className="divide-y divide-border">
                   {rows.map((r, i) => (
                     <tr key={`${r.user_id}-${r.channel}-${i}`}>
-                      <td className="px-4 py-2.5 font-mono text-xs">{String(r.user_id)}</td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-4 py-3 font-mono text-xs">{String(r.user_id)}</td>
+                      <td className="px-4 py-3">
                         <StatusBadge
                           status={r.status.charAt(0).toUpperCase() + r.status.slice(1)}
                           className={STATUS_CLASS[r.status]}
                         />
                       </td>
-                      <td className="px-4 py-2.5 text-muted-foreground">
+                      <td className="px-4 py-3 text-muted-foreground">
                         {recipientErrorLabel(r.error)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-2.5">{formatDateTime(r.sent_at)}</td>
+                      <td className="whitespace-nowrap px-4 py-3">{formatDateTime(r.sent_at)}</td>
                     </tr>
                   ))}
                 </tbody>

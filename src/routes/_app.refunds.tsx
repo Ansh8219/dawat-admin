@@ -148,7 +148,7 @@ function RefundsPage() {
         action={
           <Button
             variant="outline"
-            className="rounded-xl gap-2"
+            className="rounded-lg gap-2"
             disabled={loading}
             onClick={() => void refresh({ showLoading: true })}
           >
@@ -167,7 +167,7 @@ function RefundsPage() {
                 setPage(1);
               }}
             >
-              <TabsList className="rounded-xl">
+              <TabsList className="rounded-lg">
                 {FILTERS.map((f) => (
                   <TabsTrigger key={f.value} value={f.value}>
                     {f.label}
@@ -179,17 +179,17 @@ function RefundsPage() {
 
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-3 py-24 text-muted-foreground">
-              <p className="animate-pulse text-sm">Loading refunds…</p>
+              <p className="text-sm">Loading refunds…</p>
             </div>
           ) : loadError ? (
             <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
-              <div className="max-w-md rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              <div className="max-w-md rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                 {loadError}
               </div>
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-xl"
+                className="rounded-lg"
                 onClick={() => void refresh({ showLoading: true })}
               >
                 Try again
@@ -199,7 +199,7 @@ function RefundsPage() {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
+                  <thead className="bg-muted/30 text-xs text-muted-foreground">
                     <tr>
                       <th className="px-4 py-3 text-left font-medium">Order code</th>
                       <th className="px-4 py-3 text-left font-medium">Customer</th>
@@ -284,9 +284,9 @@ function RefundsPage() {
                                   onClick={() => void retry(r)}
                                 >
                                   {retryingId === r.public_id ? (
-                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    <Loader2 className="h-4 w-4 animate-spin" />
                                   ) : (
-                                    <RotateCcw className="h-3.5 w-3.5" />
+                                    <RotateCcw className="h-4 w-4" />
                                   )}
                                   Retry
                                 </Button>
@@ -311,7 +311,7 @@ function RefundsPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 rounded-xl"
+                      className="h-8 rounded-lg"
                       disabled={safePage === 1}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                     >
@@ -323,7 +323,7 @@ function RefundsPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-8 rounded-xl"
+                      className="h-8 rounded-lg"
                       disabled={safePage === totalPages}
                       onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     >

@@ -122,7 +122,7 @@ export function BusinessInvoiceDetailsPanel() {
     <div className="space-y-4">
       <div className="card-elevated p-4">
         <div className="flex items-start gap-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
             <FileText className="h-4 w-4" />
           </span>
           <div className="text-sm">
@@ -142,10 +142,10 @@ export function BusinessInvoiceDetailsPanel() {
         </div>
       ) : loadError ? (
         <div className="flex flex-col items-center gap-3 py-12 text-center">
-          <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {loadError}
           </div>
-          <Button variant="outline" className="rounded-xl" onClick={() => void load()}>
+          <Button variant="outline" className="rounded-lg" onClick={() => void load()}>
             Try again
           </Button>
         </div>
@@ -193,13 +193,13 @@ function BusinessCard({ row, onEdit }: { row: Row; onEdit: () => void }) {
       </div>
 
       {error ? (
-        <p className="mt-3 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+        <p className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
           {error}
         </p>
       ) : details ? (
         <>
           {!ready && missing.length > 0 && (
-            <p className="mt-3 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2 text-xs">
+            <p className="mt-3 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs">
               No invoices are issued until these are filled:{" "}
               <b>{missing.map(invoiceFieldLabel).join(", ")}</b>
             </p>
@@ -228,11 +228,11 @@ function BusinessCard({ row, onEdit }: { row: Row; onEdit: () => void }) {
       <div className="mt-auto pt-4">
         <Button
           variant={ready ? "outline" : "default"}
-          className="gap-2 rounded-xl"
+          className="gap-2 rounded-lg"
           disabled={!details}
           onClick={onEdit}
         >
-          <Pencil className="h-3.5 w-3.5" /> Invoice details
+          <Pencil className="h-4 w-4" /> Invoice details
         </Button>
       </div>
     </div>
@@ -342,7 +342,7 @@ function InvoiceDetailsDialog({
               maxLength={255}
               onChange={(e) => setField("legal_name", e.target.value)}
               placeholder="Dawat Foods Pvt Ltd"
-              className="rounded-xl"
+              className="rounded-lg"
             />
           </FormField>
 
@@ -355,7 +355,7 @@ function InvoiceDetailsDialog({
                   setField("gst_number", e.target.value.toUpperCase().replace(/\s/g, ""))
                 }
                 placeholder="03AAACD1234E1Z5"
-                className="rounded-xl font-mono uppercase"
+                className="rounded-lg font-mono uppercase"
               />
             </FormField>
             <FormField label="State code" error={errors.state_code}>
@@ -365,7 +365,7 @@ function InvoiceDetailsDialog({
                 maxLength={2}
                 onChange={(e) => setField("state_code", e.target.value.replace(/\D/g, ""))}
                 placeholder="03"
-                className="rounded-xl font-mono"
+                className="rounded-lg font-mono"
               />
             </FormField>
           </div>
@@ -376,7 +376,7 @@ function InvoiceDetailsDialog({
               maxLength={64}
               onChange={(e) => setField("state", e.target.value)}
               placeholder="Punjab"
-              className="rounded-xl"
+              className="rounded-lg"
             />
           </FormField>
 
@@ -386,7 +386,7 @@ function InvoiceDetailsDialog({
               maxLength={500}
               onChange={(e) => setField("address", e.target.value)}
               placeholder="Main Road, Rajpura"
-              className="min-h-20 rounded-xl"
+              className="min-h-20 rounded-lg"
             />
           </FormField>
 
@@ -397,7 +397,7 @@ function InvoiceDetailsDialog({
               maxLength={14}
               onChange={(e) => setField("fssai_number", e.target.value.replace(/\D/g, ""))}
               placeholder="12345678901234"
-              className="rounded-xl font-mono"
+              className="rounded-lg font-mono"
             />
           </FormField>
 
@@ -419,12 +419,12 @@ function InvoiceDetailsDialog({
                 setField("invoice_prefix", e.target.value.toUpperCase().replace(/[^A-Z]/g, ""))
               }
               placeholder="RST"
-              className="w-32 rounded-xl font-mono uppercase"
+              className="w-32 rounded-lg font-mono uppercase"
             />
           </FormField>
 
           {formError && (
-            <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {formError}
             </p>
           )}
@@ -433,13 +433,13 @@ function InvoiceDetailsDialog({
             <Button
               type="button"
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               disabled={saving}
               onClick={onClose}
             >
               Cancel
             </Button>
-            <Button type="submit" className="gap-2 rounded-xl" disabled={saving}>
+            <Button type="submit" className="gap-2 rounded-lg" disabled={saving}>
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               {saving ? "Saving…" : "Save details"}
             </Button>

@@ -38,12 +38,12 @@ export function GlobalProgress() {
       role="progressbar"
       aria-label="Loading"
       aria-busy={phase === "loading"}
-      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] print:hidden"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-1 print:hidden"
     >
       <div
         className={
           phase === "loading"
-            ? "top-bar-loading h-full rounded-r-full bg-primary shadow-[0_0_8px_var(--primary)]"
+            ? "top-bar-loading h-full rounded-r-full bg-primary"
             : "top-bar-finish h-full rounded-r-full bg-primary"
         }
       />

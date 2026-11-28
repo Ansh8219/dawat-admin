@@ -38,7 +38,7 @@ function formatOccasion(value: string | null): string | null {
 export function TodayBookingsList({ bookings }: { bookings: TableTodayBooking[] }) {
   if (bookings.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border/80 px-4 py-8 text-center">
+      <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border/80 px-4 py-8 text-center">
         <CalendarX className="h-6 w-6 text-muted-foreground/60" />
         <p className="text-sm text-muted-foreground">No bookings for this table today.</p>
       </div>
@@ -51,7 +51,7 @@ export function TodayBookingsList({ bookings }: { bookings: TableTodayBooking[] 
         return (
           <li
             key={b.public_id}
-            className="flex items-start gap-3 rounded-xl border border-border/80 px-3 py-2.5"
+            className="flex items-start gap-3 rounded-lg border border-border/80 px-3 py-3"
           >
             <div className="w-12 shrink-0 pt-0.5 font-mono text-sm font-semibold tabular-nums">
               {formatClock(b.arrival_time)}
@@ -147,7 +147,7 @@ export function TableStatusHistory({
     return (
       <div className="flex flex-col items-center gap-2 py-6 text-center">
         <p className="text-sm text-destructive">{error}</p>
-        <Button size="sm" variant="outline" className="rounded-xl" onClick={() => void load(1)}>
+        <Button size="sm" variant="outline" className="rounded-lg" onClick={() => void load(1)}>
           Retry
         </Button>
       </div>
@@ -155,7 +155,7 @@ export function TableStatusHistory({
   }
   if (rows.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-border/80 px-4 py-8 text-center text-sm text-muted-foreground">
+      <p className="rounded-lg border border-dashed border-border/80 px-4 py-8 text-center text-sm text-muted-foreground">
         No status changes yet.
       </p>
     );
@@ -167,10 +167,10 @@ export function TableStatusHistory({
         {rows.map((row, i) => (
           <li
             key={`${row.changed_at}-${i}`}
-            className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-border/80 px-3 py-2 text-sm"
+            className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-border/80 px-3 py-2 text-sm"
           >
             <StatusBadge status={tableStatusLabel(row.from_status)} />
-            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+            <ArrowRight className="h-4 w-4 text-muted-foreground" />
             <StatusBadge status={tableStatusLabel(row.to_status)} />
             <span className="ml-auto text-xs text-muted-foreground">
               <span className="font-medium text-foreground tabular-nums">
@@ -187,11 +187,11 @@ export function TableStatusHistory({
         <Button
           size="sm"
           variant="outline"
-          className="w-full rounded-xl"
+          className="w-full rounded-lg"
           disabled={loadingMore}
           onClick={() => void load(page + 1)}
         >
-          {loadingMore ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+          {loadingMore ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Load more ({count - rows.length})
         </Button>
       ) : null}

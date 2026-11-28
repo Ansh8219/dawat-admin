@@ -75,11 +75,11 @@ export function CustomerPicker({
   return (
     <div className="space-y-2">
       {value.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {value.map((v) => (
             <span
               key={v.public_id}
-              className="inline-flex items-center gap-1 rounded-full border bg-muted px-2.5 py-1 text-xs"
+              className="inline-flex items-center gap-1 rounded-full border bg-muted px-3 py-1 text-xs"
             >
               {v.name}
               {v.phone ? <span className="text-muted-foreground">· {v.phone}</span> : null}
@@ -100,7 +100,7 @@ export function CustomerPicker({
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search by name or phone"
-          className="rounded-xl pl-9"
+          className="rounded-lg pl-9"
         />
         {loading && (
           <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin" />
@@ -111,7 +111,7 @@ export function CustomerPicker({
         <p className="text-xs text-muted-foreground">No customers found.</p>
       )}
       {results.length > 0 && (
-        <ul className="max-h-52 overflow-y-auto rounded-xl border">
+        <ul className="max-h-52 overflow-y-auto rounded-lg border">
           {results.map((c) => {
             const on = selected.has(c.public_id);
             return (

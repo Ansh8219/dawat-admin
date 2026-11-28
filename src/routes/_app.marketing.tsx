@@ -644,7 +644,7 @@ function MarketingPage() {
         crumbs={["Growth", "Marketing"]}
         description={`Create discount coupons for ${meta.label} — customers redeem at checkout.`}
         action={
-          <Button className="rounded-xl gap-2" onClick={openCreate}>
+          <Button className="rounded-lg gap-2" onClick={openCreate}>
             <Plus className="h-4 w-4" /> Create coupon
           </Button>
         }
@@ -674,19 +674,19 @@ function MarketingPage() {
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Search code or title…"
-                  className="rounded-xl pl-9"
+                  className="rounded-lg pl-9"
                 />
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {ACTIVE_FILTERS.map((f) => (
                     <button
                       key={f.id}
                       type="button"
                       onClick={() => setActiveFilter(f.id)}
                       className={cn(
-                        "rounded-lg border px-3 py-1.5 text-sm transition-colors",
+                        "rounded-lg border px-3 py-2 text-sm transition-colors",
                         activeFilter === f.id
                           ? "border-primary bg-primary/10 font-medium text-primary"
                           : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",
@@ -700,7 +700,7 @@ function MarketingPage() {
                   value={channelFilter}
                   onValueChange={(v) => setChannelFilter(v as ChannelFilter)}
                 >
-                  <SelectTrigger className="h-9 w-44 rounded-xl">
+                  <SelectTrigger className="h-9 w-44 rounded-lg">
                     <SelectValue placeholder="Channel" />
                   </SelectTrigger>
                   <SelectContent>
@@ -718,16 +718,16 @@ function MarketingPage() {
 
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-3 py-24 text-muted-foreground">
-              <p className="animate-pulse text-sm">Loading offers…</p>
+              <p className="text-sm">Loading offers…</p>
             </div>
           ) : loadError ? (
             <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
-              <div className="max-w-md rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              <div className="max-w-md rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                 {loadError}
               </div>
               <Button
                 variant="outline"
-                className="rounded-xl"
+                className="rounded-lg"
                 onClick={() => void refresh({ showLoading: true })}
               >
                 Retry
@@ -744,7 +744,7 @@ function MarketingPage() {
                   Create a coupon code customers can enter when placing an order.
                 </p>
               </div>
-              <Button className="mt-2 rounded-xl gap-2" onClick={openCreate}>
+              <Button className="mt-2 rounded-lg gap-2" onClick={openCreate}>
                 <Plus className="h-4 w-4" /> Create coupon
               </Button>
             </div>
@@ -753,7 +753,7 @@ function MarketingPage() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[960px] text-left text-sm">
                   <thead>
-                    <tr className="border-b bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
+                    <tr className="border-b bg-muted/40 text-xs text-muted-foreground">
                       <th className="px-4 py-3 font-medium">Coupon</th>
                       <th className="px-4 py-3 font-medium">Discount</th>
                       <th className="px-4 py-3 font-medium">Channels</th>
@@ -779,11 +779,11 @@ function MarketingPage() {
                               <button
                                 type="button"
                                 onClick={() => copyCode(o.code)}
-                                className="group flex items-center gap-1.5 font-mono text-base font-bold tracking-wide"
+                                className="group flex items-center gap-2 font-mono text-base font-semibold tracking-wide"
                                 title="Copy code"
                               >
                                 {o.code}
-                                <Copy className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-50" />
+                                <Copy className="h-4 w-4 opacity-0 transition-opacity group-hover:opacity-50" />
                               </button>
                               <div className="mt-0.5 font-medium">{o.title}</div>
                               {o.is_private && (
@@ -799,11 +799,11 @@ function MarketingPage() {
                           </div>
                         </td>
                         <td className="px-4 py-3 align-top">
-                          <div className="flex items-center gap-1.5 font-semibold text-primary">
+                          <div className="flex items-center gap-2 font-semibold text-primary">
                             {o.discount_type === "percentage" ? (
-                              <Percent className="h-3.5 w-3.5" />
+                              <Percent className="h-4 w-4" />
                             ) : (
-                              <IndianRupee className="h-3.5 w-3.5" />
+                              <IndianRupee className="h-4 w-4" />
                             )}
                             {discountLabel(o)}
                           </div>
@@ -821,7 +821,7 @@ function MarketingPage() {
                             {(o.channels ?? []).map((ch) => (
                               <span
                                 key={ch}
-                                className="rounded-md border bg-background px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground"
+                                className="rounded-md border bg-background px-2 py-0.5 text-[11px] text-muted-foreground"
                               >
                                 {ch.replace("_", " ")}
                               </span>
@@ -848,11 +848,11 @@ function MarketingPage() {
                           <div className="flex flex-col gap-2">
                             <StatusBadge status={o.is_active ? "Active" : "Inactive"} />
                             {o.is_currently_valid ? (
-                              <span className="inline-flex w-fit rounded-full border border-success/30 bg-success/15 px-2 py-0.5 text-[10px] font-medium text-success">
+                              <span className="inline-flex w-fit rounded-full border border-success/30 bg-success/15 px-2 py-0.5 text-[11px] font-medium text-success">
                                 Currently valid
                               </span>
                             ) : (
-                              <span className="inline-flex w-fit rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                              <span className="inline-flex w-fit rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                                 Outside window
                               </span>
                             )}
@@ -943,9 +943,7 @@ function MarketingPage() {
           ) : (
             <div className="mt-6 space-y-5 pb-8">
               <section className="space-y-3">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Basics
-                </div>
+                <div className="text-xs font-semibold text-muted-foreground">Basics</div>
                 <div>
                   <Label htmlFor="coupon-code">Coupon code</Label>
                   <Input
@@ -953,7 +951,7 @@ function MarketingPage() {
                     value={form.code}
                     onChange={(e) => setField("code", e.target.value.toUpperCase())}
                     placeholder="e.g. SAVE20"
-                    className="mt-1 rounded-xl font-mono tracking-wider"
+                    className="mt-1 rounded-lg font-mono tracking-wider"
                     maxLength={32}
                   />
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -967,7 +965,7 @@ function MarketingPage() {
                     value={form.title}
                     onChange={(e) => setField("title", e.target.value)}
                     placeholder="e.g. Save 20%"
-                    className="mt-1 rounded-xl"
+                    className="mt-1 rounded-lg"
                   />
                 </div>
                 <div>
@@ -977,7 +975,7 @@ function MarketingPage() {
                     value={form.description}
                     onChange={(e) => setField("description", e.target.value)}
                     placeholder="Short offer description"
-                    className="mt-1 min-h-[72px] rounded-xl"
+                    className="mt-1 min-h-[72px] rounded-lg"
                   />
                 </div>
                 <div>
@@ -987,15 +985,15 @@ function MarketingPage() {
                     value={form.terms}
                     onChange={(e) => setField("terms", e.target.value)}
                     placeholder="e.g. Once per user"
-                    className="mt-1 min-h-[64px] rounded-xl"
+                    className="mt-1 min-h-[64px] rounded-lg"
                   />
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <Label htmlFor="coupon-image">Image (optional)</Label>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex w-full items-center gap-3 rounded-xl border border-dashed border-border bg-muted/30 p-3 text-left transition-colors hover:bg-muted/50"
+                    className="flex w-full items-center gap-3 rounded-lg border border-dashed border-border bg-muted/30 p-3 text-left transition-colors hover:bg-muted/50"
                   >
                     <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-lg border border-border/70 bg-card">
                       {imagePreview ? (
@@ -1030,7 +1028,7 @@ function MarketingPage() {
                       className="rounded-lg text-muted-foreground"
                       onClick={onRemoveImage}
                     >
-                      <X className="mr-1 h-3.5 w-3.5" />
+                      <X className="mr-1 h-4 w-4" />
                       Remove image
                     </Button>
                   )}
@@ -1038,9 +1036,7 @@ function MarketingPage() {
               </section>
 
               <section className="space-y-3">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Discount
-                </div>
+                <div className="text-xs font-semibold text-muted-foreground">Discount</div>
                 <div>
                   <Label>Type</Label>
                   <div className="mt-1 grid grid-cols-2 gap-2">
@@ -1055,7 +1051,7 @@ function MarketingPage() {
                         type="button"
                         onClick={() => setField("discount_type", t.value)}
                         className={cn(
-                          "flex items-center justify-center gap-2 rounded-xl border p-3 text-sm transition-colors",
+                          "flex items-center justify-center gap-2 rounded-lg border p-3 text-sm transition-colors",
                           form.discount_type === t.value
                             ? "border-primary bg-primary/10 font-medium text-primary"
                             : "hover:border-primary/40",
@@ -1080,7 +1076,7 @@ function MarketingPage() {
                       value={form.discount_value}
                       onChange={(e) => setField("discount_value", e.target.value)}
                       placeholder={form.discount_type === "percentage" ? "20" : "100"}
-                      className="mt-1 rounded-xl"
+                      className="mt-1 rounded-lg"
                     />
                   </div>
                   <div>
@@ -1093,7 +1089,7 @@ function MarketingPage() {
                       value={form.discount_type === "flat" ? "" : form.max_discount}
                       onChange={(e) => setField("max_discount", e.target.value)}
                       placeholder={form.discount_type === "flat" ? "N/A for flat" : "e.g. 100"}
-                      className="mt-1 rounded-xl"
+                      className="mt-1 rounded-lg"
                     />
                   </div>
                   <div className="col-span-2">
@@ -1104,16 +1100,14 @@ function MarketingPage() {
                       min={0}
                       value={form.min_order_amount}
                       onChange={(e) => setField("min_order_amount", e.target.value)}
-                      className="mt-1 rounded-xl"
+                      className="mt-1 rounded-lg"
                     />
                   </div>
                 </div>
               </section>
 
               <section className="space-y-3">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Limits & channels
-                </div>
+                <div className="text-xs font-semibold text-muted-foreground">Limits & channels</div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label htmlFor="usage-limit">Total usage limit</Label>
@@ -1124,7 +1118,7 @@ function MarketingPage() {
                       value={form.usage_limit}
                       onChange={(e) => setField("usage_limit", e.target.value)}
                       placeholder="Unlimited"
-                      className="mt-1 rounded-xl"
+                      className="mt-1 rounded-lg"
                     />
                   </div>
                   <div>
@@ -1135,7 +1129,7 @@ function MarketingPage() {
                       min={1}
                       value={form.per_user_limit}
                       onChange={(e) => setField("per_user_limit", e.target.value)}
-                      className="mt-1 rounded-xl"
+                      className="mt-1 rounded-lg"
                     />
                   </div>
                   <div className="col-span-2">
@@ -1145,7 +1139,7 @@ function MarketingPage() {
                       type="number"
                       value={form.sort_order}
                       onChange={(e) => setField("sort_order", e.target.value)}
-                      className="mt-1 rounded-xl"
+                      className="mt-1 rounded-lg"
                     />
                   </div>
                 </div>
@@ -1169,9 +1163,7 @@ function MarketingPage() {
               </section>
 
               <section className="space-y-3">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Validity
-                </div>
+                <div className="text-xs font-semibold text-muted-foreground">Validity</div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <Label htmlFor="valid-from">Valid from</Label>
@@ -1180,7 +1172,7 @@ function MarketingPage() {
                       type="date"
                       value={form.valid_from}
                       onChange={(e) => setField("valid_from", e.target.value)}
-                      className="mt-1 rounded-xl"
+                      className="mt-1 rounded-lg"
                     />
                   </div>
                   <div>
@@ -1190,11 +1182,11 @@ function MarketingPage() {
                       type="date"
                       value={form.valid_until}
                       onChange={(e) => setField("valid_until", e.target.value)}
-                      className="mt-1 rounded-xl"
+                      className="mt-1 rounded-lg"
                     />
                   </div>
                 </div>
-                <div className="space-y-2 rounded-xl border px-3 py-3">
+                <div className="space-y-2 rounded-lg border px-3 py-3">
                   <div className="text-sm font-medium">Who can use this coupon?</div>
                   {editing ? (
                     <p className="text-sm text-muted-foreground">
@@ -1208,7 +1200,7 @@ function MarketingPage() {
                   ) : (
                     <>
                       <div className="flex gap-4 text-sm">
-                        <label className="flex items-center gap-1.5">
+                        <label className="flex items-center gap-2">
                           <input
                             type="radio"
                             name="audience"
@@ -1219,7 +1211,7 @@ function MarketingPage() {
                         </label>
                         <label
                           className={cn(
-                            "flex items-center gap-1.5",
+                            "flex items-center gap-2",
                             !canPickCustomers && "opacity-50",
                           )}
                           title={
@@ -1242,7 +1234,7 @@ function MarketingPage() {
                     </>
                   )}
                 </div>
-                <label className="flex items-center justify-between rounded-xl border px-3 py-3">
+                <label className="flex items-center justify-between rounded-lg border px-3 py-3">
                   <div>
                     <div className="text-sm font-medium">Active</div>
                     <div className="text-xs text-muted-foreground">
@@ -1259,14 +1251,14 @@ function MarketingPage() {
               <div className="flex gap-2 pt-2">
                 <Button
                   variant="outline"
-                  className="flex-1 rounded-xl"
+                  className="flex-1 rounded-lg"
                   disabled={saving}
                   onClick={() => setSheetOpen(false)}
                 >
                   Cancel
                 </Button>
                 <Button
-                  className="flex-1 rounded-xl"
+                  className="flex-1 rounded-lg"
                   disabled={saving}
                   onClick={() => void saveOffer()}
                 >
@@ -1315,12 +1307,12 @@ function MarketingPage() {
               </div>
             ) : redemptionsError ? (
               <div className="space-y-3 text-center">
-                <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                   {redemptionsError}
                 </div>
                 <Button
                   variant="outline"
-                  className="rounded-xl"
+                  className="rounded-lg"
                   onClick={() => void loadRedemptions({ showLoading: true })}
                 >
                   Retry
@@ -1332,10 +1324,10 @@ function MarketingPage() {
               </div>
             ) : (
               <>
-                <div className="overflow-x-auto rounded-xl border">
+                <div className="overflow-x-auto rounded-lg border">
                   <table className="w-full min-w-[520px] text-left text-sm">
                     <thead>
-                      <tr className="border-b bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
+                      <tr className="border-b bg-muted/40 text-xs text-muted-foreground">
                         <th className="px-3 py-2 font-medium">Customer</th>
                         <th className="px-3 py-2 font-medium">Channel</th>
                         <th className="px-3 py-2 font-medium">Discount</th>

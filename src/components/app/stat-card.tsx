@@ -31,9 +31,7 @@ export function StatCard({ label, value, delta, icon: Icon, spark, tone = "brand
     <div className="card-elevated group relative overflow-hidden p-5 transition-shadow hover:shadow-[var(--shadow-elevated)]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {label}
-          </div>
+          <div className="text-xs font-medium text-muted-foreground">{label}</div>
           <div className="mt-2 text-3xl font-semibold tracking-tight">{value}</div>
           <div
             className={cn(
@@ -41,16 +39,12 @@ export function StatCard({ label, value, delta, icon: Icon, spark, tone = "brand
               up ? "text-success" : "text-destructive",
             )}
           >
-            {up ? (
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            ) : (
-              <ArrowDownRight className="h-3.5 w-3.5" />
-            )}
+            {up ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownRight className="h-4 w-4" />}
             {up ? "+" : ""}
             {delta}% vs yesterday
           </div>
         </div>
-        <div className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", toneMap[tone])}>
+        <div className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-lg", toneMap[tone])}>
           <Icon className="h-5 w-5" />
         </div>
       </div>

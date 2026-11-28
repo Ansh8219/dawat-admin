@@ -614,13 +614,13 @@ function InventoryPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Inventory</h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-success">
+              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Inventory</h1>
+              <span className="inline-flex items-center gap-2 rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-semibold text-success">
                 <CircleDot className="h-3 w-3 animate-pulse" />
                 Live
               </span>
               {lowCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-bold text-warning">
+                <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning">
                   <AlertTriangle className="h-3 w-3" />
                   {lowCount} need restock
                 </span>
@@ -632,11 +632,11 @@ function InventoryPage() {
           </div>
 
           <div className={cn("flex flex-wrap items-center gap-2", !manageInventory && "hidden")}>
-            <Button variant="outline" className="rounded-xl gap-2" onClick={() => openAddStock()}>
+            <Button variant="outline" className="rounded-lg gap-2" onClick={() => openAddStock()}>
               <PackagePlus className="h-4 w-4" />
               Update Stock
             </Button>
-            <Button className="rounded-xl gap-2" onClick={openCreateItem}>
+            <Button className="rounded-lg gap-2" onClick={openCreateItem}>
               <Plus className="h-4 w-4" />
               Add Item
             </Button>
@@ -663,15 +663,15 @@ function InventoryPage() {
                     "text-warning",
                 )}
               >
-                {item.id === "low" && tabCount > 0 && <AlertTriangle className="h-3.5 w-3.5" />}
-                {item.id === "out" && tabCount > 0 && <PackageX className="h-3.5 w-3.5" />}
-                {item.id === "all" && <Boxes className="h-3.5 w-3.5" />}
-                {item.id === "stock" && <Package className="h-3.5 w-3.5" />}
+                {item.id === "low" && tabCount > 0 && <AlertTriangle className="h-4 w-4" />}
+                {item.id === "out" && tabCount > 0 && <PackageX className="h-4 w-4" />}
+                {item.id === "all" && <Boxes className="h-4 w-4" />}
+                {item.id === "stock" && <Package className="h-4 w-4" />}
                 <span className="hidden sm:inline">{item.label}</span>
                 <span className="sm:hidden">{item.short}</span>
                 <span
                   className={cn(
-                    "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold",
+                    "inline-flex min-w-5 items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-semibold",
                     active
                       ? "bg-primary text-primary-foreground"
                       : (item.id === "low" || item.id === "out") && tabCount > 0
@@ -701,18 +701,18 @@ function InventoryPage() {
             />
           </div>
           <div className="relative w-full sm:max-w-[220px]">
-            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={tab === "stock" ? "Search stock…" : "Search items…"}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-9 rounded-xl border-border/80 bg-card pl-8 text-sm"
+              className="h-9 rounded-lg border-border/80 bg-card pl-8 text-sm"
             />
           </div>
         </div>
 
         {(tab === "low" || tab === "out") && tabCounts[tab] > 0 && (
-          <div className="flex items-center gap-2.5 rounded-xl border border-warning/30 bg-warning/8 px-3 py-2 text-sm">
+          <div className="flex items-center gap-3 rounded-lg border border-warning/30 bg-warning/8 px-3 py-2 text-sm">
             <AlertTriangle className="h-4 w-4 shrink-0 text-warning" />
             <div className="min-w-0 flex-1 text-xs">
               <span className="font-semibold text-foreground">
@@ -722,7 +722,7 @@ function InventoryPage() {
             </div>
             <Button
               size="sm"
-              className="h-7 rounded-lg gap-1 px-2.5 text-xs"
+              className="h-7 rounded-lg gap-1 px-3 text-xs"
               onClick={() => openAddStock()}
             >
               <PackagePlus className="h-3 w-3" />
@@ -733,17 +733,17 @@ function InventoryPage() {
 
         {loading ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 py-24 text-muted-foreground">
-            <p className="animate-pulse text-sm">Loading inventory…</p>
+            <p className="text-sm">Loading inventory…</p>
           </div>
         ) : loadError ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 py-24 text-center">
-            <div className="max-w-md rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <div className="max-w-md rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {loadError}
             </div>
             <Button
               type="button"
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               onClick={() => void loadItems({ showLoading: true })}
             >
               Try again
@@ -759,7 +759,7 @@ function InventoryPage() {
               onAction={() => openAddStock()}
             />
           ) : (
-            <div className="overflow-hidden rounded-xl border bg-card shadow-soft">
+            <div className="overflow-hidden rounded-lg border bg-card shadow-soft">
               {filteredSummaries.map((row, index) => (
                 <StockRow
                   key={row.item.id}
@@ -791,7 +791,7 @@ function InventoryPage() {
             onAction={tab === "all" ? openCreateItem : undefined}
           />
         ) : (
-          <div className="overflow-hidden rounded-xl border bg-card shadow-soft">
+          <div className="overflow-hidden rounded-lg border bg-card shadow-soft">
             {filteredItems.map(({ item, available, status }, index) => (
               <ItemRow
                 key={item.id}
@@ -826,22 +826,22 @@ function InventoryPage() {
             </p>
           </SheetHeader>
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="inv-name">Name</Label>
               <Input
                 id="inv-name"
-                className="rounded-xl"
+                className="rounded-lg"
                 value={itemForm.name}
                 onChange={(e) => setItemForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder="e.g. Atta"
                 disabled={savingItem}
               />
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="inv-sku">SKU</Label>
               <Input
                 id="inv-sku"
-                className="rounded-xl font-mono"
+                className="rounded-lg font-mono"
                 value={itemForm.sku}
                 onChange={(e) => setItemForm((f) => ({ ...f, sku: e.target.value.toUpperCase() }))}
                 placeholder="e.g. ATT-001"
@@ -850,14 +850,14 @@ function InventoryPage() {
               <p className="text-[11px] text-muted-foreground">Unique per business</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label>Category</Label>
                 <Select
                   value={itemForm.category_public_id || undefined}
                   onValueChange={(v) => setItemForm((f) => ({ ...f, category_public_id: v }))}
                   disabled={savingItem || categoriesLoading}
                 >
-                  <SelectTrigger className="rounded-xl">
+                  <SelectTrigger className="rounded-lg">
                     <SelectValue placeholder={categoriesLoading ? "Loading…" : "Select category"} />
                   </SelectTrigger>
                   <SelectContent>
@@ -878,14 +878,14 @@ function InventoryPage() {
                   </button>
                 ) : null}
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label>Unit</Label>
                 <Select
                   value={itemForm.unit}
                   onValueChange={(v) => setItemForm((f) => ({ ...f, unit: v as InventoryUnit }))}
                   disabled={savingItem}
                 >
-                  <SelectTrigger className="rounded-xl">
+                  <SelectTrigger className="rounded-lg">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -898,20 +898,20 @@ function InventoryPage() {
                 </Select>
               </div>
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="inv-reorder">Reorder Level</Label>
               <Input
                 id="inv-reorder"
                 type="number"
                 min={0}
-                className="rounded-xl"
+                className="rounded-lg"
                 value={itemForm.reorder_level}
                 onChange={(e) => setItemForm((f) => ({ ...f, reorder_level: e.target.value }))}
                 placeholder="Default 0"
                 disabled={savingItem}
               />
             </div>
-            <div className="flex items-center justify-between rounded-xl border px-3 py-2.5">
+            <div className="flex items-center justify-between rounded-lg border px-3 py-3">
               <div>
                 <div className="text-sm font-medium">Active</div>
                 <div className="text-[11px] text-muted-foreground">
@@ -925,7 +925,7 @@ function InventoryPage() {
               />
             </div>
             {editingItem && (
-              <div className="rounded-xl border bg-muted/30 px-3 py-2 text-sm">
+              <div className="rounded-lg border bg-muted/30 px-3 py-2 text-sm">
                 <div className="text-xs text-muted-foreground">Available (from stock)</div>
                 <div className="font-semibold">
                   {availableByItem.get(editingItem.id) ?? 0} {editingItem.unit}
@@ -936,14 +936,14 @@ function InventoryPage() {
           <div className="flex items-center justify-end gap-2 border-t px-6 py-4">
             <Button
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               disabled={savingItem}
               onClick={() => setItemSheetOpen(false)}
             >
               Cancel
             </Button>
             <Button
-              className="rounded-xl gap-2"
+              className="rounded-lg gap-2"
               disabled={savingItem}
               onClick={() => void saveItem()}
             >
@@ -973,10 +973,10 @@ function InventoryPage() {
             </p>
           </SheetHeader>
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label>Item</Label>
               {stockItemLocked ? (
-                <div className="rounded-xl border bg-muted/40 px-3 py-2.5">
+                <div className="rounded-lg border bg-muted/40 px-3 py-3">
                   <div className="text-sm font-semibold">
                     {lockedStockItem?.name ?? "Selected item"}
                   </div>
@@ -992,7 +992,7 @@ function InventoryPage() {
                   onValueChange={(v) => setStockForm((f) => ({ ...f, item_id: v }))}
                   disabled={savingStock}
                 >
-                  <SelectTrigger className="rounded-xl">
+                  <SelectTrigger className="rounded-lg">
                     <SelectValue placeholder="Select item" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1008,26 +1008,26 @@ function InventoryPage() {
               )}
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="stk-qty">Quantity</Label>
                 <Input
                   id="stk-qty"
                   type="number"
                   min={0}
-                  className="rounded-xl"
+                  className="rounded-lg"
                   value={stockForm.quantity}
                   onChange={(e) => setStockForm((f) => ({ ...f, quantity: e.target.value }))}
                   placeholder="e.g. 45"
                   disabled={savingStock}
                 />
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <Label htmlFor="stk-cost">Cost / Unit (₹)</Label>
                 <Input
                   id="stk-cost"
                   type="number"
                   min={0}
-                  className="rounded-xl"
+                  className="rounded-lg"
                   value={stockForm.cost_per_unit}
                   onChange={(e) => setStockForm((f) => ({ ...f, cost_per_unit: e.target.value }))}
                   placeholder="Optional"
@@ -1035,23 +1035,23 @@ function InventoryPage() {
                 />
               </div>
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="stk-date">Stock date</Label>
               <Input
                 id="stk-date"
                 type="date"
-                className="rounded-xl"
+                className="rounded-lg"
                 value={stockForm.date}
                 onChange={(e) => setStockForm((f) => ({ ...f, date: e.target.value }))}
                 disabled={savingStock}
               />
               <p className="text-[11px] text-muted-foreground">Defaults to today if empty</p>
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="stk-notes">Notes (optional)</Label>
               <Textarea
                 id="stk-notes"
-                className="rounded-xl"
+                className="rounded-lg"
                 rows={3}
                 value={stockForm.notes}
                 onChange={(e) => setStockForm((f) => ({ ...f, notes: e.target.value }))}
@@ -1063,14 +1063,14 @@ function InventoryPage() {
           <div className="flex items-center justify-end gap-2 border-t px-6 py-4">
             <Button
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               disabled={savingStock}
               onClick={() => setStockSheetOpen(false)}
             >
               Cancel
             </Button>
             <Button
-              className="rounded-xl gap-2"
+              className="rounded-lg gap-2"
               disabled={savingStock}
               onClick={() => void saveStock()}
             >
@@ -1095,7 +1095,7 @@ function InventoryPage() {
           </SheetHeader>
           <div className="flex-1 space-y-3 overflow-y-auto px-6 py-5">
             {itemLogs.map((s) => (
-              <div key={s.id} className="rounded-xl border p-3 text-sm">
+              <div key={s.id} className="rounded-lg border p-3 text-sm">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="font-semibold">
@@ -1119,14 +1119,12 @@ function InventoryPage() {
 
             {(historyQuery.data?.length ?? 0) > 0 && (
               <div className="space-y-2 pt-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  History
-                </h4>
+                <h4 className="text-xs font-semibold text-muted-foreground">History</h4>
                 {historyQuery.data!.map((h, idx) => {
                   const d = describeInventoryHistory(h);
                   const shortBy = parseShortBy(h.notes);
                   return (
-                    <div key={h.public_id ?? idx} className="rounded-xl border p-3 text-sm">
+                    <div key={h.public_id ?? idx} className="rounded-lg border p-3 text-sm">
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <div
@@ -1161,12 +1159,12 @@ function InventoryPage() {
             )}
           </div>
           <div className="flex items-center justify-end gap-2 border-t px-6 py-4">
-            <Button variant="outline" className="rounded-xl" onClick={() => setLogItem(null)}>
+            <Button variant="outline" className="rounded-lg" onClick={() => setLogItem(null)}>
               Close
             </Button>
             {logItem && (
               <Button
-                className="rounded-xl gap-2"
+                className="rounded-lg gap-2"
                 onClick={() => {
                   const id = logItem.id;
                   setLogItem(null);
@@ -1214,7 +1212,7 @@ function ItemRow({
   return (
     <div
       className={cn(
-        "group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/40 sm:gap-4 sm:px-4",
+        "group flex items-center gap-3 px-3 py-3 transition-colors hover:bg-muted/40 sm:gap-4 sm:px-4",
         !isLast && "border-b border-border/70",
         status === "Out" && "bg-destructive/[0.03]",
         status === "Low" && "bg-warning/[0.03]",
@@ -1229,58 +1227,53 @@ function ItemRow({
           className={cn("hidden h-8 w-1 shrink-0 rounded-full sm:block", barTone)}
           aria-hidden
         />
-        <div className="min-w-0 flex-1 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="truncate text-sm font-semibold tracking-tight">{item.name}</span>
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="truncate text-sm font-semibold">{item.name}</span>
             <StatusPill status={status} />
             {item.sku ? (
-              <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+              <span className="rounded bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
                 {item.sku}
               </span>
             ) : null}
-            <span className="hidden text-[10px] font-medium uppercase tracking-wide text-muted-foreground sm:inline">
+            <span className="hidden text-[11px] font-medium text-muted-foreground sm:inline">
               {item.category}
             </span>
           </div>
           <div className="flex max-w-xs items-center gap-2">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-              <div
-                className={cn("h-full rounded-full transition-all", barTone)}
-                style={{ width: `${fill}%` }}
-              />
+              <div className={cn("h-full rounded-full", barTone)} style={{ width: `${fill}%` }} />
             </div>
-            <span className="shrink-0 text-[10px] text-muted-foreground">
+            <span className="shrink-0 text-[11px] text-muted-foreground">
               reorder {item.reorder_level}
             </span>
           </div>
         </div>
         <div className="shrink-0 text-right">
-          <div className="font-mono text-base font-bold tabular-nums leading-none sm:text-lg">
+          <div className="font-mono text-base font-semibold tabular-nums leading-none sm:text-lg">
             {available}
           </div>
-          <div className="mt-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">
-            {item.unit}
-          </div>
+          <div className="mt-0.5 text-[11px] text-muted-foreground">{item.unit}</div>
         </div>
       </button>
 
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
           onClick={onEdit}
           title="Edit item"
           className="grid h-8 w-8 place-items-center rounded-lg border border-border/80 bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
-          <Pencil className="h-3.5 w-3.5" />
+          <Pencil className="h-4 w-4" />
         </button>
         <button
           type="button"
           onClick={onAddStock}
           disabled={item.status !== "Active"}
           title="Update stock"
-          className="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-2.5 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50 sm:px-3"
+          className="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50 sm:px-3"
         >
-          <PackagePlus className="h-3.5 w-3.5" />
+          <PackagePlus className="h-4 w-4" />
           <span className="hidden sm:inline">Stock</span>
         </button>
       </div>
@@ -1306,7 +1299,7 @@ function StockRow({
   return (
     <div
       className={cn(
-        "group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/40 sm:gap-4 sm:px-4",
+        "group flex items-center gap-3 px-3 py-3 transition-colors hover:bg-muted/40 sm:gap-4 sm:px-4",
         !isLast && "border-b border-border/70",
       )}
     >
@@ -1316,8 +1309,8 @@ function StockRow({
         className="flex min-w-0 flex-1 items-center gap-3 text-left"
       >
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="truncate text-sm font-semibold tracking-tight">{item.name}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="truncate text-sm font-semibold">{item.name}</span>
             <StatusPill status={status} />
           </div>
           <div className="mt-0.5 text-[11px] text-muted-foreground">
@@ -1325,11 +1318,9 @@ function StockRow({
           </div>
         </div>
         <div className="shrink-0 text-right">
-          <div className="font-mono text-base font-bold tabular-nums leading-none sm:text-lg">
+          <div className="font-mono text-base font-semibold tabular-nums leading-none sm:text-lg">
             {available}
-            <span className="ml-1 text-[10px] font-normal uppercase text-muted-foreground">
-              {item.unit}
-            </span>
+            <span className="ml-1 text-[11px] font-normal text-muted-foreground">{item.unit}</span>
           </div>
           <div className="mt-0.5 text-[11px] font-medium text-muted-foreground">
             {inr(total_value)}
@@ -1337,20 +1328,20 @@ function StockRow({
         </div>
       </button>
 
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
           onClick={onOpen}
-          className="hidden h-8 rounded-lg border border-border/80 bg-background px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex sm:items-center"
+          className="hidden h-8 rounded-lg border border-border/80 bg-background px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex sm:items-center"
         >
           Log
         </button>
         <button
           type="button"
           onClick={onAddStock}
-          className="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-2.5 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90 sm:px-3"
+          className="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:px-3"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-4 w-4" />
           Qty
         </button>
       </div>
@@ -1362,7 +1353,7 @@ function StatusPill({ status }: { status: StockStatus }) {
   return (
     <span
       className={cn(
-        "rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide",
+        "rounded px-2 py-0.5 text-[11px] font-semibold",
         status === "In Stock" && "bg-success/15 text-success",
         status === "Low" && "bg-warning/15 text-warning",
         status === "Out" && "bg-destructive/15 text-destructive",
@@ -1387,15 +1378,15 @@ function EmptyState({
   onAction?: () => void;
 }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card px-6 py-14 text-center">
-      <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-muted">
+    <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card px-6 py-14 text-center">
+      <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-lg bg-muted">
         <Icon className="h-5 w-5 text-muted-foreground" />
       </div>
       <h2 className="text-base font-semibold">{title}</h2>
       <p className="mt-1 max-w-sm text-xs text-muted-foreground">{description}</p>
       {actionLabel && onAction && (
-        <Button size="sm" className="mt-3 rounded-xl gap-1.5" onClick={onAction}>
-          <Plus className="h-3.5 w-3.5" />
+        <Button size="sm" className="mt-3 rounded-lg gap-2" onClick={onAction}>
+          <Plus className="h-4 w-4" />
           {actionLabel}
         </Button>
       )}
@@ -1421,13 +1412,13 @@ function MiniStat({
     info: "bg-info/10 text-info",
   };
   return (
-    <div className="flex items-center gap-2 rounded-xl border bg-card px-2.5 py-2 shadow-soft sm:gap-2.5 sm:px-3">
+    <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 shadow-soft sm:gap-3 sm:px-3">
       <div className={cn("grid h-8 w-8 place-items-center rounded-lg", map[tone])}>
-        <Icon className="h-3.5 w-3.5" />
+        <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0">
-        <div className="truncate text-[10px] text-muted-foreground">{label}</div>
-        <div className="truncate text-sm font-bold tracking-tight sm:text-base">{value}</div>
+        <div className="truncate text-[11px] text-muted-foreground">{label}</div>
+        <div className="truncate text-sm font-semibold tracking-tight sm:text-base">{value}</div>
       </div>
     </div>
   );

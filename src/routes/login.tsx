@@ -48,7 +48,7 @@ function LoginPage() {
 
   return (
     <AuthShell
-      title="Welcome Back"
+      title="Sign in"
       subtitle="Sign in to continue managing your business."
       footer={
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs">
@@ -67,8 +67,8 @@ function LoginPage() {
         </div>
       }
     >
-      <form onSubmit={onSubmit} className="space-y-3.5">
-        <div className="space-y-1.5">
+      <form onSubmit={onSubmit} className="space-y-4">
+        <div className="space-y-2">
           <Label htmlFor="email" className="text-sm font-semibold">
             Email Address
           </Label>
@@ -81,13 +81,13 @@ function LoginPage() {
               placeholder="name@daawatbusiness.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-10 rounded-xl pl-10"
+              className="h-10 rounded-lg pl-10"
               required
             />
           </div>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label htmlFor="password" className="text-sm font-semibold">
             Password
           </Label>
@@ -100,7 +100,7 @@ function LoginPage() {
               placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="h-10 rounded-xl pl-10 pr-10"
+              className="h-10 rounded-lg pl-10 pr-10"
               required
             />
             <button
@@ -129,14 +129,14 @@ function LoginPage() {
         </div>
 
         {error && (
-          <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             {error}
           </div>
         )}
 
         <Button
           type="submit"
-          className="h-10 w-full rounded-xl text-[15px] font-semibold"
+          className="h-10 w-full rounded-lg text-[15px] font-semibold"
           disabled={loading}
         >
           {loading ? (
@@ -149,7 +149,7 @@ function LoginPage() {
         </Button>
 
         <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-          <ShieldCheck className="h-3.5 w-3.5 text-success" />
+          <ShieldCheck className="h-4 w-4 text-success" />
           <span>Your account is protected with enterprise-grade security.</span>
         </div>
       </form>

@@ -81,7 +81,7 @@ function RewardsPage() {
       />
       <div className="p-4 sm:p-6 lg:p-8">
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="rounded-xl">
+          <TabsList className="rounded-lg">
             {superAdmin && <TabsTrigger value="earning">Earning Settings</TabsTrigger>}
             <TabsTrigger value="rules">Bonus Rules</TabsTrigger>
           </TabsList>
@@ -210,10 +210,10 @@ function EarningSettingsTab() {
   if (loadError || !form) {
     return (
       <div className="card-elevated max-w-2xl space-y-3 p-4">
-        <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
           {loadError || "Unable to load earning settings."}
         </div>
-        <Button type="button" className="rounded-xl" onClick={() => void refresh()}>
+        <Button type="button" className="rounded-lg" onClick={() => void refresh()}>
           Try again
         </Button>
       </div>
@@ -230,7 +230,7 @@ function EarningSettingsTab() {
         </p>
       </div>
 
-      <div className="flex items-center justify-between gap-4 rounded-xl border p-3">
+      <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
         <div>
           <Label htmlFor="rw-enabled" className="text-sm font-medium">
             Coins earning enabled
@@ -259,7 +259,7 @@ function EarningSettingsTab() {
             onChange={(e) => setField("earn_step_amount", e.target.value)}
             placeholder="100"
             aria-invalid={!!fieldErrors.earn_step_amount}
-            className={cn("rounded-xl", fieldErrors.earn_step_amount && "border-destructive")}
+            className={cn("rounded-lg", fieldErrors.earn_step_amount && "border-destructive")}
           />
         </FormRow>
         <FormRow id="rw-coins" label="Customer gets (coins)" error={fieldErrors.coins_per_step}>
@@ -274,7 +274,7 @@ function EarningSettingsTab() {
             onChange={(e) => setField("coins_per_step", e.target.value)}
             placeholder="10"
             aria-invalid={!!fieldErrors.coins_per_step}
-            className={cn("rounded-xl", fieldErrors.coins_per_step && "border-destructive")}
+            className={cn("rounded-lg", fieldErrors.coins_per_step && "border-destructive")}
           />
         </FormRow>
       </div>
@@ -321,7 +321,7 @@ function EarningSettingsTab() {
             onChange={(e) => setField("min_order_amount", e.target.value)}
             placeholder="0"
             aria-invalid={!!fieldErrors.min_order_amount}
-            className={cn("rounded-xl", fieldErrors.min_order_amount && "border-destructive")}
+            className={cn("rounded-lg", fieldErrors.min_order_amount && "border-destructive")}
           />
         </FormRow>
         <FormRow
@@ -344,21 +344,21 @@ function EarningSettingsTab() {
             onChange={(e) => setField("coin_value", e.target.value)}
             placeholder="Not set"
             aria-invalid={!!fieldErrors.coin_value}
-            className={cn("rounded-xl", fieldErrors.coin_value && "border-destructive")}
+            className={cn("rounded-lg", fieldErrors.coin_value && "border-destructive")}
           />
         </FormRow>
       </div>
 
-      <div className="rounded-xl border border-primary/20 bg-primary/5 p-3">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase text-muted-foreground">
-          <Coins className="h-3.5 w-3.5 text-primary" /> Preview
+      <div className="rounded-lg border border-primary/20 bg-primary/5 p-3">
+        <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+          <Coins className="h-4 w-4 text-primary" /> Preview
         </div>
         {preview ? (
           <div className="mt-2 grid grid-cols-2 gap-2">
             {preview.map((p) => (
               <div key={p.amount} className="rounded-lg border bg-card p-2 text-center">
                 <div className="text-[11px] text-muted-foreground">{inr(p.amount)} order</div>
-                <div className="text-lg font-bold tabular-nums">
+                <div className="text-lg font-semibold tabular-nums">
                   {p.coins.toLocaleString("en-IN")} coins
                 </div>
               </div>
@@ -375,7 +375,7 @@ function EarningSettingsTab() {
       </div>
 
       <div className="flex justify-end">
-        <Button type="submit" className="rounded-xl" disabled={saving}>
+        <Button type="submit" className="rounded-lg" disabled={saving}>
           {saving ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving…
@@ -405,7 +405,7 @@ function CalcOption({
     <label
       htmlFor={id}
       className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors",
+        "flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors",
         active ? "border-primary bg-primary/5" : "hover:bg-muted/40",
       )}
     >
@@ -595,7 +595,7 @@ function BonusRulesTab() {
             <Button
               type="button"
               variant="outline"
-              className="rounded-xl"
+              className="rounded-lg"
               onClick={() => void refresh({ showLoading: true })}
             >
               Retry
@@ -609,7 +609,7 @@ function BonusRulesTab() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
-                <tr className="border-b border-border/80 bg-muted/40 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <tr className="border-b border-border/80 bg-muted/40 text-left text-xs font-semibold text-muted-foreground">
                   <th className="px-4 py-3">Title</th>
                   <th className="px-4 py-3 text-right">Coins</th>
                   <th className="px-4 py-3">Active</th>
@@ -649,10 +649,10 @@ function BonusRulesTab() {
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="h-8 rounded-xl"
+                        className="h-8 rounded-lg"
                         onClick={() => openEdit(rule)}
                       >
-                        <Pencil className="mr-1.5 h-3.5 w-3.5" /> Edit
+                        <Pencil className="mr-2 h-4 w-4" /> Edit
                       </Button>
                     </td>
                   </tr>
@@ -683,12 +683,12 @@ function BonusRulesTab() {
           >
             <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
               {editing && REWARD_RULE_HELP[editing.trigger] ? (
-                <p className="rounded-xl border bg-muted/30 p-3 text-xs text-muted-foreground">
+                <p className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">
                   {REWARD_RULE_HELP[editing.trigger]}
                 </p>
               ) : null}
 
-              <div className="flex items-center justify-between gap-4 rounded-xl border p-3">
+              <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
                 <div>
                   <Label htmlFor="rule-active" className="text-sm font-medium">
                     Active
@@ -719,7 +719,7 @@ function BonusRulesTab() {
                   maxLength={REWARD_RULE_TITLE_MAX}
                   onChange={(e) => setField("title", e.target.value)}
                   aria-invalid={!!fieldErrors.title}
-                  className={cn("rounded-xl", fieldErrors.title && "border-destructive")}
+                  className={cn("rounded-lg", fieldErrors.title && "border-destructive")}
                 />
               </FormRow>
 
@@ -734,7 +734,7 @@ function BonusRulesTab() {
                   value={form.coins}
                   onChange={(e) => setField("coins", e.target.value)}
                   aria-invalid={!!fieldErrors.coins}
-                  className={cn("rounded-xl", fieldErrors.coins && "border-destructive")}
+                  className={cn("rounded-lg", fieldErrors.coins && "border-destructive")}
                 />
               </FormRow>
 
@@ -756,7 +756,7 @@ function BonusRulesTab() {
                   onChange={(e) => setField("description", e.target.value)}
                   aria-invalid={!!fieldErrors.description}
                   className={cn(
-                    "min-h-[80px] rounded-xl",
+                    "min-h-[80px] rounded-lg",
                     fieldErrors.description && "border-destructive",
                   )}
                 />
@@ -767,13 +767,13 @@ function BonusRulesTab() {
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-xl"
+                className="rounded-lg"
                 disabled={saving}
                 onClick={() => setEditing(null)}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="rounded-xl" disabled={saving}>
+              <Button type="submit" className="rounded-lg" disabled={saving}>
                 {saving ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving…
@@ -794,7 +794,7 @@ function ActiveBadge({ active }: { active: boolean }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+        "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold",
         active
           ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
           : "border-destructive/30 bg-destructive/10 text-destructive",
@@ -819,7 +819,7 @@ function FormRow({
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
       {children}
       {error ? (

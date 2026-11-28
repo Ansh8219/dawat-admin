@@ -158,15 +158,15 @@ function POSPage() {
       <div className="p-4 sm:p-6 lg:p-8">
         {business ? (
           <Tabs value={tab} onValueChange={setTab} key={business.publicId}>
-            <TabsList className="rounded-xl">
+            <TabsList className="rounded-lg">
               <TabsTrigger value="new">New Bill</TabsTrigger>
               <TabsTrigger value="history">
-                <History className="mr-1.5 h-3.5 w-3.5" /> Bill History
+                <History className="mr-2 h-4 w-4" /> Bill History
               </TabsTrigger>
               <TabsTrigger value="counter">
-                <HandCoins className="mr-1.5 h-3.5 w-3.5" /> Counter Payments
+                <HandCoins className="mr-2 h-4 w-4" /> Counter Payments
                 {counterAlerts > 0 && tab !== "counter" && (
-                  <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-warning px-1 text-[10px] font-bold text-warning-foreground">
+                  <span className="ml-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-warning px-1 text-[11px] font-semibold text-warning-foreground">
                     {counterAlerts > 9 ? "9+" : counterAlerts}
                   </span>
                 )}
@@ -432,13 +432,13 @@ function POSCounter({ businessId }: { businessId: string }) {
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search item…"
                 maxLength={64}
-                className="rounded-xl pl-9"
+                className="rounded-lg pl-9"
               />
             </div>
             <Button
               variant="outline"
               size="icon"
-              className="rounded-xl"
+              className="rounded-lg"
               onClick={() => void fetchPage(1)}
               disabled={loading}
               aria-label="Reload menu"
@@ -446,7 +446,7 @@ function POSCounter({ businessId }: { businessId: string }) {
               <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
             </Button>
           </div>
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          <div className="mt-3 flex flex-wrap gap-2">
             {[{ public_id: "all", name: "All" }, ...categories].map((c) => (
               <button
                 key={c.public_id}
@@ -491,19 +491,19 @@ function POSCounter({ businessId }: { businessId: string }) {
                 <button
                   key={m.public_id}
                   onClick={() => onPickItem(m)}
-                  className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card p-3 text-left transition-all hover:border-primary/50 hover:shadow-md"
+                  className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card p-3 text-left transition-[color,background-color,border-color,box-shadow] hover:border-primary/50 hover:shadow-md"
                 >
-                  <div className="mb-2 grid h-20 place-items-center overflow-hidden rounded-lg bg-gradient-to-br from-primary/10 to-gold/20 text-2xl">
+                  <div className="mb-2 grid h-20 place-items-center overflow-hidden rounded-lg bg-muted text-2xl">
                     <ItemThumb item={m} />
                   </div>
-                  <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+                  <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                     <span>{m.item_code ? `#${m.item_code}` : ""}</span>
                     <span className="truncate pl-1">
                       {m.category_public_id ? categoryName.get(m.category_public_id) : ""}
                     </span>
                   </div>
                   <div className="mt-0.5 line-clamp-2 text-sm font-medium">{m.name}</div>
-                  <div className="mt-1 text-sm font-bold text-primary">
+                  <div className="mt-1 text-sm font-semibold text-primary">
                     {m.variants.length > 0
                       ? `from ${money(Math.min(...m.variants.map((v) => v.price)))}`
                       : money(m.price)}
@@ -514,7 +514,7 @@ function POSCounter({ businessId }: { businessId: string }) {
             {hasMore && (
               <div className="grid place-items-center py-3">
                 <Button variant="outline" size="sm" onClick={loadMore} disabled={loadingMore}>
-                  {loadingMore && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
+                  {loadingMore && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Load more ({items.length} of {count})
                 </Button>
               </div>
@@ -535,10 +535,10 @@ function POSCounter({ businessId }: { businessId: string }) {
               maxLength={80}
               onKeyDown={(e) => e.key === "Enter" && void submitCode()}
               disabled={lookingUp}
-              className="rounded-xl font-mono"
+              className="rounded-lg font-mono"
             />
-            <Button className="rounded-xl" onClick={() => void submitCode()} disabled={lookingUp}>
-              {lookingUp && <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />}
+            <Button className="rounded-lg" onClick={() => void submitCode()} disabled={lookingUp}>
+              {lookingUp && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Add
             </Button>
           </div>
@@ -554,7 +554,7 @@ function POSCounter({ businessId }: { businessId: string }) {
             </div>
           )}
           {cart.map((c) => (
-            <div key={c.key} className="rounded-xl border p-2.5">
+            <div key={c.key} className="rounded-lg border p-3">
               <div className="flex items-center justify-between">
                 <div className="min-w-0 flex-1 pr-2">
                   <div className="truncate text-sm font-medium">
@@ -642,20 +642,20 @@ function POSCounter({ businessId }: { businessId: string }) {
               <span>− {money(discount)}</span>
             </div>
           )}
-          <div className="mt-2 flex items-center justify-between border-t pt-2 text-base font-bold">
+          <div className="mt-2 flex items-center justify-between border-t pt-2 text-base font-semibold">
             <span>Total</span>
             <span className="text-primary">{money(total)}</span>
           </div>
-          <div className="mt-0.5 text-right text-[10px] text-muted-foreground">
+          <div className="mt-0.5 text-right text-[11px] text-muted-foreground">
             Prices include GST · CGST/SGST shown on the bill
           </div>
 
-          <div className="mt-3 grid grid-cols-3 gap-1.5">
+          <div className="mt-3 grid grid-cols-3 gap-2">
             {PAYMENTS.map(({ m, label, icon: Icon }) => (
               <button
                 key={m}
                 onClick={() => setPay(m)}
-                className={`flex flex-col items-center gap-1 rounded-lg border p-2 text-[10px] transition-colors ${pay === m ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted"}`}
+                className={`flex flex-col items-center gap-1 rounded-lg border p-2 text-[11px] transition-colors ${pay === m ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted"}`}
               >
                 <Icon className="h-4 w-4" />
                 {label}
@@ -663,7 +663,7 @@ function POSCounter({ businessId }: { businessId: string }) {
             ))}
           </div>
           <Button
-            className="mt-3 w-full rounded-xl"
+            className="mt-3 w-full rounded-lg"
             onClick={() => void generateBill()}
             disabled={submitting || !canBill || cart.length === 0}
           >
@@ -789,8 +789,8 @@ function ReceiptDialog({
           </DialogHeader>
           {bill && (
             <>
-              <div className="rounded-xl border-2 border-dashed p-4 font-mono text-xs">
-                <div className="text-center text-base font-bold uppercase">
+              <div className="rounded-lg border-2 border-dashed p-4 font-mono text-xs">
+                <div className="text-center text-base font-semibold uppercase">
                   {bill.business.name}
                 </div>
                 <div className="my-2 border-t border-dashed" />
@@ -812,7 +812,7 @@ function ReceiptDialog({
                       <span>{money(it.line_total)}</span>
                     </div>
                     {it.addons.length > 0 && (
-                      <div className="text-[10px] text-muted-foreground">
+                      <div className="text-[11px] text-muted-foreground">
                         + {it.addons.map((a) => a.name).join(", ")}
                       </div>
                     )}
@@ -829,11 +829,11 @@ function ReceiptDialog({
                     <span>− {money(bill.discount_amount)}</span>
                   </div>
                 )}
-                <div className="mt-1 flex justify-between font-bold">
+                <div className="mt-1 flex justify-between font-semibold">
                   <span>TOTAL</span>
                   <span>{money(bill.total)}</span>
                 </div>
-                <div className="mt-2 text-[10px] text-muted-foreground">
+                <div className="mt-2 text-[11px] text-muted-foreground">
                   <div>Included in total:</div>
                   <div className="flex justify-between">
                     <span>CGST</span>
@@ -844,19 +844,19 @@ function ReceiptDialog({
                     <span>{money(bill.tax_included.sgst_amount)}</span>
                   </div>
                 </div>
-                <div className="mt-2 text-center text-[10px] text-muted-foreground">Thank you!</div>
+                <div className="mt-2 text-center text-[11px] text-muted-foreground">Thank you!</div>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
-                  className="flex-1 rounded-xl"
+                  className="flex-1 rounded-lg"
                   onClick={() => printBillReceipt(bill)}
                 >
                   <Printer className="mr-2 h-4 w-4" /> Print
                 </Button>
                 <Button
                   variant="outline"
-                  className="flex-1 rounded-xl"
+                  className="flex-1 rounded-lg"
                   onClick={() => void openGst()}
                   disabled={gstLoading}
                 >
@@ -867,7 +867,7 @@ function ReceiptDialog({
                   )}
                   GST Invoice
                 </Button>
-                <Button className="w-full rounded-xl" onClick={onClose}>
+                <Button className="w-full rounded-lg" onClick={onClose}>
                   {closeLabel}
                 </Button>
               </div>
@@ -885,10 +885,10 @@ function ReceiptDialog({
             <>
               <InvoiceDocument invoice={gst} />
               <div className="flex gap-2">
-                <Button variant="outline" className="rounded-xl" onClick={() => setGst(null)}>
+                <Button variant="outline" className="rounded-lg" onClick={() => setGst(null)}>
                   Back to receipt
                 </Button>
-                <Button className="rounded-xl" onClick={() => printInvoicePdf(gst.public_id)}>
+                <Button className="rounded-lg" onClick={() => printInvoicePdf(gst.public_id)}>
                   <Printer className="mr-2 h-4 w-4" /> Print GST invoice
                 </Button>
               </div>
@@ -982,13 +982,13 @@ function BillHistory({ businessId }: { businessId: string }) {
       <div className="flex flex-wrap items-center gap-2 border-b p-3">
         <Input
           placeholder="Search invoice number or bill ID…"
-          className="min-w-48 flex-1 rounded-xl"
+          className="min-w-48 flex-1 rounded-lg"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <Input
           type="date"
-          className="w-40 rounded-xl"
+          className="w-40 rounded-lg"
           value={from}
           onChange={(e) => {
             setFrom(e.target.value);
@@ -998,7 +998,7 @@ function BillHistory({ businessId }: { businessId: string }) {
         />
         <Input
           type="date"
-          className="w-40 rounded-xl"
+          className="w-40 rounded-lg"
           value={to}
           onChange={(e) => {
             setTo(e.target.value);
@@ -1006,7 +1006,7 @@ function BillHistory({ businessId }: { businessId: string }) {
           }}
           aria-label="To date"
         />
-        <div className="flex gap-1.5">
+        <div className="flex gap-2">
           {PAY_FILTERS.map((f) => (
             <button
               key={f.value}
@@ -1034,7 +1034,7 @@ function BillHistory({ businessId }: { businessId: string }) {
       )}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
+          <thead className="bg-muted/30 text-xs text-muted-foreground">
             <tr>
               <th className="px-4 py-3 text-left font-medium">Invoice</th>
               <th className="px-4 py-3 text-left font-medium">Date</th>

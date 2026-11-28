@@ -79,7 +79,7 @@ function CampaignsPage() {
   const rangeEnd = Math.min(page * PAGE_SIZE, count);
 
   const newButton = (
-    <Button asChild className="rounded-xl">
+    <Button asChild className="rounded-lg">
       <Link to="/campaigns/new">
         <Plus className="mr-2 h-4 w-4" /> New campaign
       </Link>
@@ -118,7 +118,7 @@ function CampaignsPage() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-44 rounded-xl" aria-label="Filter by status">
+            <SelectTrigger className="w-44 rounded-lg" aria-label="Filter by status">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -136,7 +136,7 @@ function CampaignsPage() {
           {loading ? (
             <div className="space-y-2 p-4">
               {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton key={i} className="h-12 w-full rounded-xl" />
+                <Skeleton key={i} className="h-12 w-full rounded-lg" />
               ))}
             </div>
           ) : loadError ? (
@@ -161,7 +161,7 @@ function CampaignsPage() {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
                     <tr>
                       <th className="px-4 py-3 font-medium">Name</th>
                       <th className="px-4 py-3 font-medium">Audience</th>

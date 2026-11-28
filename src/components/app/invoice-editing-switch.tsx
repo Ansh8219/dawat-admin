@@ -73,7 +73,7 @@ export function InvoiceEditingSwitch({
             className="flex items-center gap-2 text-sm font-medium tabular-nums"
           >
             {data ? (data.editing_enabled ? "On" : "Off") : ""}
-            {saving && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
+            {saving && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
           </label>
         </div>
       </DialogContent>

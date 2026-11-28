@@ -341,14 +341,14 @@ function CustomersPage() {
                     placeholder="Search customers…"
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
-                    className="rounded-xl pl-9"
+                    className="rounded-lg pl-9"
                   />
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Label className="text-xs text-muted-foreground">Sort</Label>
                   <Select value={sort} onValueChange={(v) => setSort(v as CustomerSort)}>
-                    <SelectTrigger className="h-9 w-56 rounded-xl">
+                    <SelectTrigger className="h-9 w-56 rounded-lg">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -383,17 +383,17 @@ function CustomersPage() {
 
             {loading ? (
               <div className="flex flex-col items-center justify-center gap-3 py-24 text-muted-foreground">
-                <p className="animate-pulse text-sm">Loading customers…</p>
+                <p className="text-sm">Loading customers…</p>
               </div>
             ) : loadError ? (
               <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
-                <div className="max-w-md rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                <div className="max-w-md rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                   {loadError}
                 </div>
                 <Button
                   type="button"
                   variant="outline"
-                  className="rounded-xl"
+                  className="rounded-lg"
                   onClick={() => void refresh({ showLoading: true })}
                 >
                   Try again
@@ -403,25 +403,25 @@ function CustomersPage() {
               <>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[1180px] text-sm">
-                    <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
+                    <thead className="bg-muted/30 text-xs text-muted-foreground">
                       <tr>
                         <th className="px-4 py-3 text-left font-medium">Customer</th>
                         <th className="px-4 py-3 text-left font-medium">Contact</th>
                         <th className="px-4 py-3 text-right font-medium">
                           <button
                             type="button"
-                            className="inline-flex items-center gap-1 font-medium uppercase hover:text-foreground"
+                            className="inline-flex items-center gap-1 font-medium hover:text-foreground"
                             onClick={() =>
                               setSort((s) => (s === "orders_desc" ? "orders_asc" : "orders_desc"))
                             }
                           >
                             Orders
                             {sort === "orders_desc" ? (
-                              <ArrowDown className="h-3.5 w-3.5" />
+                              <ArrowDown className="h-4 w-4" />
                             ) : sort === "orders_asc" ? (
-                              <ArrowUp className="h-3.5 w-3.5" />
+                              <ArrowUp className="h-4 w-4" />
                             ) : (
-                              <ArrowUpDown className="h-3.5 w-3.5 opacity-40" />
+                              <ArrowUpDown className="h-4 w-4 opacity-40" />
                             )}
                           </button>
                         </th>
@@ -555,7 +555,7 @@ function CustomersPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-8 rounded-xl"
+                        className="h-8 rounded-lg"
                         disabled={safePage === 1}
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
                       >
@@ -567,7 +567,7 @@ function CustomersPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-8 rounded-xl"
+                        className="h-8 rounded-lg"
                         disabled={safePage === totalPages}
                         onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                       >
@@ -585,14 +585,14 @@ function CustomersPage() {
               <Trophy className="h-4 w-4 text-primary" />
               <div className="text-sm font-semibold">Customer levels</div>
             </div>
-            <div className="mt-3 space-y-1.5 rounded-xl border p-3 text-xs">
-              <div className="flex justify-between font-semibold uppercase text-muted-foreground">
+            <div className="mt-3 space-y-2 rounded-lg border p-3 text-xs">
+              <div className="flex justify-between font-semibold text-muted-foreground">
                 <span>Level</span>
                 <span>Unlocks at (coins)</span>
               </div>
               {levels === null ? (
                 <div className="flex items-center gap-2 py-2 text-muted-foreground">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…
+                  <Loader2 className="h-4 w-4 animate-spin" /> Loading…
                 </div>
               ) : levels.length === 0 ? (
                 <div className="py-2 text-muted-foreground">No levels configured.</div>
@@ -612,7 +612,7 @@ function CustomersPage() {
                 ))
               )}
             </div>
-            <Button asChild variant="outline" className="mt-3 w-full rounded-xl">
+            <Button asChild variant="outline" className="mt-3 w-full rounded-lg">
               <Link to="/customer-levels">Manage levels</Link>
             </Button>
           </div>
@@ -627,7 +627,7 @@ function CustomersPage() {
                 <SheetTitle>{displayName(sel.full_name)}</SheetTitle>
               </SheetHeader>
               <Tabs value={drawerTab} onValueChange={setDrawerTab} className="mt-4">
-                <TabsList className="w-full rounded-xl">
+                <TabsList className="w-full rounded-lg">
                   <TabsTrigger value="profile" className="flex-1">
                     Profile
                   </TabsTrigger>
@@ -673,45 +673,35 @@ function CustomersPage() {
                       <Stat label="Avg order" value={inrMoney(sel.avg_order_value)} />
                       <Stat label="Level" value={levelName(sel)} />
                     </div>
-                    <dl className="grid grid-cols-2 gap-3 rounded-xl border p-3 text-sm">
+                    <dl className="grid grid-cols-2 gap-3 rounded-lg border p-3 text-sm">
                       <div>
-                        <dt className="text-xs font-semibold uppercase text-muted-foreground">
-                          Email
-                        </dt>
+                        <dt className="text-xs font-semibold text-muted-foreground">Email</dt>
                         <dd className="mt-1 break-all">{sel.email?.trim() || "—"}</dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold uppercase text-muted-foreground">
-                          Gender
-                        </dt>
+                        <dt className="text-xs font-semibold text-muted-foreground">Gender</dt>
                         <dd className="mt-1">{formatGender(sel.gender)}</dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold uppercase text-muted-foreground">
+                        <dt className="text-xs font-semibold text-muted-foreground">
                           Date of birth
                         </dt>
                         <dd className="mt-1">{formatDate(sel.date_of_birth)}</dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold uppercase text-muted-foreground">
-                          Last order
-                        </dt>
+                        <dt className="text-xs font-semibold text-muted-foreground">Last order</dt>
                         <dd className="mt-1">{formatDate(sel.last_order_date)}</dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold uppercase text-muted-foreground">
-                          Joined
-                        </dt>
+                        <dt className="text-xs font-semibold text-muted-foreground">Joined</dt>
                         <dd className="mt-1">{formatDateTime(sel.joined_at)}</dd>
                       </div>
                       <div>
-                        <dt className="text-xs font-semibold uppercase text-muted-foreground">
-                          Last login
-                        </dt>
+                        <dt className="text-xs font-semibold text-muted-foreground">Last login</dt>
                         <dd className="mt-1">{formatDateTime(sel.last_login)}</dd>
                       </div>
                     </dl>
-                    <div className="flex items-center justify-between rounded-xl border p-3">
+                    <div className="flex items-center justify-between rounded-lg border p-3">
                       <div>
                         <div className="text-sm font-medium">Account active</div>
                         <div className="text-xs text-muted-foreground">
@@ -727,7 +717,7 @@ function CustomersPage() {
                     <div className={manageCustomers ? "flex gap-2" : "hidden"}>
                       <Button
                         variant="outline"
-                        className="flex-1 rounded-xl"
+                        className="flex-1 rounded-lg"
                         onClick={() => void toggleActive(sel, !sel.is_active)}
                         disabled={togglingId === sel.public_id || !manageCustomers}
                       >
@@ -735,7 +725,7 @@ function CustomersPage() {
                       </Button>
                       <Button
                         variant="destructive"
-                        className="flex-1 rounded-xl gap-2"
+                        className="flex-1 rounded-lg gap-2"
                         onClick={() => setDeleteTarget(sel)}
                       >
                         <UserX className="h-4 w-4" /> Delete
@@ -797,7 +787,7 @@ function TierChip({
       type="button"
       onClick={onClick}
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+        "inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition-colors",
         active
           ? "border-foreground bg-foreground text-background"
           : "border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground",
@@ -806,7 +796,7 @@ function TierChip({
       {label}
       <span
         className={cn(
-          "inline-flex min-w-6 items-center justify-center rounded-full px-1 text-[10px] font-bold",
+          "inline-flex min-w-6 items-center justify-center rounded-full px-1 text-[11px] font-semibold",
           active ? "bg-background/20 text-background" : "bg-muted text-muted-foreground",
         )}
       >
@@ -832,14 +822,12 @@ function Kpi({
   return (
     <div className={cn("rounded-2xl border bg-card p-4 shadow-soft", tone)}>
       <div className="flex items-start justify-between gap-2">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-          {label}
-        </div>
+        <div className="text-[11px] font-semibold text-muted-foreground">{label}</div>
         <div className="grid h-8 w-8 place-items-center rounded-lg bg-muted text-current">
           <Icon className="h-4 w-4" />
         </div>
       </div>
-      <div className="mt-2 text-2xl font-bold tracking-tight">{value}</div>
+      <div className="mt-2 text-2xl font-semibold tracking-tight">{value}</div>
       <div className="mt-1 text-[11px] text-muted-foreground">{hint}</div>
     </div>
   );
@@ -847,9 +835,9 @@ function Kpi({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border p-2 text-center">
-      <div className="text-[10px] uppercase text-muted-foreground">{label}</div>
-      <div className="mt-0.5 text-sm font-bold">{value}</div>
+    <div className="rounded-lg border p-2 text-center">
+      <div className="text-[11px] text-muted-foreground">{label}</div>
+      <div className="mt-0.5 text-sm font-semibold">{value}</div>
     </div>
   );
 }

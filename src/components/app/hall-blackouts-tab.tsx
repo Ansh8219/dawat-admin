@@ -99,13 +99,13 @@ export function HallBlackoutsTab({ hallId, canManage }: { hallId: string; canMan
 
       {canManage && (
         <form
-          className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-[180px_1fr_auto] sm:items-start"
+          className="grid gap-3 rounded-lg border border-border bg-card p-4 sm:grid-cols-[180px_1fr_auto] sm:items-start"
           onSubmit={(e) => {
             e.preventDefault();
             if (!saving) void add();
           }}
         >
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="bo-date">Date *</Label>
             <Input
               id="bo-date"
@@ -116,7 +116,7 @@ export function HallBlackoutsTab({ hallId, canManage }: { hallId: string; canMan
             />
             {errors.date && <p className="text-xs text-destructive">{errors.date}</p>}
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <Label htmlFor="bo-reason">Reason</Label>
             <Input
               id="bo-reason"
@@ -141,7 +141,7 @@ export function HallBlackoutsTab({ hallId, canManage }: { hallId: string; canMan
       {loading ? (
         <div className="space-y-2">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-14 w-full rounded-xl" />
+            <Skeleton key={i} className="h-14 w-full rounded-lg" />
           ))}
         </div>
       ) : loadError ? (
@@ -162,7 +162,7 @@ export function HallBlackoutsTab({ hallId, canManage }: { hallId: string; canMan
           {items.map((b) => (
             <li
               key={b.public_id}
-              className="flex items-center gap-3 rounded-xl border border-border bg-card p-3"
+              className="flex items-center gap-3 rounded-lg border border-border bg-card p-3"
             >
               <div className="min-w-0 flex-1">
                 <div className="font-medium">{b.date}</div>
@@ -179,9 +179,9 @@ export function HallBlackoutsTab({ hallId, canManage }: { hallId: string; canMan
                   onClick={() => void remove(b)}
                 >
                   {deletingId === b.public_id ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                    <Trash2 className="h-4 w-4 text-destructive" />
                   )}
                 </Button>
               )}
