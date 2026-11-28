@@ -5,6 +5,8 @@ import type {
   RestaurantTable,
   RestaurantTableListData,
   RestaurantTableListParams,
+  SettableTableStatus,
+  TableStatusHistoryData,
   UpdateRestaurantTableFields,
 } from "./types";
 
@@ -45,6 +47,30 @@ export function updateTable(
     accessToken,
     body: fields,
   });
+}
+
+/** Mark a table occupied (guest arrived / walk-in) or available (guest left). */
+export function setTableStatus(accessToken: string, publicId: string, status: SettableTableStatus) {
+  return apiRequest<RestaurantTable>(`/api/admin/tables/${publicId}/status/`, {
+    method: "PATCH",
+    accessToken,
+    body: { status },
+  });
+}
+
+export function listTableStatusHistory(
+  accessToken: string,
+  publicId: string,
+  params: { page?: number; page_size?: number } = {},
+) {
+  const qs = new URLSearchParams();
+  if (params.page != null) qs.set("page", String(params.page));
+  if (params.page_size != null) qs.set("page_size", String(params.page_size));
+  const query = qs.toString();
+  return apiRequest<TableStatusHistoryData>(
+    `/api/admin/tables/${publicId}/status-history/${query ? `?${query}` : ""}`,
+    { method: "GET", accessToken },
+  );
 }
 
 export function deleteTable(accessToken: string, publicId: string) {

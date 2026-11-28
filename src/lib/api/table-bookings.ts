@@ -21,3 +21,12 @@ export function getTableBooking(accessToken: string, publicId: string) {
     accessToken,
   });
 }
+
+/** Only `confirmed` bookings can be completed; others fail with `booking_not_completable`. */
+export function completeTableBooking(accessToken: string, publicId: string) {
+  return apiRequest<TableBooking>(`/api/admin/table-bookings/${publicId}/`, {
+    method: "PATCH",
+    accessToken,
+    body: { status: "completed" },
+  });
+}

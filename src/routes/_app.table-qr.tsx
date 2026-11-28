@@ -4,20 +4,25 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  DoorOpen,
   Download,
   ExternalLink,
   Loader2,
   Pencil,
   Plus,
   QrCode,
+  RefreshCw,
   Search,
   Trash2,
+  UserCheck,
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/app/page-header";
 import { RowActions } from "@/components/app/row-actions";
 import { StatusBadge } from "@/components/app/status-badge";
+import { TableStatusHistory, TodayBookingsList } from "@/components/app/table-status";
+import { formatStatusTime, tableStatusLabel } from "@/lib/table-status";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,16 +45,19 @@ import {
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   createTable,
   deleteTable,
   downloadBlob,
   getTableQrPng,
   listTables,
+  setTableStatus,
   updateTable,
 } from "@/lib/api/tables";
 import { ApiError } from "@/lib/api/types";
-import type { RestaurantTable } from "@/lib/api/types";
+import type { RestaurantTable, SettableTableStatus } from "@/lib/api/types";
+import { useAccess } from "@/lib/access";
 import { withAuthRetry } from "@/lib/api/with-auth";
 import { useAuth } from "@/lib/auth";
 import { qrImageUrl } from "@/lib/order-web";
@@ -77,10 +85,13 @@ const EMPTY_FORM: FormState = {
 
 const SEAT_PRESETS = [2, 4, 6, 8];
 const PAGE_SIZE = 20;
+/** Bookings paid in the customer app flip tables to reserved, so keep the list fresh. */
+const AUTO_REFRESH_MS = 30_000;
 
 function TablesPage() {
   const navigate = useNavigate();
   const panel = usePanel();
+  const canManageTables = useAccess().canManage("tables");
 
   const [results, setResults] = useState<RestaurantTable[]>([]);
   const [count, setCount] = useState(0);
@@ -91,6 +102,10 @@ function TablesPage() {
   const [q, setQ] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [statusSavingId, setStatusSavingId] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [historyReloadKey, setHistoryReloadKey] = useState(0);
+  const [detailTab, setDetailTab] = useState("today");
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editing, setEditing] = useState<RestaurantTable | null>(null);
@@ -170,6 +185,48 @@ function TablesPage() {
     setPage(1);
   }, [activeFilter]);
 
+  useEffect(() => {
+    if (panel === "banquet") return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refresh({ showLoading: false });
+    }, AUTO_REFRESH_MS);
+    return () => window.clearInterval(id);
+  }, [panel, refresh]);
+
+  async function manualRefresh() {
+    setRefreshing(true);
+    try {
+      await refresh({ showLoading: false });
+      setHistoryReloadKey((k) => k + 1);
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  async function changeStatus(table: RestaurantTable, next: SettableTableStatus) {
+    setStatusSavingId(table.public_id);
+    try {
+      const updated = await withAuthRetry((token) => setTableStatus(token, table.public_id, next));
+      setResults((prev) =>
+        prev.map((r) => (r.public_id === updated.public_id ? { ...r, ...updated } : r)),
+      );
+      if (next === "occupied") {
+        toast.success(`${table.table_number} marked occupied`);
+      } else if (updated.status === "reserved") {
+        toast.success(`${table.table_number} is free · reserved for a later booking today`);
+      } else {
+        toast.success(`${table.table_number} marked available`);
+      }
+      setHistoryReloadKey((k) => k + 1);
+      await refresh({ showLoading: false });
+    } catch (err) {
+      if (handleAuthError(err)) return;
+      toast.error(err instanceof ApiError ? err.message : "Unable to change table status");
+    } finally {
+      setStatusSavingId(null);
+    }
+  }
+
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     if (!needle) return results;
@@ -186,14 +243,25 @@ function TablesPage() {
 
   const activeCount = useMemo(() => results.filter((t) => t.is_active).length, [results]);
   const seatTotal = useMemo(() => results.reduce((sum, t) => sum + t.seats, 0), [results]);
+  const statusCounts = useMemo(() => {
+    const counts = { available: 0, reserved: 0, occupied: 0 };
+    for (const t of results) {
+      if (t.status === "available" || t.status === "reserved" || t.status === "occupied") {
+        counts[t.status] += 1;
+      }
+    }
+    return counts;
+  }, [results]);
 
   const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const rangeStart = count === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
   const rangeEnd = Math.min(safePage * PAGE_SIZE, count);
 
+  const selectedPublicId = selected?.public_id ?? null;
+
   useEffect(() => {
-    if (!selected) {
+    if (!selectedPublicId) {
       setQrPreviewUrl((prev) => {
         if (prev) URL.revokeObjectURL(prev);
         return null;
@@ -216,7 +284,7 @@ function TablesPage() {
     void (async () => {
       try {
         const blob = await withAuthRetry((token) =>
-          getTableQrPng(token, selected.public_id, controller.signal),
+          getTableQrPng(token, selectedPublicId, controller.signal),
         );
         if (cancelled) return;
         setQrPreviewUrl(URL.createObjectURL(blob));
@@ -234,7 +302,7 @@ function TablesPage() {
       cancelled = true;
       controller.abort();
     };
-  }, [handleAuthError, selected]);
+  }, [handleAuthError, selectedPublicId]);
 
   function openCreate() {
     setEditing(null);
@@ -423,6 +491,16 @@ function TablesPage() {
               type="button"
               variant="outline"
               className="rounded-xl"
+              onClick={() => void manualRefresh()}
+              disabled={refreshing || loading}
+            >
+              <RefreshCw className={cn("mr-1.5 h-4 w-4", refreshing && "animate-spin")} />
+              Refresh
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="rounded-xl"
               onClick={() => window.print()}
               disabled={activeCount === 0}
             >
@@ -438,14 +516,30 @@ function TablesPage() {
       />
 
       <div className="flex flex-1 flex-col gap-4 p-4 sm:p-6 lg:p-8">
-        <div className="grid gap-3 sm:grid-cols-3 print:hidden">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden">
           <StatChip
             label="Tables"
             value={String(count)}
-            hint={activeFilter === "all" ? "Total" : "Filtered"}
+            hint={`${activeFilter === "all" ? "Total" : "Filtered"} · ${seatTotal} seats · ${activeCount} QR active`}
           />
-          <StatChip label="QR active" value={String(activeCount)} hint="On this page" />
-          <StatChip label="Total seats" value={String(seatTotal)} hint="On this page" />
+          <StatChip
+            label="Available"
+            value={String(statusCounts.available)}
+            hint="On this page"
+            tone="text-success"
+          />
+          <StatChip
+            label="Reserved"
+            value={String(statusCounts.reserved)}
+            hint="Booked today · on this page"
+            tone="text-warning"
+          />
+          <StatChip
+            label="Occupied"
+            value={String(statusCounts.occupied)}
+            hint="On this page"
+            tone="text-destructive"
+          />
         </div>
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px] print:grid-cols-1">
@@ -520,10 +614,11 @@ function TablesPage() {
               ) : (
                 <>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[640px] text-sm">
+                    <table className="w-full min-w-[760px] text-sm">
                       <thead>
                         <tr className="border-b border-border/80 bg-muted/40 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                           <th className="px-4 py-3">Table</th>
+                          <th className="px-4 py-3">Status</th>
                           <th className="px-4 py-3">Seats</th>
                           <th className="px-4 py-3">Active</th>
                           <th className="px-4 py-3">QR</th>
@@ -563,6 +658,9 @@ function TablesPage() {
                                     </div>
                                   </div>
                                 </div>
+                              </td>
+                              <td className="px-4 py-3">
+                                <TableStatusCell table={table} />
                               </td>
                               <td className="px-4 py-3">
                                 <span className="inline-flex items-center gap-1.5 text-muted-foreground">
@@ -690,6 +788,7 @@ function TablesPage() {
                       </p>
                     </div>
                   </div>
+                  <StatusBadge status={tableStatusLabel(selected.status)} className="ml-auto" />
                   <Button
                     type="button"
                     size="icon"
@@ -702,100 +801,196 @@ function TablesPage() {
                   </Button>
                 </div>
 
-                <div
-                  className={cn(
-                    "relative flex min-h-[260px] items-center justify-center rounded-2xl p-5",
-                    selected.is_active
-                      ? "bg-[radial-gradient(ellipse_at_center,var(--primary-soft),transparent_70%)]"
-                      : "bg-muted/50",
-                  )}
-                >
-                  {!selected.is_active ? (
-                    <div className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-background/70 backdrop-blur-[1px]">
-                      <StatusBadge status="Inactive" />
-                    </div>
-                  ) : null}
-                  {qrLoading ? (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      Loading QR…
-                    </div>
-                  ) : qrError ? (
-                    <p className="px-4 text-center text-sm text-destructive">{qrError}</p>
-                  ) : qrPreviewUrl ? (
-                    <img
-                      src={qrPreviewUrl}
-                      alt={`QR for table ${selected.table_number}`}
-                      className="h-[220px] w-[220px] rounded-xl bg-white p-2 shadow-[var(--shadow-soft)]"
-                    />
-                  ) : null}
-                </div>
-
-                <div className="space-y-1.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    Guest order link
-                  </p>
-                  <p className="break-all rounded-xl bg-muted/50 px-3 py-2 font-mono text-[11px] text-muted-foreground">
-                    {selected.qr_url}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="rounded-xl"
-                    onClick={() => void copyUrl(selected.qr_url)}
-                  >
-                    <Copy className="h-3.5 w-3.5" />
-                    Copy link
-                  </Button>
-                  <Button type="button" size="sm" variant="outline" className="rounded-xl" asChild>
-                    <a href={selected.qr_url} target="_blank" rel="noreferrer">
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      Open
-                    </a>
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="rounded-xl"
-                    disabled={downloadingId === selected.public_id}
-                    onClick={() => void downloadQr(selected)}
-                  >
-                    {downloadingId === selected.public_id ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <div className="space-y-2 rounded-2xl bg-muted/40 p-3">
+                  <p className="text-xs text-muted-foreground">
+                    {selected.status === "occupied" ? (
+                      <>
+                        Occupied since{" "}
+                        <b className="text-foreground">
+                          {formatStatusTime(selected.status_changed_at)}
+                        </b>
+                      </>
+                    ) : selected.status === "reserved" ? (
+                      "Free now · has a confirmed booking or payment hold today."
                     ) : (
-                      <Download className="h-3.5 w-3.5" />
+                      "Free now · no bookings holding it."
                     )}
-                    Download QR
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
-                    onClick={() => {
-                      setDeleteError("");
-                      setDeleteTarget(selected);
-                    }}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Delete
-                  </Button>
+                  </p>
+                  {canManageTables ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={selected.status === "occupied" ? "outline" : "default"}
+                        className="rounded-xl"
+                        disabled={
+                          statusSavingId === selected.public_id || selected.status === "occupied"
+                        }
+                        onClick={() => void changeStatus(selected, "occupied")}
+                      >
+                        {statusSavingId === selected.public_id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <UserCheck className="h-3.5 w-3.5" />
+                        )}
+                        Mark occupied
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={selected.status === "occupied" ? "default" : "outline"}
+                        className="rounded-xl"
+                        disabled={
+                          statusSavingId === selected.public_id || selected.status !== "occupied"
+                        }
+                        onClick={() => void changeStatus(selected, "available")}
+                      >
+                        {statusSavingId === selected.public_id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <DoorOpen className="h-3.5 w-3.5" />
+                        )}
+                        Mark available
+                      </Button>
+                    </div>
+                  ) : null}
                 </div>
 
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Print this card and place it on the table. The QR URL is fixed when the table is
-                  created and does not change on edit. Prefer deactivating a table to hide it;
-                  delete permanently removes it.
-                </p>
+                <Tabs value={detailTab} onValueChange={setDetailTab}>
+                  <TabsList className="grid h-auto w-full grid-cols-3 rounded-xl">
+                    <TabsTrigger value="today" className="rounded-lg">
+                      Today
+                      {(selected.today_bookings?.length ?? 0) > 0 ? (
+                        <span className="ml-1 rounded-full bg-primary/15 px-1.5 text-[10px] font-bold text-primary">
+                          {selected.today_bookings.length}
+                        </span>
+                      ) : null}
+                    </TabsTrigger>
+                    <TabsTrigger value="history" className="rounded-lg">
+                      History
+                    </TabsTrigger>
+                    <TabsTrigger value="qr" className="rounded-lg">
+                      QR
+                    </TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="today" className="mt-3">
+                    <TodayBookingsList bookings={selected.today_bookings ?? []} />
+                  </TabsContent>
+
+                  <TabsContent value="history" className="mt-3">
+                    {detailTab === "history" ? (
+                      <TableStatusHistory
+                        tableId={selected.public_id}
+                        reloadKey={historyReloadKey}
+                        onAuthError={handleAuthError}
+                      />
+                    ) : null}
+                  </TabsContent>
+
+                  <TabsContent value="qr" className="mt-3 space-y-5">
+                    <div
+                      className={cn(
+                        "relative flex min-h-[260px] items-center justify-center rounded-2xl p-5",
+                        selected.is_active
+                          ? "bg-[radial-gradient(ellipse_at_center,var(--primary-soft),transparent_70%)]"
+                          : "bg-muted/50",
+                      )}
+                    >
+                      {!selected.is_active ? (
+                        <div className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-background/70 backdrop-blur-[1px]">
+                          <StatusBadge status="Inactive" />
+                        </div>
+                      ) : null}
+                      {qrLoading ? (
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          Loading QR…
+                        </div>
+                      ) : qrError ? (
+                        <p className="px-4 text-center text-sm text-destructive">{qrError}</p>
+                      ) : qrPreviewUrl ? (
+                        <img
+                          src={qrPreviewUrl}
+                          alt={`QR for table ${selected.table_number}`}
+                          className="h-[220px] w-[220px] rounded-xl bg-white p-2 shadow-[var(--shadow-soft)]"
+                        />
+                      ) : null}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        Guest order link
+                      </p>
+                      <p className="break-all rounded-xl bg-muted/50 px-3 py-2 font-mono text-[11px] text-muted-foreground">
+                        {selected.qr_url}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="rounded-xl"
+                        onClick={() => void copyUrl(selected.qr_url)}
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy link
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="rounded-xl"
+                        asChild
+                      >
+                        <a href={selected.qr_url} target="_blank" rel="noreferrer">
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          Open
+                        </a>
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="rounded-xl"
+                        disabled={downloadingId === selected.public_id}
+                        onClick={() => void downloadQr(selected)}
+                      >
+                        {downloadingId === selected.public_id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Download className="h-3.5 w-3.5" />
+                        )}
+                        Download QR
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        onClick={() => {
+                          setDeleteError("");
+                          setDeleteTarget(selected);
+                        }}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Delete
+                      </Button>
+                    </div>
+
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      Print this card and place it on the table. The QR URL is fixed when the table
+                      is created and does not change on edit. Prefer deactivating a table to hide
+                      it; delete permanently removes it.
+                    </p>
+                  </TabsContent>
+                </Tabs>
               </div>
             ) : (
               <div className="flex h-full min-h-[280px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/80 bg-card/60 p-8 text-center">
                 <QrCode className="h-8 w-8 text-muted-foreground/50" />
                 <p className="text-sm text-muted-foreground">
-                  Select a table to preview its QR code.
+                  Select a table to see its status, today's bookings and QR code.
                 </p>
               </div>
             )}
@@ -961,13 +1156,42 @@ function TablesPage() {
   );
 }
 
-function StatChip({ label, value, hint }: { label: string; value: string; hint: string }) {
+function TableStatusCell({ table }: { table: RestaurantTable }) {
+  const upcoming = (table.today_bookings ?? []).filter((b) => b.status !== "completed");
+  const next = upcoming[0];
+  return (
+    <div className="space-y-1">
+      <StatusBadge status={tableStatusLabel(table.status)} />
+      {table.status === "occupied" ? (
+        <div className="text-[11px] text-muted-foreground">
+          Since {formatStatusTime(table.status_changed_at)}
+        </div>
+      ) : next ? (
+        <div className="text-[11px] text-muted-foreground">
+          Next {next.arrival_time} · {next.customer.full_name}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function StatChip({
+  label,
+  value,
+  hint,
+  tone,
+}: {
+  label: string;
+  value: string;
+  hint: string;
+  tone?: string;
+}) {
   return (
     <div className="rounded-2xl border border-border/80 bg-card px-4 py-3 shadow-[var(--shadow-soft)]">
       <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight">{value}</p>
+      <p className={cn("mt-1 text-2xl font-semibold tracking-tight", tone)}>{value}</p>
       <p className="text-xs text-muted-foreground">{hint}</p>
     </div>
   );

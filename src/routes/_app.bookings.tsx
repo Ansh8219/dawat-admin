@@ -23,7 +23,7 @@ import {
   getBookingSettings,
   updateBookingSettings,
 } from "@/lib/api/booking-settings";
-import { getTableBooking, listTableBookings } from "@/lib/api/table-bookings";
+import { completeTableBooking, getTableBooking, listTableBookings } from "@/lib/api/table-bookings";
 import { ApiError } from "@/lib/api/types";
 import type {
   BookingSettings,
@@ -39,6 +39,7 @@ import {
   CalendarClock,
   CalendarDays,
   CalendarX,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   History,
@@ -64,6 +65,7 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: "all", label: "All statuses" },
   { value: "pending_payment", label: "Pending payment" },
   { value: "confirmed", label: "Confirmed" },
+  { value: "completed", label: "Completed" },
   { value: "expired", label: "Expired" },
 ];
 
@@ -86,6 +88,8 @@ function bookingStatusLabel(status: string): string {
       return "Pending payment";
     case "confirmed":
       return "Confirmed";
+    case "completed":
+      return "Completed";
     case "expired":
       return "Expired";
     default:
@@ -147,12 +151,9 @@ function formatPhone(countryCode: string, phoneNumber: string): string {
   return `${countryCode} ${phoneNumber}`.trim();
 }
 
-function durationLabel(hours: number): string {
-  return hours === 1 ? "1 hour" : `${hours} hours`;
-}
-
 function DiningTableBookings() {
-  const platformAdmin = useAccess().isSuperAdmin;
+  const { isSuperAdmin: platformAdmin, canManage } = useAccess();
+  const canManageTables = canManage("tables");
   const navigate = useNavigate();
   const meta = usePanelMeta();
   const [tab, setTab] = useState("bookings");
@@ -168,6 +169,7 @@ function DiningTableBookings() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState("");
+  const [completingId, setCompletingId] = useState<string | null>(null);
 
   const handleAuthError = useCallback(
     (err: unknown) => {
@@ -225,6 +227,34 @@ function DiningTableBookings() {
       setDetailError(err instanceof ApiError ? err.message : "Unable to load booking.");
     } finally {
       setDetailLoading(false);
+    }
+  };
+
+  const markCompleted = async (booking: TableBooking) => {
+    setCompletingId(booking.public_id);
+    try {
+      const updated = await withAuthRetry((token) =>
+        completeTableBooking(token, booking.public_id),
+      );
+      setResults((prev) =>
+        prev.map((r) => (r.public_id === updated.public_id ? { ...r, ...updated } : r)),
+      );
+      setSelected((prev) =>
+        prev?.public_id === updated.public_id ? { ...prev, ...updated } : prev,
+      );
+      toast.success(`Booking for ${booking.customer.full_name} completed`);
+      // A status filter (e.g. "Confirmed") may no longer match; reload to keep the list honest.
+      if (status !== "all") void refresh();
+    } catch (err) {
+      if (handleAuthError(err)) return;
+      if (err instanceof ApiError && err.code === "booking_not_completable") {
+        toast.error("Only confirmed bookings can be completed.");
+        void refresh();
+        return;
+      }
+      toast.error(err instanceof ApiError ? err.message : "Unable to complete booking.");
+    } finally {
+      setCompletingId(null);
     }
   };
 
@@ -349,9 +379,10 @@ function DiningTableBookings() {
             </div>
 
             <p className="text-xs text-muted-foreground">
-              Pending payment holds the slot until payment finishes. Confirmed blocks the table from
-              arrival until the booking ends. Expired holds are free again. Amounts use the rate
-              saved on each booking.
+              Pending payment holds the slot until payment finishes. Confirmed reserves the table
+              for that arrival time. Mark a booking completed once the guests have dined to free the
+              slot (table status is changed separately on the Tables screen). Expired holds are free
+              again. Amounts use the rate saved on each booking.
             </p>
 
             <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[var(--shadow-soft)]">
@@ -399,6 +430,7 @@ function DiningTableBookings() {
                           <th className="px-4 py-3">Occasion</th>
                           <th className="px-4 py-3">Amount</th>
                           <th className="px-4 py-3">Status</th>
+                          {canManageTables && <th className="px-4 py-3 text-right">Actions</th>}
                         </tr>
                       </thead>
                       <tbody>
@@ -433,13 +465,8 @@ function DiningTableBookings() {
                             <td className="whitespace-nowrap px-4 py-3 font-medium">
                               {formatBookingDate(booking.booking_date)}
                             </td>
-                            <td className="px-4 py-3">
-                              <div>
-                                {formatClock(booking.arrival_time)}–{formatClock(booking.ends_at)}
-                              </div>
-                              <div className="text-[11px] text-muted-foreground">
-                                {durationLabel(booking.duration_hours)}
-                              </div>
+                            <td className="whitespace-nowrap px-4 py-3 font-medium">
+                              {formatClock(booking.arrival_time)}
                             </td>
                             <td className="px-4 py-3">{booking.guests}</td>
                             <td className="px-4 py-3">{formatOccasion(booking.occasion)}</td>
@@ -449,6 +476,31 @@ function DiningTableBookings() {
                             <td className="px-4 py-3">
                               <StatusBadge status={bookingStatusLabel(booking.status)} />
                             </td>
+                            {canManageTables && (
+                              <td
+                                className="px-4 py-3 text-right"
+                                onClick={(e) => e.stopPropagation()}
+                                onKeyDown={(e) => e.stopPropagation()}
+                              >
+                                {booking.status === "confirmed" ? (
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    className="rounded-xl"
+                                    disabled={completingId === booking.public_id}
+                                    onClick={() => void markCompleted(booking)}
+                                  >
+                                    {completingId === booking.public_id ? (
+                                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    ) : (
+                                      <CheckCircle2 className="h-3.5 w-3.5" />
+                                    )}
+                                    Mark completed
+                                  </Button>
+                                ) : null}
+                              </td>
+                            )}
                           </tr>
                         ))}
                       </tbody>
@@ -534,11 +586,7 @@ function DiningTableBookings() {
               </div>
               <dl className="space-y-3 text-sm">
                 <DetailRow label="Date" value={formatBookingDate(selected.booking_date)} />
-                <DetailRow
-                  label="Time"
-                  value={`${formatClock(selected.arrival_time)} – ${formatClock(selected.ends_at)}`}
-                />
-                <DetailRow label="Duration" value={durationLabel(selected.duration_hours)} />
+                <DetailRow label="Arrival" value={formatClock(selected.arrival_time)} />
                 <DetailRow label="Guests" value={String(selected.guests)} />
                 <DetailRow label="Occasion" value={formatOccasion(selected.occasion)} />
                 <DetailRow
@@ -556,6 +604,21 @@ function DiningTableBookings() {
                 Amount is guests × the per-guest rate saved on this booking. Changing the current
                 rate does not change it.
               </p>
+              {canManageTables && selected.status === "confirmed" ? (
+                <Button
+                  type="button"
+                  className="w-full rounded-xl"
+                  disabled={completingId === selected.public_id || detailLoading}
+                  onClick={() => void markCompleted(selected)}
+                >
+                  {completingId === selected.public_id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4" />
+                  )}
+                  Mark completed
+                </Button>
+              ) : null}
             </div>
           ) : null}
         </SheetContent>

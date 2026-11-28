@@ -1084,6 +1084,30 @@ export type AdminRefundRetryData = Pick<
   "public_id" | "amount" | "destination" | "status" | "reason" | "initiated_at" | "refunded_at"
 >;
 
+/**
+ * Live seating state. `reserved` is derived by the server (today has a confirmed booking or a
+ * payment hold and the table isn't occupied); admins only ever set `occupied` / `available`.
+ */
+export type TableStatus = "available" | "reserved" | "occupied";
+
+/** Body for PATCH /api/admin/tables/{public_id}/status/. */
+export type SettableTableStatus = "available" | "occupied";
+
+/** Today's booking embedded on a table, ordered by arrival time. */
+export interface TableTodayBooking {
+  public_id: string;
+  status: "pending_payment" | "confirmed" | "completed" | string;
+  /** "HH:MM" */
+  arrival_time: string;
+  guests: number;
+  occasion: string | null;
+  customer: {
+    full_name: string;
+    country_code: string;
+    phone_number: string;
+  };
+}
+
 /** Global dining table for QR dine-in ordering (admin CRUD). */
 export interface RestaurantTable {
   public_id: string;
@@ -1092,8 +1116,27 @@ export interface RestaurantTable {
   is_active: boolean;
   /** Guest order URL encoded in the table QR (stable after create). */
   qr_url: string;
+  status: TableStatus | string;
+  /** When an admin last changed the status; null if never. */
+  status_changed_at: string | null;
+  today_bookings: TableTodayBooking[];
   created_at: string;
   updated_at: string;
+}
+
+/** Row from GET /api/admin/tables/{public_id}/status-history/ (newest first). */
+export interface TableStatusHistoryEntry {
+  from_status: TableStatus | string;
+  to_status: TableStatus | string;
+  changed_at: string;
+  changed_by: { public_id: string; full_name: string; phone_number: string } | null;
+}
+
+export interface TableStatusHistoryData {
+  count: number;
+  page: number;
+  page_size: number;
+  results: TableStatusHistoryEntry[];
 }
 
 export interface RestaurantTableListParams {
@@ -1130,7 +1173,7 @@ export interface UpdateBookingSettingsPayload {
   per_guest_rate: string;
 }
 
-export type TableBookingStatus = "pending_payment" | "confirmed" | "expired";
+export type TableBookingStatus = "pending_payment" | "confirmed" | "completed" | "expired";
 
 export interface TableBookingTable {
   public_id: string;
@@ -1150,9 +1193,8 @@ export interface TableBooking {
   public_id: string;
   status: TableBookingStatus | string;
   booking_date: string;
+  /** "HH:MM" */
   arrival_time: string;
-  duration_hours: number;
-  ends_at: string;
   guests: number;
   occasion: string | null;
   per_guest_rate: string;
