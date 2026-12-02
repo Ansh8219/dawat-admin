@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { isPushActive } from "@/lib/push/web-push";
 
 /**
  * "Look at me" helpers for when the admin isn't watching this tab:
@@ -69,9 +70,15 @@ export function showDesktopAlert(opts: {
   tag?: string;
   /** Keep it on screen until clicked (new orders, counter payments). */
   sticky?: boolean;
+  /**
+   * The backend also sends this event as an FCM web push. While push is active and the tab is
+   * hidden, the service worker shows that one, so skip this to avoid two notifications.
+   */
+  pushCovered?: boolean;
   onClick?: () => void;
 }) {
   if (typeof window === "undefined" || desktopAlertsState() !== "on" || tabIsWatched()) return;
+  if (opts.pushCovered && isPushActive() && document.visibilityState === "hidden") return;
   try {
     const n = new Notification(opts.title, {
       body: opts.body,

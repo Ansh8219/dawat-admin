@@ -289,6 +289,19 @@
   .order-late-blink { animation: none; }
 }
 
+/* New order waiting to be accepted: blinking alarm bar */
+@keyframes new-order-alarm-blink {
+  0%, 100% { background-color: oklch(0.6 0.23 27 / 0.08); }
+  50% { background-color: oklch(0.6 0.23 27 / 0.3); }
+}
+.new-order-alarm-blink { animation: new-order-alarm-blink 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .new-order-alarm-blink {
+    animation: none;
+    background-color: oklch(0.6 0.23 27 / 0.2);
+  }
+}
+
 @keyframes boot-bar-slide {
   0% {
     transform: translateX(-100%);

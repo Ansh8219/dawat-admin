@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useAccess } from "@/lib/access";
 import { adminOrdersKeys } from "@/lib/api/admin-orders-keys";
-import { isOrderLate, listAdminOrders, orderDisplayCode } from "@/lib/api/orders";
+import { isOrderLate, listAdminOrders, orderRef } from "@/lib/api/orders";
 import type { AdminOrder, AdminOrderTab } from "@/lib/api/types";
 import { withAuthRetry } from "@/lib/api/with-auth";
 import { playLateOrderAlert } from "@/lib/realtime/new-order-chime";
@@ -17,8 +17,13 @@ const PAGE_SIZE = 50;
 /** Safety cap: 10 pages x 50 = 500 active orders per list. */
 const MAX_PAGES = 10;
 
+/** Shared with the new-order popup, so both read one list of active orders. */
+export function activeOrdersQueryKey(tab: AdminOrderTab) {
+  return [...adminOrdersKeys.tab(tab), "late-watch"] as const;
+}
+
 /** Fetch every page of a tab so no late order is missed when the list is long. */
-async function fetchAllOrders(tab: AdminOrderTab): Promise<AdminOrder[]> {
+export async function fetchAllOrders(tab: AdminOrderTab): Promise<AdminOrder[]> {
   const all: AdminOrder[] = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
     const data = await withAuthRetry((token) =>
@@ -47,7 +52,7 @@ export function useLateOrderWatcher() {
   const queries = WATCHED_TABS.map((tab) =>
     // eslint-disable-next-line react-hooks/rules-of-hooks -- fixed-length constant list
     useQuery({
-      queryKey: [...adminOrdersKeys.tab(tab), "late-watch"],
+      queryKey: activeOrdersQueryKey(tab),
       queryFn: () => fetchAllOrders(tab),
       enabled: canView,
       refetchInterval: POLL_MS,
@@ -82,11 +87,11 @@ export function useLateOrderWatcher() {
       if (alerted.current.has(order.public_id)) continue;
       if (!isOrderLate(order, tab, now, loadedAt)) continue;
       alerted.current.add(order.public_id);
-      const code = orderDisplayCode(order);
-      playLateOrderAlert(code);
+      // Spoken as "Order 1043 is getting late" (a "#" would be read aloud).
+      playLateOrderAlert(order.order_number != null ? String(order.order_number) : undefined);
       const biz = order.businesses?.[0];
       const dest = { businessPublicId: biz?.public_id, businessType: biz?.type, to: "/orders" };
-      const title = withBusinessTag(biz?.type, `Order ${code} is getting late`);
+      const title = withBusinessTag(biz?.type, `${orderRef(order.order_number)} is getting late`);
       const description = tab === "new" ? "Not accepted yet" : "Preparation time exceeded";
       toast.error(title, {
         description,

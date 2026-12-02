@@ -28,12 +28,13 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/lib/store";
+import { unreadOfType, useUnreadCounts } from "@/hooks/use-cross-business";
 import { LOGO_SRC } from "@/lib/brand";
 import { useAuth } from "@/lib/auth";
 import { isRouteVisible } from "@/lib/access";
 import { useKitchenAlerts } from "@/lib/kitchen-alerts";
 import { usePanel, usePanelMeta } from "@/lib/use-panel";
-import { isRouteAllowed } from "@/lib/panel";
+import { isRouteAllowed, panelToBusinessType } from "@/lib/panel";
 
 const nav = [
   { section: "Overview", items: [{ to: "/", label: "Dashboard", icon: LayoutDashboard }] },
@@ -102,6 +103,14 @@ export function AppSidebar({
   const newOrderBadge = useKitchenAlerts((s) => s.newOrderBadge);
   const panel = usePanel();
   const meta = usePanelMeta();
+  const { data: unread } = useUnreadCounts();
+  const tableBookingBadge = unreadOfType(unread, panelToBusinessType(panel), "table_booking");
+  /** Red count next to a nav item (0 = none). */
+  const badgeFor = (to: string): number => {
+    if (to === "/orders") return newOrderBadge;
+    if (to === "/bookings") return tableBookingBadge;
+    return 0;
+  };
   const role = useAuth((s) => s.user?.role);
   const access = useAuth((s) => s.access);
 
@@ -171,6 +180,7 @@ export function AppSidebar({
                     ? pathname === "/"
                     : pathname === item.to || pathname.startsWith(`${item.to}/`);
                 const Icon = item.icon;
+                const badge = badgeFor(item.to);
                 return (
                   <li key={item.to}>
                     <Link
@@ -191,14 +201,14 @@ export function AppSidebar({
                         )}
                       />
                       {!collapsed && <span className="truncate">{item.label}</span>}
-                      {item.to === "/orders" && newOrderBadge > 0 && (
+                      {badge > 0 && (
                         <span
                           className={cn(
                             "inline-flex min-w-5 items-center justify-center rounded-full bg-destructive px-2 text-[11px] leading-5 font-semibold text-destructive-foreground",
                             collapsed ? "absolute -right-0.5 -top-0.5 min-w-4 px-1" : "ml-auto",
                           )}
                         >
-                          {newOrderBadge > 99 ? "99+" : newOrderBadge}
+                          {badge > 99 ? "99+" : badge}
                         </span>
                       )}
                     </Link>

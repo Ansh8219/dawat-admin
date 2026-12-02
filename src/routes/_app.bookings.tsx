@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useAccess } from "@/lib/access";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "@/components/app/page-header";
 import { RowActions } from "@/components/app/row-actions";
 import { StatusBadge } from "@/components/app/status-badge";
@@ -34,6 +35,10 @@ import type {
 import { withAuthRetry } from "@/lib/api/with-auth";
 import { useAuth } from "@/lib/auth";
 import { usePanel, usePanelMeta } from "@/lib/use-panel";
+import { useTableBookingAlerts } from "@/lib/table-booking-alerts";
+import { panelToBusinessType } from "@/lib/panel";
+import { adminNotificationsKeys, markAllAdminNotificationsRead } from "@/lib/api/notifications";
+import { setUnreadCounts, unreadOfType, useUnreadCounts } from "@/hooks/use-cross-business";
 import {
   Calendar,
   CalendarClock,
@@ -151,6 +156,19 @@ function formatPhone(countryCode: string, phoneNumber: string): string {
   return `${countryCode} ${phoneNumber}`.trim();
 }
 
+/** True while this browser tab is visible. */
+function useTabVisible(): boolean {
+  const [visible, setVisible] = useState(
+    () => typeof document === "undefined" || document.visibilityState === "visible",
+  );
+  useEffect(() => {
+    const onChange = () => setVisible(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, []);
+  return visible;
+}
+
 function DiningTableBookings() {
   const { isSuperAdmin: platformAdmin, canManage } = useAccess();
   const canManageTables = canManage("tables");
@@ -183,36 +201,85 @@ function DiningTableBookings() {
     [navigate],
   );
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setLoadError("");
-    try {
-      const data = await withAuthRetry((token) =>
-        listTableBookings(token, {
-          scope,
-          date: date || undefined,
-          status: status === "all" ? undefined : status,
-          page,
-          page_size: PAGE_SIZE,
-        }),
-      );
-      setResults(data.results ?? []);
-      setCount(data.count ?? 0);
-      const maxPage = Math.max(1, Math.ceil((data.count ?? 0) / (data.page_size || PAGE_SIZE)));
-      if (page > maxPage) setPage(maxPage);
-    } catch (err) {
-      if (handleAuthError(err)) return;
-      setResults([]);
-      setCount(0);
-      setLoadError(err instanceof ApiError ? err.message : "Unable to load bookings.");
-    } finally {
-      setLoading(false);
-    }
-  }, [date, handleAuthError, page, scope, status]);
+  /** `silent`: background refetch (realtime event) that keeps the current rows on screen. */
+  const refresh = useCallback(
+    async (opts: { silent?: boolean } = {}) => {
+      if (!opts.silent) {
+        setLoading(true);
+        setLoadError("");
+      }
+      try {
+        const data = await withAuthRetry((token) =>
+          listTableBookings(token, {
+            scope,
+            date: date || undefined,
+            status: status === "all" ? undefined : status,
+            page,
+            page_size: PAGE_SIZE,
+          }),
+        );
+        const rows = data.results ?? [];
+        setResults(rows);
+        setCount(data.count ?? 0);
+        setLoadError("");
+        // Keep an open detail sheet in step with a status change that arrived live.
+        setSelected((prev) => {
+          if (!prev) return prev;
+          const fresh = rows.find((r) => r.public_id === prev.public_id);
+          return fresh ? { ...prev, ...fresh } : prev;
+        });
+        const maxPage = Math.max(1, Math.ceil((data.count ?? 0) / (data.page_size || PAGE_SIZE)));
+        if (page > maxPage) setPage(maxPage);
+      } catch (err) {
+        if (handleAuthError(err)) return;
+        // A failed background refetch leaves the list as it was.
+        if (opts.silent) return;
+        setResults([]);
+        setCount(0);
+        setLoadError(err instanceof ApiError ? err.message : "Unable to load bookings.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [date, handleAuthError, page, scope, status],
+  );
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  // Opening this page counts as seeing new bookings: mark the restaurant's unread
+  // table-booking notifications read (sidebar badge and bell drop together). Runs again when a
+  // booking arrives while the page is open, once the tab is visible.
+  const queryClient = useQueryClient();
+  const businessType = panelToBusinessType(usePanel());
+  const unreadBookings = unreadOfType(useUnreadCounts().data, businessType, "table_booking");
+  const tabVisible = useTabVisible();
+  const markingRead = useRef(false);
+  useEffect(() => {
+    if (unreadBookings === 0 || !tabVisible || markingRead.current) return;
+    markingRead.current = true;
+    withAuthRetry((token) => markAllAdminNotificationsRead(token, businessType, "table_booking"))
+      .then((data) => {
+        setUnreadCounts(queryClient, data);
+        void queryClient.invalidateQueries({
+          queryKey: adminNotificationsKeys.all,
+          predicate: (q) => q.queryKey[1] !== "unread-count",
+        });
+      })
+      // Badge just stays until the next try; not worth an error toast.
+      .catch(() => undefined)
+      .finally(() => {
+        markingRead.current = false;
+      });
+  }, [unreadBookings, tabVisible, businessType, queryClient]);
+
+  // Realtime: table_booking.* events and socket reconnects bump this; skip the initial mount.
+  const alertTick = useTableBookingAlerts((s) => s.tick);
+  useEffect(() => {
+    if (alertTick === 0) return;
+    void refresh({ silent: true });
+  }, [alertTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openBooking = async (row: TableBooking) => {
     setSelected(row);

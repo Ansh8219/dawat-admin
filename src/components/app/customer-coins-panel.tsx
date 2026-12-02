@@ -10,7 +10,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Link } from "@tanstack/react-router";
 import { apiFieldErrors } from "@/lib/api/client";
+import { formatOrderNumber } from "@/lib/api/orders";
 import {
   adjustCustomerCoins,
   COIN_ADJUST_MAX,
@@ -22,7 +24,7 @@ import { ApiError } from "@/lib/api/types";
 import type { CoinDirection, CustomerCoinsData } from "@/lib/api/types";
 import { withAuthRetry } from "@/lib/api/with-auth";
 import { cn } from "@/lib/utils";
-import { ChevronLeft, ChevronRight, Copy, Loader2, Minus, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 const PAGE_SIZE = 20;
@@ -305,7 +307,10 @@ export function CustomerCoinsPanel({
                           </td>
                           <td className="px-3 py-2">
                             {entry.order_public_id ? (
-                              <OrderIdChip id={entry.order_public_id} />
+                              <OrderLink
+                                publicId={entry.order_public_id}
+                                orderNumber={entry.order_number}
+                              />
                             ) : (
                               <span className="text-muted-foreground">—</span>
                             )}
@@ -547,25 +552,15 @@ function DirectionButton({
   );
 }
 
-function OrderIdChip({ id }: { id: string }) {
+/** Opens the order (by public_id); shows "#1043", or "View order" until the API sends the number. */
+function OrderLink({ publicId, orderNumber }: { publicId: string; orderNumber?: number | null }) {
   return (
-    <button
-      type="button"
-      title={`Copy order ID ${id}`}
-      onClick={() => {
-        if (!navigator.clipboard) {
-          toast.error("Unable to copy");
-          return;
-        }
-        navigator.clipboard
-          .writeText(id)
-          .then(() => toast.success("Order ID copied"))
-          .catch(() => toast.error("Unable to copy"));
-      }}
-      className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] hover:bg-muted/70"
+    <Link
+      to="/orders"
+      search={{ order: publicId }}
+      className="text-[11px] font-medium text-primary hover:underline"
     >
-      {id.slice(0, 8)}
-      <Copy className="h-3 w-3 text-muted-foreground" />
-    </button>
+      {orderNumber != null ? formatOrderNumber(orderNumber) : "View order"}
+    </Link>
   );
 }

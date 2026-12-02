@@ -26,6 +26,7 @@ function normalizeOrder(order: AdminOrder): AdminOrder {
     customer: order.customer ?? null,
     preparation_minutes: order.preparation_minutes ?? null,
     item_count: order.item_count ?? null,
+    order_number: order.order_number ?? null,
     order_code: order.order_code ?? null,
     reject_reason: order.reject_reason ?? null,
     cancelled_at: order.cancelled_at ?? null,
@@ -42,6 +43,8 @@ function normalizeOrder(order: AdminOrder): AdminOrder {
     pickup: order.pickup ?? null,
     businesses: order.businesses ?? [],
     items: order.items ?? [],
+    pickup_photo_url: order.pickup_photo_url ?? null,
+    delivery_photo_url: order.delivery_photo_url ?? null,
   };
 }
 
@@ -184,9 +187,20 @@ export function orderTableLabel(
   return number ? `Table ${number} · ${kind}` : kind;
 }
 
-/** Order code when present, else a short public id. */
-export function orderDisplayCode(order: Pick<AdminOrder, "public_id" | "order_code">): string {
-  return order.order_code?.trim() || order.public_id.slice(0, 8);
+/**
+ * The order ID people see: "#1043". "—" when the number is missing.
+ * Never falls back to `public_id` (that stays for routes, API calls and keys).
+ */
+export function formatOrderNumber(n: number | string | null | undefined): string {
+  if (n == null) return "—";
+  const value = String(n).trim().replace(/^#/, "");
+  return value ? `#${value}` : "—";
+}
+
+/** "Order #1043", or just "Order" when the number is missing (toasts, alerts). */
+export function orderRef(n: number | string | null | undefined): string {
+  const number = formatOrderNumber(n);
+  return number === "—" ? "Order" : `Order ${number}`;
 }
 
 export function isCancelledStatus(status: string | undefined): boolean {
@@ -268,10 +282,13 @@ export function isReadyTrackStatus(status: string | undefined): boolean {
     status === "ready" ||
     status === "ready_for_pickup" ||
     status === "driver_assigned" ||
-    status === "driver_at_restaurant" ||
-    status === "picked_up" ||
-    status === "on_the_way"
+    status === "driver_at_restaurant"
   );
+}
+
+/** Driver has the food: the kitchen is done, so the order sits in Past until delivered. */
+export function isPickedUpStatus(status: string | undefined): boolean {
+  return status === "picked_up" || status === "on_the_way";
 }
 
 /** Live clock belongs on new and preparing only. Past `waiting_seconds` is null. */
@@ -293,8 +310,8 @@ export function sincePlacedSeconds(
   return Math.max(0, order.waiting_seconds + Math.floor((now - loadedAt) / 1000));
 }
 
-/** Un-accepted orders turn late after this many minutes. */
-export const NEW_ORDER_LATE_MINUTES = 5;
+/** Un-accepted orders turn late after this many minutes (the accept countdown starts here). */
+export const NEW_ORDER_LATE_MINUTES = 3;
 /** Preparing orders with no prep time set turn late after this many minutes. */
 export const DEFAULT_PREP_LATE_MINUTES = 30;
 
@@ -329,11 +346,24 @@ export function isOrderLate(
   // Prep timer starts when the kitchen accepted, not when the customer placed.
   const acceptedMs = order.accepted_at ? new Date(order.accepted_at).getTime() : NaN;
   if (tab === "preparing" && !Number.isNaN(acceptedMs)) {
-    return Math.floor((now - acceptedMs) / 1000) > limit;
+    return Math.floor((now - acceptedMs) / 1000) >= limit;
   }
   const waited = sincePlacedSeconds(order, now, loadedAt);
-  return waited != null && waited > limit;
+  return waited != null && waited >= limit;
 }
+
+/** Accept countdown for a new order: seconds left, stopping at 0 (null when unknown). */
+export function acceptSecondsLeft(
+  order: Pick<AdminOrder, "created_at" | "ordered_at" | "waiting_seconds">,
+  now: number,
+  loadedAt: number,
+): number | null {
+  const waited = sincePlacedSeconds(order, now, loadedAt);
+  return waited == null ? null : Math.max(0, NEW_ORDER_LATE_MINUTES * 60 - waited);
+}
+
+/** The countdown turns amber in its last minute. */
+export const ACCEPT_WARN_SECONDS = 60;
 
 export function orderBillTotal(order: Pick<AdminOrder, "total" | "subtotal">): number {
   return order.total ?? order.subtotal ?? 0;
@@ -393,10 +423,10 @@ export function orderStatusLabel(status: AdminOrderStatus | string | undefined):
       return "Driver accepted";
     case "driver_at_restaurant":
       return "Driver at restaurant";
+    // The trip after pickup is the customer's to track; the restaurant only sees "Picked up".
     case "picked_up":
-      return "Picked up";
     case "on_the_way":
-      return "On the way";
+      return "Picked up";
     case "rejected":
       return "Rejected";
     case "delivered":
@@ -417,6 +447,7 @@ export function tabForStatus(status: string): AdminOrderTab | null {
   if (status === "accepted" || status === "preparing") return "preparing";
   if (isReadyTrackStatus(status)) return "ready";
   if (
+    isPickedUpStatus(status) ||
     status === "rejected" ||
     status === "delivered" ||
     status === "cancelled" ||

@@ -6,7 +6,7 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatCustomerPhone } from "@/lib/api/customers";
-import { formatOrderMoney } from "@/lib/api/orders";
+import { formatOrderMoney, formatOrderNumber, orderRef } from "@/lib/api/orders";
 import {
   canRetryRefund,
   listAdminRefunds,
@@ -52,8 +52,14 @@ function formatDateTime(value: string | null | undefined): string {
   });
 }
 
-function refundOrderCode(refund: AdminRefund): string {
-  return refund.order?.order_code?.trim() || refund.order?.public_id.slice(0, 8) || "—";
+/**
+ * The refunds API doesn't send `order_number` yet, only the legacy `order_code`
+ * ("ORD1043"), which the backend builds from the same id. Use its digits until it does.
+ */
+function refundOrderNumber(refund: AdminRefund): number | null {
+  if (refund.order?.order_number != null) return refund.order.order_number;
+  const digits = refund.order?.order_code?.trim().match(/^ORD(\d+)$/i)?.[1];
+  return digits ? Number(digits) : null;
 }
 
 function RefundsPage() {
@@ -122,9 +128,11 @@ function RefundsPage() {
         prev.map((r) => (r.public_id === refund.public_id ? { ...r, ...updated } : r)),
       );
       if (updated.status === "failed") {
-        toast.error(`Refund for ${refundOrderCode(refund)} failed again. Razorpay refused it.`);
+        toast.error(
+          `Refund for ${orderRef(refundOrderNumber(refund)).toLowerCase()} failed again. Razorpay refused it.`,
+        );
       } else {
-        toast.success(`Refund for ${refundOrderCode(refund)} retried`);
+        toast.success(`Refund for ${orderRef(refundOrderNumber(refund)).toLowerCase()} retried`);
       }
     } catch (err) {
       if (handleAuthError(err)) return;
@@ -235,7 +243,9 @@ function RefundsPage() {
                             )}
                           >
                             <td className="px-4 py-3">
-                              <div className="font-medium">{refundOrderCode(r)}</div>
+                              <div className="font-medium">
+                                {formatOrderNumber(refundOrderNumber(r))}
+                              </div>
                               <div className="text-xs text-muted-foreground">
                                 {formatDateTime(r.order?.ordered_at)}
                               </div>

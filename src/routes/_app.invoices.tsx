@@ -6,20 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { getInvoice } from "@/lib/api/invoices";
-import { listBusinesses } from "@/lib/api/businesses";
 import {
   formatInvoiceAmount,
   formatInvoiceDateTime,
@@ -27,13 +19,12 @@ import {
   istToday,
   listInvoices,
 } from "@/lib/api/invoices";
-import { fulfillmentLabel, paymentLabel } from "@/lib/api/orders";
+import { formatOrderNumber, fulfillmentLabel, paymentLabel } from "@/lib/api/orders";
 import { ApiError } from "@/lib/api/types";
-import type { Business, InvoiceListData } from "@/lib/api/types";
+import type { InvoiceListData } from "@/lib/api/types";
 import { withAuthRetry } from "@/lib/api/with-auth";
 import { useAuth } from "@/lib/auth";
-import { useAccess, useBusinessScope } from "@/lib/access";
-import { BUSINESS_TYPE_LABELS } from "@/lib/business-scope";
+import { useAccess } from "@/lib/access";
 import { cn } from "@/lib/utils";
 import {
   ChevronLeft,
@@ -63,7 +54,6 @@ const ymd = z
   .catch(undefined);
 
 const invoicesSearchSchema = z.object({
-  business: z.string().min(1).optional().catch(undefined),
   from: ymd,
   to: ymd,
   q: z.string().optional().catch(undefined),
@@ -79,8 +69,6 @@ export const Route = createFileRoute("/_app/invoices")({
 });
 
 const PAGE_SIZE = 20;
-const INVOICE_BUSINESS_TYPES = new Set(["restaurant", "bakery"]);
-const ALL = "all";
 
 /** Quick IST date ranges, handy for monthly GST returns. */
 function presetRange(preset: "today" | "this_month" | "last_month"): { from: string; to: string } {
@@ -111,10 +99,12 @@ function InvoicesPage() {
   const navigate = useNavigate({ from: Route.fullPath });
   const page = search.page ?? 1;
   const [qInput, setQInput] = useState(search.q ?? "");
-  const [businesses, setBusinesses] = useState<Business[]>([]);
-  const scope = useBusinessScope();
-  // One-business manager: ignore any ?business= in the URL; the backend returns only theirs.
-  const businessFilter = scope.single ? undefined : search.business;
+  // Invoices are always scoped to the business open in the panel switcher; without the id the
+  // API mixes restaurant and bakery, so nothing is fetched until it is known.
+  const business = useAuth((s) => s.business);
+  const businessPublicId = business?.publicId ?? null;
+  const lastBusinessId = useRef(businessPublicId);
+  const requestSeq = useRef(0);
   const [data, setData] = useState<InvoiceListData | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -164,24 +154,13 @@ function InvoicesPage() {
     return () => window.clearTimeout(timer);
   }, [qInput, search.q, setSearch]);
 
-  useEffect(() => {
-    let cancelled = false;
-    withAuthRetry((token) => listBusinesses(token))
-      .then((list) => {
-        if (cancelled) return;
-        setBusinesses(
-          list.filter((b) => INVOICE_BUSINESS_TYPES.has(b.type) && scope.allows(b.type)),
-        );
-      })
-      .catch((err) => {
-        if (!cancelled) handleAuthError(err);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [handleAuthError, scope]);
-
   const load = useCallback(async () => {
+    const seq = ++requestSeq.current;
+    if (!businessPublicId) {
+      setData(null);
+      setLoading(true);
+      return;
+    }
     if (rangeError) {
       setLoading(false);
       return;
@@ -191,7 +170,7 @@ function InvoicesPage() {
     try {
       const result = await withAuthRetry((token) =>
         listInvoices(token, {
-          business_public_id: businessFilter,
+          business_public_id: businessPublicId,
           date_from: search.from,
           date_to: search.to,
           search: search.q,
@@ -199,18 +178,20 @@ function InvoicesPage() {
           page_size: PAGE_SIZE,
         }),
       );
+      if (seq !== requestSeq.current) return; // a newer request (filter/business change) won
       setData(result);
       const maxPage = Math.max(1, Math.ceil((result.count ?? 0) / (result.page_size || PAGE_SIZE)));
       if (page > maxPage)
         setSearch({ page: maxPage === 1 ? undefined : maxPage }, { keepPage: true });
     } catch (err) {
+      if (seq !== requestSeq.current) return;
       if (handleAuthError(err)) return;
       setLoadError(err instanceof ApiError ? err.message : "Unable to load invoices.");
     } finally {
-      setLoading(false);
+      if (seq === requestSeq.current) setLoading(false);
     }
   }, [
-    businessFilter,
+    businessPublicId,
     search.from,
     search.to,
     search.q,
@@ -221,8 +202,19 @@ function InvoicesPage() {
   ]);
 
   useEffect(() => {
+    // Business switched: drop the other business's list and start again from page 1.
+    if (lastBusinessId.current !== businessPublicId) {
+      const switched = lastBusinessId.current !== null;
+      lastBusinessId.current = businessPublicId;
+      setData(null);
+      if (switched && page !== 1) {
+        requestSeq.current++; // discard any in-flight request for the old business
+        setSearch({ page: undefined });
+        return; // the page change re-runs this effect
+      }
+    }
     void load();
-  }, [load]);
+  }, [load, businessPublicId, page, setSearch]);
 
   const downloadOne = async (publicId: string) => {
     try {
@@ -235,11 +227,12 @@ function InvoicesPage() {
   };
 
   const exportInvoices = async (kind: "csv" | "pdf") => {
+    if (!businessPublicId) return;
     setExporting(kind);
     try {
       const { rows, totals: allTotals } = await withAuthRetry((token) =>
         fetchAllInvoices(token, {
-          business_public_id: businessFilter,
+          business_public_id: businessPublicId,
           date_from: search.from,
           date_to: search.to,
           search: search.q,
@@ -251,10 +244,7 @@ function InvoicesPage() {
       }
       if (kind === "csv") downloadInvoicesCsv(rows);
       else {
-        const biz =
-          businesses.find((b) =>
-            scope.single ? b.type === scope.single : b.public_id === businessFilter,
-          )?.name ?? (scope.single ? BUSINESS_TYPE_LABELS[scope.single] : "All businesses");
+        const biz = business?.name ?? "";
         const range =
           search.from || search.to ? `${search.from ?? "…"} to ${search.to ?? "…"}` : "All dates";
         printInvoicesPdf(rows, allTotals, `${biz} · ${range}`);
@@ -274,7 +264,7 @@ function InvoicesPage() {
   const safePage = Math.min(page, totalPages);
   const rangeStart = count === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
   const rangeEnd = Math.min(safePage * PAGE_SIZE, count);
-  const hasFilters = !!(businessFilter || search.from || search.to || search.q);
+  const hasFilters = !!(search.from || search.to || search.q);
 
   return (
     <div className="flex min-h-full flex-col bg-muted/20">
@@ -336,32 +326,10 @@ function InvoicesPage() {
             </div>
             <div>
               <Label className="text-xs text-muted-foreground">Business</Label>
-              {scope.single ? (
-                <div className="mt-1 flex h-10 items-center gap-2 rounded-lg border bg-muted/30 px-3 text-sm">
-                  <Lock className="h-4 w-4 text-muted-foreground" />
-                  {businesses.find((b) => b.type === scope.single)?.name ??
-                    BUSINESS_TYPE_LABELS[scope.single]}
-                </div>
-              ) : (
-                <Select
-                  value={search.business ?? ALL}
-                  onValueChange={(value) =>
-                    setSearch({ business: value === ALL ? undefined : value })
-                  }
-                >
-                  <SelectTrigger className="mt-1 h-10 rounded-lg">
-                    <SelectValue placeholder="All businesses" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={ALL}>All businesses</SelectItem>
-                    {businesses.map((b) => (
-                      <SelectItem key={b.public_id} value={b.public_id}>
-                        {b.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
+              <div className="mt-1 flex h-10 items-center gap-2 rounded-lg border bg-muted/30 px-3 text-sm">
+                <Lock className="h-4 w-4 text-muted-foreground" />
+                {business?.name ?? "…"}
+              </div>
             </div>
             <div>
               <Label className="text-xs text-muted-foreground">From (IST)</Label>
@@ -556,10 +524,11 @@ function InvoicesPage() {
                               to="/orders"
                               search={{ order: inv.order_public_id }}
                               onClick={(e) => e.stopPropagation()}
-                              className="font-mono text-xs text-primary hover:underline"
-                              title={inv.order_public_id}
+                              className="text-xs font-medium text-primary hover:underline"
                             >
-                              {inv.order_public_id.slice(0, 8)}
+                              {inv.order_number != null
+                                ? formatOrderNumber(inv.order_number)
+                                : "View order"}
                             </Link>
                           </td>
                           <td className="whitespace-nowrap px-4 py-3 text-right">

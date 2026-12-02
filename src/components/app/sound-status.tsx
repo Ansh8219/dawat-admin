@@ -11,6 +11,7 @@ import {
   subscribeDesktopAlerts,
   type DesktopAlertsState,
 } from "@/lib/realtime/attention";
+import { pushSupported } from "@/lib/push/web-push";
 import { cn } from "@/lib/utils";
 
 /** Topbar indicator: are order / late alert sounds active, plus what users should know. */
@@ -22,10 +23,16 @@ function DesktopAlertsToggle() {
   );
   if (state === "unsupported") return null;
 
+  // With FCM push configured, alerts also arrive while the panel is closed.
+  const push = pushSupported();
   const hint: Record<Exclude<DesktopAlertsState, "unsupported">, string> = {
-    on: "You'll get a system notification when this tab is in the background.",
+    on: push
+      ? "You'll get a system notification when this tab is in the background or closed."
+      : "You'll get a system notification when this tab is in the background.",
     off: "Turned off on this device.",
-    ask: "Get a system notification even when this tab is minimised.",
+    ask: push
+      ? "Get a system notification even when the panel is closed."
+      : "Get a system notification even when this tab is minimised.",
     denied: "Blocked by the browser. Allow notifications for this site in the address bar.",
   };
 

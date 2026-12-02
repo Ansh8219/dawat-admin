@@ -4,6 +4,7 @@ import {
   CalendarCheck,
   ChefHat,
   Cog,
+  Armchair,
   MessageSquare,
   Package,
   ShoppingCart,
@@ -25,6 +26,8 @@ export function typeIcon(type: AdminNotificationType) {
       return MessageSquare;
     case "hall_booking":
       return CalendarCheck;
+    case "table_booking":
+      return Armchair;
     case "stock":
       return Package;
     case "purchase":

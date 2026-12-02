@@ -5,6 +5,11 @@ import { BootSplash } from "@/components/app/boot-splash";
 import { AppSidebar } from "@/components/app/sidebar";
 import { TopBar } from "@/components/app/topbar";
 import { CrossBusinessStrip } from "@/components/app/cross-business-strip";
+import { NewOrderAlarmBanner } from "@/components/app/new-order-alarm-banner";
+import { NewOrderPopup } from "@/components/app/new-order-popup";
+import { PushPermissionBanner } from "@/components/app/push-permission-banner";
+import { usePushOpen, useWebPush } from "@/hooks/use-web-push";
+import { useNewOrderAlarmDriver } from "@/hooks/use-new-order-alarm";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/sonner";
 import { useAdminOrdersSocket } from "@/hooks/use-admin-orders-socket";
@@ -112,9 +117,14 @@ function AppLayout() {
   useLateOrderWatcher();
   // Rings again while orders / counter payments wait too long, in any business.
   usePendingReminder();
+  // Continuous ring + blinking bar until every new order is accepted (any business).
+  const newOrderAlarm = useNewOrderAlarmDriver();
   // "(3) Daawat…" in the tab title + red dot on the favicon while notifications are unread.
   const unreadTotal = useUnreadCounts().data?.unread_count ?? 0;
   useTabAttention(unreadTotal);
+  // FCM web push: register this browser for the signed-in admin; open clicked notifications.
+  useWebPush(ready);
+  usePushOpen(ready && Boolean(businessId));
 
   if (!ready) return <BootSplash />;
 
@@ -132,6 +142,8 @@ function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col print:block">
         <div className="print:hidden">
           <TopBar onMenu={() => setMobileOpen(true)} />
+          <NewOrderAlarmBanner view={newOrderAlarm} />
+          <PushPermissionBanner />
           <CrossBusinessStrip />
         </div>
         <main className="flex-1 overflow-y-auto print:overflow-visible">
@@ -139,6 +151,7 @@ function AppLayout() {
         </main>
       </div>
       <GlobalProgress />
+      <NewOrderPopup />
       <Toaster position="top-right" />
     </div>
   );

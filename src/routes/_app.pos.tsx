@@ -18,7 +18,7 @@ import {
   formatInvoiceDateTime,
   formatInvoiceMoney,
 } from "@/lib/api/invoices";
-import { fulfillmentLabel, paymentLabel } from "@/lib/api/orders";
+import { formatOrderNumber, fulfillmentLabel, paymentLabel } from "@/lib/api/orders";
 import { getApiBaseUrl } from "@/lib/api/client";
 import { createPosBill, getPosBill, getPosMenu, listPosBills } from "@/lib/api/pos";
 import {
@@ -567,7 +567,7 @@ function POSCounter({ businessId }: { businessId: string }) {
                     </div>
                   )}
                   <div className="text-xs text-muted-foreground">
-                    {money(c.unit)} × {c.qty}
+                    {c.qty} × {money(c.unit)}
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
@@ -724,6 +724,7 @@ function printBillReceipt(bill: PosBill) {
 <style>body{font:12px monospace;width:72mm;margin:0 auto;padding:4mm}.r{display:flex;justify-content:space-between;gap:8px}.b{font-weight:bold}.c{text-align:center}.s{font-size:10px;color:#555}hr{border:0;border-top:1px dashed #000;margin:6px 0}</style></head><body>
 <div class="c b" style="font-size:14px">${esc(bill.business.name)}</div><hr>
 <div>Invoice: <b>${esc(bill.invoice.invoice_number)}</b></div>
+${bill.order_number != null ? `<div>Order: <b>${esc(formatOrderNumber(bill.order_number))}</b></div>` : ""}
 <div>${esc(formatInvoiceDateTime(bill.created_at))}</div>
 <div>${esc(fulfillmentLabel(bill.fulfillment_type))} · ${esc(paymentLabel(bill.payment_method))}</div><hr>
 ${lines}<hr>
@@ -797,6 +798,11 @@ function ReceiptDialog({
                 <div>
                   Invoice: <b>{bill.invoice.invoice_number}</b>
                 </div>
+                {bill.order_number != null && (
+                  <div>
+                    Order: <b>{formatOrderNumber(bill.order_number)}</b>
+                  </div>
+                )}
                 <div>{formatInvoiceDateTime(bill.created_at)}</div>
                 <div>
                   {fulfillmentLabel(bill.fulfillment_type)} · {paymentLabel(bill.payment_method)}

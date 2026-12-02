@@ -1,10 +1,9 @@
 /**
  * Kitchen new-order RING (not a soft beep).
- * Classic dual-tone phone/restaurant tablet pattern — rings a few times.
+ * Classic dual-tone phone/restaurant tablet pattern.
  */
 
 let sharedCtx: AudioContext | null = null;
-let stopTimer: ReturnType<typeof setTimeout> | null = null;
 
 const audioListeners = new Set<() => void>();
 
@@ -54,6 +53,7 @@ function dualToneBurst(
   duration: number,
   volume: number,
   freqs: readonly number[] = TONES.restaurant,
+  out: AudioNode = ctx.destination,
 ) {
   for (const freq of freqs) {
     const osc = ctx.createOscillator();
@@ -65,7 +65,7 @@ function dualToneBurst(
     gain.gain.setValueAtTime(volume, startAt + duration - 0.05);
     gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(out);
     osc.start(startAt);
     osc.stop(startAt + duration + 0.02);
   }
@@ -107,43 +107,81 @@ export function playAlertTone(variant?: string | null) {
   }
 }
 
-/** Loud repeating ring when a new order arrives. */
-export function playNewOrderChime(variant?: string | null) {
+// ── Continuous new-order alarm (rings until every new order is accepted) ─────
+
+/** Rings are scheduled this far ahead on the audio clock, so a throttled tab keeps ringing. */
+const ALARM_LOOKAHEAD_S = 20;
+const ALARM_BURST_S = 0.4;
+const ALARM_GAP_S = 0.2;
+const ALARM_PAUSE_S = 1.0;
+const ALARM_CYCLE_S = ALARM_BURST_S * 2 + ALARM_GAP_S + ALARM_PAUSE_S;
+const ALARM_VOLUME = 0.22;
+
+let alarm: {
+  master: GainNode;
+  nextAt: number;
+  timer: ReturnType<typeof setInterval>;
+  variant: string | null;
+} | null = null;
+
+/**
+ * Start the looping "rinng-rinng" alarm. Safe to call repeatedly: it keeps ringing and only
+ * restarts when the pitch (business) changes. Stop it with stopNewOrderAlarm().
+ */
+export function startNewOrderAlarm(variant?: string | null) {
+  const key = variant ?? null;
+  if (alarm && alarm.variant === key) return;
+  stopNewOrderAlarm();
+
   const ctx = getAudioContext();
   if (!ctx) return;
-
   try {
-    if (ctx.state === "suspended") {
-      void ctx.resume();
-    }
-
-    if (stopTimer != null) {
-      clearTimeout(stopTimer);
-      stopTimer = null;
-    }
-
-    const now = ctx.currentTime;
-    const burst = 0.4; // ring on
-    const gap = 0.2; // short gap inside a double-ring
-    const pause = 0.55; // silence between ring cycles
-    const cycles = 4; // how many "rinng-rinng" groups
-    const volume = 0.22;
+    if (ctx.state === "suspended") void ctx.resume();
+    const master = ctx.createGain();
+    master.connect(ctx.destination);
     const freqs = tonesFor(variant);
 
-    let t = now;
-    for (let cycle = 0; cycle < cycles; cycle++) {
-      dualToneBurst(ctx, t, burst, volume, freqs);
-      t += burst + gap;
-      dualToneBurst(ctx, t, burst, volume, freqs);
-      t += burst + pause;
-    }
+    const fill = () => {
+      if (!alarm || alarm.master !== master) return;
+      // The clock stands still while the context is locked; don't pile up rings in the past.
+      if (alarm.nextAt < ctx.currentTime) alarm.nextAt = ctx.currentTime + 0.05;
+      while (alarm.nextAt < ctx.currentTime + ALARM_LOOKAHEAD_S) {
+        const t = alarm.nextAt;
+        dualToneBurst(ctx, t, ALARM_BURST_S, ALARM_VOLUME, freqs, master);
+        dualToneBurst(
+          ctx,
+          t + ALARM_BURST_S + ALARM_GAP_S,
+          ALARM_BURST_S,
+          ALARM_VOLUME,
+          freqs,
+          master,
+        );
+        alarm.nextAt += ALARM_CYCLE_S;
+      }
+    };
 
-    const totalMs = Math.ceil((t - now) * 1000) + 200;
-    stopTimer = setTimeout(() => {
-      stopTimer = null;
-    }, totalMs);
+    alarm = {
+      master,
+      nextAt: ctx.currentTime + 0.05,
+      timer: setInterval(fill, 1_000),
+      variant: key,
+    };
+    fill();
   } catch {
-    // Autoplay / AudioContext may be blocked — toast still notifies.
+    // Autoplay blocked — the blinking banner still shows.
+  }
+}
+
+/** Silence the alarm at once (drops every ring already scheduled). */
+export function stopNewOrderAlarm() {
+  if (!alarm) return;
+  const { master, timer } = alarm;
+  alarm = null;
+  clearInterval(timer);
+  try {
+    master.disconnect();
+  } catch {
+    // Already disconnected.
   }
 }
 

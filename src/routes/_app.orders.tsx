@@ -5,10 +5,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { DeliveryProof } from "@/components/app/delivery-proof";
 import { OrderInvoices } from "@/components/app/order-invoices";
+import {
+  AcceptCountdownButton,
+  OrderSlipBill,
+  OrderSlipItems,
+  OrderTypeStrip,
+  PrepTimePicker,
+} from "@/components/app/order-slip";
+import { formatDuration, formatOrderTime, formatPlacedAt } from "@/lib/order-format";
 import { adminOrdersKeys } from "@/lib/api/admin-orders-keys";
 import {
   acceptAdminOrder,
@@ -20,7 +28,6 @@ import {
   handoverAdminOrder,
   isAppTakeawayOrder,
   isQrTableOrder,
-  orderTableLabel,
   isPlacedStatus,
   listAdminOrders,
   markAdminOrderReady,
@@ -30,13 +37,12 @@ import {
   orderItemCount,
   orderPhone,
   orderStatusLabel,
-  paymentLabel,
-  paymentStatusLabel,
-  isPayAtCounterUnpaid,
   rejectAdminOrder,
   showsSincePlacedClock,
   isOrderLate,
   sincePlacedSeconds,
+  acceptSecondsLeft,
+  ACCEPT_WARN_SECONDS,
   startAdminOrderPreparing,
   formatCancelledAt,
   formatDeliveredAt,
@@ -44,7 +50,8 @@ import {
   isCancelledStatus,
   isOrderStatusConflict,
   isReadyTrackStatus,
-  orderDisplayCode,
+  formatOrderNumber,
+  orderRef,
 } from "@/lib/api/orders";
 import { ApiError } from "@/lib/api/types";
 import type { AdminOrder, AdminOrderTab } from "@/lib/api/types";
@@ -53,6 +60,7 @@ import { BUSINESS_ACCESS_DENIED_MESSAGE } from "@/lib/api/client";
 import { isBusinessAccessDenied } from "@/lib/business-scope";
 import { useAuth } from "@/lib/auth";
 import { useKitchenAlerts } from "@/lib/kitchen-alerts";
+import { resolveNewOrder } from "@/lib/new-order-alarm";
 import { usePanelMeta } from "@/lib/use-panel";
 import { cn } from "@/lib/utils";
 import {
@@ -70,7 +78,6 @@ import {
   ChevronLeft,
   ChevronRight,
   HandPlatter,
-  Armchair,
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -87,7 +94,6 @@ export const Route = createFileRoute("/_app/orders")({
 });
 
 const PAGE_SIZE = 20;
-const PREP_OPTIONS = [15, 20, 25, 30, 40, 45];
 const TABS: { id: AdminOrderTab; label: string; short: string }[] = [
   { id: "new", label: "New Orders", short: "New" },
   { id: "preparing", label: "Food Preparing", short: "Preparing" },
@@ -95,41 +101,7 @@ const TABS: { id: AdminOrderTab; label: string; short: string }[] = [
   { id: "past", label: "Past Orders", short: "Past" },
 ];
 
-function formatDuration(totalSeconds: number): string {
-  const seconds = Math.max(0, Math.floor(totalSeconds));
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const remain = seconds % 60;
-  if (hours > 0) {
-    return `${hours}:${String(minutes).padStart(2, "0")}:${String(remain).padStart(2, "0")}`;
-  }
-  return `${String(minutes).padStart(2, "0")}:${String(remain).padStart(2, "0")}`;
-}
-
-function formatPlacedAt(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString("en-IN", {
-    day: "numeric",
-    month: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
-
-function itemLabel(item: NonNullable<AdminOrder["items"]>[number]): string {
-  const baseName = item.name?.trim() || "Item";
-  const code = item.item_code?.trim();
-  const name = code ? `#${code} ${baseName}` : baseName;
-  const variant = item.variant_name?.trim();
-  const addons = (item.addons ?? [])
-    .map((addon) => addon.name?.trim())
-    .filter(Boolean)
-    .join(", ");
-  return [variant ? `${name} (${variant})` : name, addons ? `+ ${addons}` : ""]
-    .filter(Boolean)
-    .join(" ");
-}
+const currentBusinessId = () => useAuth.getState().business?.publicId ?? null;
 
 function OrdersPage() {
   const manageOrders = useAccess().canManage("orders");
@@ -266,9 +238,7 @@ function OrdersPage() {
           toast.error(BUSINESS_ACCESS_DENIED_MESSAGE);
           return;
         }
-        toast.error(
-          `Couldn't open order ${orderParam.slice(0, 8)} directly. Look for it under Past Orders.`,
-        );
+        toast.error("Couldn't open that order directly. Look for it under Past Orders.");
       })
       .finally(() => {
         if (!cancelled) void navigate({ to: "/orders", search: {}, replace: true });
@@ -321,12 +291,12 @@ function OrdersPage() {
   }, [tab]);
 
   const filtered = useMemo(() => {
-    const needle = q.trim().toLowerCase();
+    // "#1043" and "1043" both find order 1043.
+    const needle = q.trim().toLowerCase().replace(/^#\s*/, "");
     if (!needle) return orders;
     return orders.filter((order) => {
       const haystack = [
-        order.public_id,
-        order.order_code ?? "",
+        order.order_number != null ? String(order.order_number) : "",
         order.cancel_reason ?? "",
         order.table?.table_number ?? "",
         orderCustomerName(order),
@@ -346,12 +316,20 @@ function OrdersPage() {
   const safePage = Math.min(page, totalPages);
   const prepMinutes = prepCustom.trim() ? Number(prepCustom) : prepChoice;
   const selectedSince = selected ? sincePlacedSeconds(selected, now, loadedAt) : null;
+  const selectedLeft =
+    selected && tab === "new" && isPlacedStatus(selected.status)
+      ? acceptSecondsLeft(selected, now, loadedAt)
+      : null;
   const selectedTimeLabel = !selected
     ? ""
-    : showsSincePlacedClock(tab) && selectedSince != null
-      ? `Since placed ${formatDuration(selectedSince)}`
-      : (formatDeliveredAt(selected.delivered_at) ??
-        `Placed ${formatPlacedAt(selected.created_at)}`);
+    : selectedLeft != null
+      ? selectedLeft > 0
+        ? `Accept within ${formatDuration(selectedLeft)}`
+        : "Late · 00:00"
+      : showsSincePlacedClock(tab) && selectedSince != null
+        ? `Since placed ${formatDuration(selectedSince)}`
+        : (formatDeliveredAt(selected.delivered_at) ??
+          `Placed ${formatPlacedAt(selected.created_at)}`);
 
   function handleActionError(err: unknown, fallback: string) {
     if (handleAuthError(err)) return;
@@ -389,7 +367,8 @@ function OrdersPage() {
     setActingId(acceptTarget.public_id);
     try {
       await withAuthRetry((token) => acceptAdminOrder(token, acceptTarget.public_id, prepMinutes));
-      toast.success(`${orderDisplayCode(acceptTarget)} accepted · prep ${prepMinutes} min`);
+      resolveNewOrder(queryClient, acceptTarget.public_id, currentBusinessId());
+      toast.success(`${orderRef(acceptTarget.order_number)} accepted · prep ${prepMinutes} min`);
       setAcceptTarget(null);
       setSelected(null);
       setTab("preparing");
@@ -412,7 +391,10 @@ function OrdersPage() {
     setActingId(rejectTarget.public_id);
     try {
       await withAuthRetry((token) => rejectAdminOrder(token, rejectTarget.public_id, rejectReason));
-      toast.success(`${orderDisplayCode(rejectTarget)} rejected`);
+      if (isPlacedStatus(rejectTarget.status)) {
+        resolveNewOrder(queryClient, rejectTarget.public_id, currentBusinessId());
+      }
+      toast.success(`${orderRef(rejectTarget.order_number)} rejected`);
       setRejectTarget(null);
       setSelected(null);
       setTab("past");
@@ -431,7 +413,7 @@ function OrdersPage() {
     setActingId(order.public_id);
     try {
       await withAuthRetry((token) => startAdminOrderPreparing(token, order.public_id));
-      toast.success(`${orderDisplayCode(order)} started preparing`);
+      toast.success(`${orderRef(order.order_number)} started preparing`);
       setSelected(null);
       setTab("preparing");
       setPage(1);
@@ -449,7 +431,7 @@ function OrdersPage() {
     setActingId(order.public_id);
     try {
       await withAuthRetry((token) => markAdminOrderReady(token, order.public_id));
-      toast.success(`${orderDisplayCode(order)} marked ready`);
+      toast.success(`${orderRef(order.order_number)} marked ready`);
       setSelected(null);
       setTab("ready");
       setPage(1);
@@ -468,7 +450,7 @@ function OrdersPage() {
     setActingId(order.public_id);
     try {
       await withAuthRetry((token) => handoverAdminOrder(token, order.public_id));
-      toast.success(`${orderDisplayCode(order)} handed over · invoice created`);
+      toast.success(`${orderRef(order.order_number)} handed over · invoice created`);
       setOrders((prev) => prev.filter((o) => o.public_id !== order.public_id));
       setCount((c) => Math.max(0, c - 1));
       setSelected(null);
@@ -487,7 +469,7 @@ function OrdersPage() {
     setActingId(order.public_id);
     try {
       await withAuthRetry((token) => collectAdminOrder(token, order.public_id));
-      toast.success(`${orderDisplayCode(order)} collected · invoice created`);
+      toast.success(`${orderRef(order.order_number)} collected · invoice created`);
       setOrders((prev) => prev.filter((o) => o.public_id !== order.public_id));
       setCount((c) => Math.max(0, c - 1));
       setSelected(null);
@@ -633,7 +615,7 @@ function OrdersPage() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
               {filtered.map((order) => (
                 <OrderTicket
                   key={order.public_id}
@@ -694,44 +676,19 @@ function OrdersPage() {
           {acceptTarget && (
             <div className="space-y-4">
               <div className="rounded-lg border bg-muted/30 p-3">
-                <div className="text-sm font-semibold">{orderDisplayCode(acceptTarget)}</div>
+                <div className="text-sm font-semibold">{orderRef(acceptTarget.order_number)}</div>
                 <div className="text-xs text-muted-foreground">
                   {orderCustomerName(acceptTarget)} · {orderItemCount(acceptTarget)}{" "}
                   {orderItemCount(acceptTarget) === 1 ? "item" : "items"} ·{" "}
                   {formatOrderMoney(orderBillTotal(acceptTarget))}
                 </div>
               </div>
-              <div>
-                <div className="mb-2 text-sm font-medium">Select preparation time</div>
-                <div className="grid grid-cols-3 gap-2">
-                  {PREP_OPTIONS.map((minutes) => (
-                    <button
-                      key={minutes}
-                      type="button"
-                      onClick={() => {
-                        setPrepChoice(minutes);
-                        setPrepCustom("");
-                      }}
-                      className={cn(
-                        "rounded-lg border py-3 text-sm font-semibold transition-colors",
-                        !prepCustom && prepChoice === minutes
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-card hover:border-primary/40",
-                      )}
-                    >
-                      {minutes} min
-                    </button>
-                  ))}
-                </div>
-                <Label className="mt-3 block text-xs text-muted-foreground">Or enter minutes</Label>
-                <Input
-                  inputMode="numeric"
-                  value={prepCustom}
-                  onChange={(e) => setPrepCustom(e.target.value.replace(/[^\d]/g, ""))}
-                  placeholder="At least 1"
-                  className="mt-1 rounded-lg"
-                />
-              </div>
+              <PrepTimePicker
+                choice={prepChoice}
+                custom={prepCustom}
+                onChoice={setPrepChoice}
+                onCustom={setPrepCustom}
+              />
               <div className="flex gap-2">
                 <Button
                   variant="outline"
@@ -759,7 +716,12 @@ function OrdersPage() {
       <Dialog open={!!rejectTarget} onOpenChange={(open) => !open && setRejectTarget(null)}>
         <DialogContent className="rounded-2xl sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Reject order</DialogTitle>
+            <DialogTitle>
+              Reject{" "}
+              {rejectTarget?.order_number != null
+                ? `order ${formatOrderNumber(rejectTarget.order_number)}`
+                : "order"}
+            </DialogTitle>
           </DialogHeader>
           {rejectTarget && (
             <div className="space-y-4">
@@ -810,36 +772,56 @@ function OrdersPage() {
             <>
               <SheetHeader>
                 <SheetTitle className="flex items-center justify-between gap-3 pr-6">
-                  <span>{orderDisplayCode(selected)}</span>
+                  <span>Order details</span>
                   <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">
                     {orderStatusLabel(selected.status)}
                   </span>
                 </SheetTitle>
               </SheetHeader>
               <div className="mt-4 space-y-4">
-                <div className="rounded-lg border p-3">
-                  {orderTableLabel(selected) && (
-                    <div className="mb-2">
-                      <TableChip label={orderTableLabel(selected)!} />
+                <div className="overflow-hidden rounded-xl border bg-card">
+                  <OrderTypeStrip order={selected} />
+                  <div className="space-y-3 p-4">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b pb-3">
+                      <div className="text-sm text-muted-foreground">
+                        Order{" "}
+                        <span className="font-semibold text-foreground">
+                          {formatOrderNumber(selected.order_number)}
+                        </span>
+                        <span className="mx-2 text-border">|</span>
+                        {formatOrderTime(selected.created_at)}
+                      </div>
+                      <div className="text-[11px] font-medium text-muted-foreground">
+                        {selectedTimeLabel}
+                      </div>
                     </div>
-                  )}
-                  <div className="text-xs text-muted-foreground">Customer</div>
-                  <div className="font-medium">{orderCustomerName(selected)}</div>
-                  <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                    <Phone className="h-3 w-3" /> {orderPhone(selected)}
-                  </div>
-                  {selected.address?.formatted_address && (
-                    <div className="mt-1 flex items-start gap-1 text-xs text-muted-foreground">
-                      <MapPin className="mt-0.5 h-3 w-3" /> {selected.address.formatted_address}
+                    <div>
+                      <div className="font-semibold">{orderCustomerName(selected)}</div>
+                      <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                        <Phone className="h-3 w-3" /> {orderPhone(selected)}
+                      </div>
+                      {selected.address?.formatted_address && (
+                        <div className="mt-1 flex items-start gap-1 text-xs text-muted-foreground">
+                          <MapPin className="mt-0.5 h-3 w-3 shrink-0" />
+                          {selected.address.formatted_address}
+                          {selected.address.address_type
+                            ? ` · ${selected.address.address_type}`
+                            : ""}
+                        </div>
+                      )}
                     </div>
-                  )}
-                  <div className="mt-2 text-[11px] text-muted-foreground">
-                    {selectedTimeLabel}
-                    {selected.address?.address_type ? ` · ${selected.address.address_type}` : ""}
+                    <div className="border-t pt-3">
+                      <OrderSlipItems order={selected} large />
+                    </div>
+                    <div className="border-t pt-3">
+                      <OrderSlipBill order={selected} />
+                    </div>
                   </div>
                 </div>
 
                 {isReadyTrackStatus(selected.status) && <ReadyTrack order={selected} />}
+
+                <DeliveryProof order={selected} />
 
                 {isCancelledStatus(selected.status) && (
                   <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">
@@ -868,9 +850,14 @@ function OrdersPage() {
 
                 <div className={cn("flex flex-wrap gap-2", !manageOrders && "hidden")}>
                   {isPlacedStatus(selected.status) && (
-                    <Button className="rounded-lg" onClick={() => openAccept(selected)}>
-                      Accept
-                    </Button>
+                    <AcceptCountdownButton
+                      order={selected}
+                      now={now}
+                      loadedAt={loadedAt}
+                      busy={actingId === selected.public_id}
+                      onClick={() => openAccept(selected)}
+                      className="min-w-48 flex-[2]"
+                    />
                   )}
                   {selected.status === "accepted" && (
                     <Button className="rounded-lg" onClick={() => void startPreparing(selected)}>
@@ -905,34 +892,13 @@ function OrdersPage() {
                   {isPlacedStatus(selected.status) && (
                     <Button
                       variant="outline"
-                      className="rounded-lg text-destructive"
+                      className="order-first h-auto flex-1 rounded-lg border-destructive/40 py-3 text-destructive hover:bg-destructive/10"
                       onClick={() => openReject(selected)}
                     >
                       Reject
                     </Button>
                   )}
                 </div>
-
-                <div>
-                  <div className="mb-2 text-xs font-semibold text-muted-foreground">Items</div>
-                  <div className="space-y-2">
-                    {(selected.items ?? []).map((item) => (
-                      <div
-                        key={item.public_id}
-                        className="flex items-start justify-between gap-3 rounded-lg border p-2 text-sm"
-                      >
-                        <span className="min-w-0 break-words">
-                          {item.quantity}× {itemLabel(item)}
-                        </span>
-                        <span className="shrink-0 font-medium">
-                          {formatOrderMoney(item.line_total)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <OrderCharges order={selected} />
 
                 {selected.status === "delivered" && (
                   <OrderInvoices orderPublicId={selected.public_id} />
@@ -942,70 +908,6 @@ function OrdersPage() {
           )}
         </SheetContent>
       </Sheet>
-    </div>
-  );
-}
-
-/** Payment method · status; pay-at-counter orders not yet settled get a warning badge. */
-function PaymentChip({ order }: { order: AdminOrder }) {
-  if (isPayAtCounterUnpaid(order)) {
-    return (
-      <span className="rounded-md border border-warning/40 bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning">
-        Unpaid · Pay at counter
-      </span>
-    );
-  }
-  return (
-    <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-      {paymentLabel(order.payment_method)} · {paymentStatusLabel(order.payment_status)}
-    </span>
-  );
-}
-
-function OrderCharges({ order }: { order: AdminOrder }) {
-  const discount = order.discount_amount ?? 0;
-  const tip = order.tip_amount ?? 0;
-  const offerLabel = order.applied_offer?.code || order.applied_offer?.title;
-  return (
-    <div className="space-y-2 rounded-lg bg-primary/5 p-3 text-sm">
-      <div className="flex items-center justify-between text-muted-foreground">
-        <span>Subtotal</span>
-        <span>{formatOrderMoney(order.subtotal)}</span>
-      </div>
-      {discount > 0 && (
-        <div className="flex items-center justify-between text-muted-foreground">
-          <span>Discount{offerLabel ? ` · ${offerLabel}` : ""}</span>
-          <span>−{formatOrderMoney(discount)}</span>
-        </div>
-      )}
-      <div className="flex items-center justify-between text-muted-foreground">
-        <span>
-          Delivery
-          {order.distance_km != null ? ` · ${order.distance_km} km` : ""}
-        </span>
-        <span>{order.delivery_fee == null ? "—" : formatOrderMoney(order.delivery_fee)}</span>
-      </div>
-      {tip > 0 && (
-        <div className="flex items-center justify-between text-muted-foreground">
-          <span>Tip{order.tip_source ? ` · ${order.tip_source}` : ""}</span>
-          <span>{formatOrderMoney(tip)}</span>
-        </div>
-      )}
-      <div className="flex items-center justify-between border-t border-primary/15 pt-2">
-        <span className="flex flex-wrap items-center gap-2">
-          Total ·{" "}
-          {isPayAtCounterUnpaid(order) ? (
-            <PaymentChip order={order} />
-          ) : (
-            <>
-              {paymentLabel(order.payment_method)} · {paymentStatusLabel(order.payment_status)}
-            </>
-          )}
-        </span>
-        <span className="text-lg font-semibold text-primary">
-          {formatOrderMoney(orderBillTotal(order))}
-        </span>
-      </div>
     </div>
   );
 }
@@ -1050,10 +952,12 @@ function OrderTicket({
   const liveClock = showsSincePlacedClock(tab);
   const waiting = liveClock ? sincePlacedSeconds(order, now, loadedAt) : null;
   const isLate = isOrderLate(order, tab, now, loadedAt);
+  // New orders count DOWN to the accept deadline; other tabs keep the "since placed" clock.
+  const acceptLeft = tab === "new" && isPlaced ? acceptSecondsLeft(order, now, loadedAt) : null;
+  const acceptWarn = acceptLeft != null && !isLate && acceptLeft <= ACCEPT_WARN_SECONDS;
   const closedAt = formatDeliveredAt(order.delivered_at) ?? formatCancelledAt(order.cancelled_at);
   const address = order.address?.formatted_address?.trim() || orderAddressLine(order);
   const itemCount = orderItemCount(order);
-  const tableLabel = orderTableLabel(order);
   const canHandover = canHandoverOrder(order);
   const canCollect = canCollectOrder(order);
 
@@ -1067,30 +971,26 @@ function OrderTicket({
         isLate && "order-late-blink border-destructive ring-1 ring-destructive/40",
       )}
     >
-      <div
-        className={cn(
-          "h-1 w-full",
-          isPlaced && "bg-primary",
-          (isAccepted || isPreparing) && "bg-info",
-          isPreparing && !isLate && "bg-success",
-          isLate && "bg-destructive",
-          isReadyTrack && "bg-success",
-          isDelivered && "bg-muted",
-          (isRejected || isCancelled) && "bg-destructive/50",
-        )}
-      />
+      <OrderTypeStrip order={order} />
 
-      <button type="button" onClick={onOpen} className="flex flex-1 flex-col p-4 text-left">
+      <button type="button" onClick={onOpen} className="flex flex-1 flex-col p-5 text-left sm:p-6">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-semibold text-foreground">
                 {orderStatusLabel(order.status)}
               </span>
-              <span className="text-sm font-semibold">{orderDisplayCode(order)}</span>
+              <span className="text-sm text-muted-foreground">
+                Order{" "}
+                <span className="text-lg font-semibold text-foreground">
+                  {formatOrderNumber(order.order_number)}
+                </span>
+                <span className="mx-2 text-border">|</span>
+                {formatOrderTime(order.created_at)}
+              </span>
             </div>
-            <div className="text-[11px] text-muted-foreground">
-              {itemCount} {itemCount === 1 ? "item" : "items"} · {formatPlacedAt(order.created_at)}
+            <div className="text-xs text-muted-foreground">
+              {itemCount} {itemCount === 1 ? "item" : "items"}
               {order.preparation_minutes != null ? ` · prep ${order.preparation_minutes} min` : ""}
             </div>
           </div>
@@ -1101,15 +1001,17 @@ function OrderTicket({
                 "flex shrink-0 flex-col items-end rounded-lg px-3 py-2",
                 isLate
                   ? "bg-destructive text-destructive-foreground"
-                  : "bg-muted/80 text-foreground",
+                  : acceptWarn
+                    ? "bg-warning text-warning-foreground"
+                    : "bg-muted/80 text-foreground",
               )}
             >
               <div className="flex items-center gap-1 text-[11px] font-semibold opacity-70">
                 <Timer className="h-3 w-3" />
-                {isLate ? "Late" : "Since placed"}
+                {isLate ? "Late" : acceptLeft != null ? "Accept within" : "Since placed"}
               </div>
               <div className="font-mono text-lg font-semibold tabular-nums leading-none">
-                {formatDuration(waiting)}
+                {formatDuration(acceptLeft ?? waiting)}
               </div>
             </div>
           ) : closedAt ? (
@@ -1120,18 +1022,13 @@ function OrderTicket({
         </div>
 
         <div className="mt-3">
-          {tableLabel && (
-            <div className="mb-2">
-              <TableChip label={tableLabel} />
-            </div>
-          )}
-          <div className="text-sm font-semibold">{orderCustomerName(order)}</div>
-          <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+          <div className="text-base font-semibold">{orderCustomerName(order)}</div>
+          <div className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
             <Phone className="h-3 w-3" />
             {orderPhone(order)}
           </div>
           {address && (
-            <div className="mt-1 line-clamp-2 flex items-start gap-1 text-xs text-muted-foreground">
+            <div className="mt-1 line-clamp-2 flex items-start gap-1 text-sm text-muted-foreground">
               <MapPin className="mt-0.5 h-3 w-3 shrink-0" />
               {address}
             </div>
@@ -1149,58 +1046,42 @@ function OrderTicket({
           </div>
         )}
 
-        <div className="mt-3 space-y-2 border-t border-border/60 pt-3">
-          {(order.items ?? []).map((item) => (
-            <div key={item.public_id} className="flex items-start justify-between gap-3 text-sm">
-              <span className="min-w-0 break-words text-foreground">
-                <span className="mr-2 inline-flex h-5 min-w-5 items-center justify-center rounded bg-muted px-1 text-xs font-semibold text-muted-foreground">
-                  {item.quantity}
-                </span>
-                {itemLabel(item)}
-              </span>
-              <span className="shrink-0 text-xs text-muted-foreground">
-                {formatOrderMoney(item.line_total)}
-              </span>
-            </div>
-          ))}
+        <div className="mt-4 border-t border-border/60 pt-4">
+          <OrderSlipItems order={order} large />
         </div>
 
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-border/60 pt-3">
-          <PaymentChip order={order} />
-          <div className="text-right">
-            <div className="text-[11px] text-muted-foreground">Total</div>
-            <div className="text-lg font-semibold">{formatOrderMoney(orderBillTotal(order))}</div>
-            {order.delivery_fee != null && (
-              <div className="text-[11px] text-muted-foreground">
-                incl. delivery {formatOrderMoney(order.delivery_fee)}
-                {order.distance_km != null ? ` · ${order.distance_km} km` : ""}
-              </div>
-            )}
-          </div>
+        <div className="mt-auto border-t border-dashed border-border pt-4">
+          <OrderSlipBill order={order} />
         </div>
       </button>
 
-      <div className={cn("flex border-t border-border/70", !manageOrders && "hidden")}>
+      <div
+        className={cn(
+          "flex border-t border-border/70",
+          isPlaced && "gap-3 p-3",
+          !manageOrders && "hidden",
+        )}
+      >
         {isPlaced && (
-          <button
-            type="button"
+          <Button
+            variant="outline"
             disabled={busy}
             onClick={onReject}
-            className="flex flex-1 items-center justify-center gap-2 bg-card px-3 py-4 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
+            className="h-12 flex-1 gap-2 rounded-lg border-destructive/40 text-destructive hover:bg-destructive/10"
           >
             <XCircle className="h-4 w-4" />
             Reject
-          </button>
+          </Button>
         )}
         {isPlaced ? (
-          <button
-            type="button"
-            disabled={busy}
+          <AcceptCountdownButton
+            order={order}
+            now={now}
+            loadedAt={loadedAt}
+            busy={busy}
             onClick={onAccept}
-            className="flex flex-[2] items-center justify-center gap-2 bg-primary px-3 py-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
-          >
-            Accept
-          </button>
+            className="h-12 flex-[2]"
+          />
         ) : isAccepted ? (
           <button
             type="button"
@@ -1266,15 +1147,6 @@ function OrderTicket({
         )}
       </div>
     </article>
-  );
-}
-
-function TableChip({ label }: { label: string }) {
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-info/30 bg-info/10 px-2 py-0.5 text-[11px] font-semibold text-info">
-      <Armchair className="h-3 w-3" />
-      {label}
-    </span>
   );
 }
 

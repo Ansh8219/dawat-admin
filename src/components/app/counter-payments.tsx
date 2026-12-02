@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { listBusinesses } from "@/lib/api/businesses";
 import { formatInvoiceDateTime, formatInvoiceMoney, getInvoice } from "@/lib/api/invoices";
-import { paymentLabel, tableLabel } from "@/lib/api/orders";
+import { formatOrderNumber, paymentLabel, tableLabel } from "@/lib/api/orders";
 import {
   addCounterOrderItems,
   getPosMenu,
@@ -155,6 +155,11 @@ function itemLabel(it: { name: string; variant_name: string | null }) {
   return `${it.name}${it.variant_name ? ` (${it.variant_name})` : ""}`;
 }
 
+/** "Order #1043", or null when the API sent no number. */
+function orderNo(o: Pick<CounterOrder, "order_number">): string | null {
+  return o.order_number != null ? `Order ${formatOrderNumber(o.order_number)}` : null;
+}
+
 function orderTitle(o: CounterOrder) {
   return `${tableLabel(o.table_number)}${o.customer?.name ? ` · ${o.customer.name}` : ""}`;
 }
@@ -288,7 +293,9 @@ function CounterList({ status }: { status: CounterOrderStatusFilter }) {
     setReceipt(result);
     markPaid(result.public_id); // hides it from Pending and refetches
     const numbers = result.invoices.map((i) => i.invoice_number).join(", ");
-    toast.success(`${tableLabel(result.table_number)} paid${numbers ? ` · ${numbers}` : ""}`);
+    toast.success(
+      `${tableLabel(result.table_number)}${result.order_number != null ? ` · ${formatOrderNumber(result.order_number)}` : ""} paid${numbers ? ` · ${numbers}` : ""}`,
+    );
   }
 
   return (
@@ -401,6 +408,9 @@ function PendingCard({
           <div className="text-2xl font-semibold leading-tight">
             {tableLabel(order.table_number)}
           </div>
+          {orderNo(order) && (
+            <div className="text-xs font-medium text-muted-foreground">{orderNo(order)}</div>
+          )}
           {(order.customer?.name || order.customer?.phone) && (
             <div className="mt-1 truncate text-sm text-muted-foreground">
               {order.customer?.name}
@@ -442,6 +452,7 @@ function PaidTable({ rows, dimmed }: { rows: CounterOrder[]; dimmed: boolean }) 
       <table className={cn("w-full text-sm", dimmed && "opacity-60")}>
         <thead className="bg-muted/30 text-xs text-muted-foreground">
           <tr>
+            <th className="px-4 py-3 text-left font-medium">Order</th>
             <th className="px-4 py-3 text-left font-medium">Table</th>
             <th className="px-4 py-3 text-right font-medium">Total</th>
             <th className="px-4 py-3 text-left font-medium">Method</th>
@@ -452,6 +463,9 @@ function PaidTable({ rows, dimmed }: { rows: CounterOrder[]; dimmed: boolean }) 
         <tbody>
           {rows.map((o) => (
             <tr key={o.public_id} className="border-b">
+              <td className="px-4 py-3 font-medium tabular-nums">
+                {formatOrderNumber(o.order_number)}
+              </td>
               <td className="px-4 py-3 font-medium">{tableLabel(o.table_number)}</td>
               <td className="px-4 py-3 text-right font-semibold">{money(o.total)}</td>
               <td className="px-4 py-3">
@@ -574,8 +588,10 @@ function CounterOrderScreen({
             <>
               <DialogHeader className="border-b p-5 pb-4">
                 <DialogTitle className="text-xl">{orderTitle(order)}</DialogTitle>
-                {order.customer?.phone && (
-                  <div className="text-xs text-muted-foreground">{order.customer.phone}</div>
+                {(orderNo(order) || order.customer?.phone) && (
+                  <div className="text-xs text-muted-foreground">
+                    {[orderNo(order), order.customer?.phone].filter(Boolean).join(" · ")}
+                  </div>
                 )}
               </DialogHeader>
 
@@ -1205,6 +1221,7 @@ function SettleDialog({
               <div>
                 <div className="text-lg font-semibold">{tableLabel(order.table_number)}</div>
                 <div className="text-xs text-muted-foreground">
+                  {orderNo(order) ? `${orderNo(order)} · ` : ""}
                   {order.item_count} item{order.item_count === 1 ? "" : "s"}
                   {order.customer?.name ? ` · ${order.customer.name}` : ""}
                 </div>
@@ -1295,6 +1312,7 @@ function printCounterReceipt(r: CounterOrderSettled, gst: InvoiceDetail[]) {
 <style>body{font:12px monospace;width:72mm;margin:0 auto;padding:4mm}.r{display:flex;justify-content:space-between;gap:8px}.b{font-weight:bold}.c{text-align:center}.s{font-size:10px;color:#555}hr{border:0;border-top:1px dashed #000;margin:6px 0}</style></head><body>
 <div class="c b" style="font-size:14px">${esc(sellerNames(r) || "Receipt")}</div><hr>
 ${invoices}
+${r.order_number != null ? `<div>Order: <b>${esc(formatOrderNumber(r.order_number))}</b></div>` : ""}
 <div>${esc(formatInvoiceDateTime(r.paid_at))}</div>
 <div>${esc(tableLabel(r.table_number))} · Dine-in · ${esc(paymentLabel(r.payment_method))}</div><hr>
 ${lines}<hr>
@@ -1371,6 +1389,11 @@ function CounterReceiptDialog({
                     Invoice: <b>{i.invoice_number}</b>
                   </div>
                 ))}
+                {r.order_number != null && (
+                  <div>
+                    Order: <b>{formatOrderNumber(r.order_number)}</b>
+                  </div>
+                )}
                 <div>{formatInvoiceDateTime(r.paid_at)}</div>
                 <div>
                   {tableLabel(r.table_number)} · Dine-in · {paymentLabel(r.payment_method)}

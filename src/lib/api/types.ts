@@ -530,6 +530,8 @@ export interface CoinEntry {
   direction: CoinDirection;
   coins: number;
   order_public_id: string | null;
+  /** Not sent by the coins API yet. */
+  order_number?: number | null;
   note: string | null;
   created_at: string;
 }
@@ -972,10 +974,9 @@ export interface AdminOrderBusiness {
 
 export interface AdminOrder {
   public_id: string;
-  /**
-   * Not returned by admin order serialize today (refunds/partners use ORD{id}).
-   * Kept optional for display helpers that fall back to public_id.
-   */
+  /** Numeric order ID shown to people (format with `formatOrderNumber`). */
+  order_number: number | null;
+  /** Legacy "ORD1043" for older clients. Don't display it; use `order_number`. */
   order_code?: string | null;
   status: AdminOrderStatus | string;
   /** delivery | takeaway (app or QR) | dine_in (QR). */
@@ -1013,6 +1014,10 @@ export interface AdminOrder {
   pickup: AdminOrderPickup | null;
   businesses: AdminOrderBusiness[];
   items: AdminOrderItem[] | null;
+  /** Driver's photo at restaurant pickup (optional for the driver). May be a signed, expiring URL. */
+  pickup_photo_url?: string | null;
+  /** Driver's photo at handover to the customer. May be a signed, expiring URL. */
+  delivery_photo_url?: string | null;
 }
 
 export interface AdminOrderListParams {
@@ -1034,6 +1039,9 @@ export type AdminRefundReason = "customer_cancelled" | "restaurant_rejected";
 
 export interface AdminRefundOrder {
   public_id: string;
+  /** Not sent by the refunds API yet; see `refundOrderNumber`. */
+  order_number?: number | null;
+  /** Legacy "ORD1043". Don't display it. */
   order_code: string | null;
   fulfillment_type: string | null;
   payment_method: string | null;
@@ -1486,6 +1494,8 @@ export interface InvoiceListItem {
   status: string;
   business: InvoiceBusiness;
   order_public_id: string;
+  /** Not sent by the invoices API yet. */
+  order_number?: number | null;
   buyer_name: string | null;
   fulfillment_type: string | null;
   payment_method: string | null;
@@ -1535,6 +1545,8 @@ export interface InvoiceBuyer {
 
 export interface InvoiceOrderSummary {
   public_id: string;
+  /** Not sent by the invoices API yet. */
+  order_number?: number | null;
   status: string;
   fulfillment_type: string | null;
   payment_method: string | null;
@@ -1771,6 +1783,7 @@ export type AdminNotificationType =
   | "counter_payment"
   | "hall_enquiry"
   | "hall_booking"
+  | "table_booking"
   | "stock"
   | "purchase"
   | "account"
@@ -1780,11 +1793,14 @@ export type AdminNotificationType =
 
 /** What a notification points at, for deep links. */
 export type AdminNotificationEntityType =
-  "order" | "hall_enquiry" | "hall_booking" | "inventory_item" | string;
+  "order" | "hall_enquiry" | "hall_booking" | "table_booking" | "inventory_item" | string;
 
 export interface AdminNotificationData {
   entity_type?: AdminNotificationEntityType;
   entity_id?: string;
+  /** Order notifications: numeric order ID as a string ("1043"). */
+  order_number?: string | null;
+  /** Legacy "ORD1043". Don't display it. */
   order_code?: string;
   table_number?: string | null;
   total?: string;
@@ -1793,6 +1809,14 @@ export interface AdminNotificationData {
 
 /** Unread counts per business the user can access (0 where there are none). */
 export type UnreadByBusinessType = Partial<Record<BusinessType, number>>;
+
+/**
+ * Unread counts per business, then per notification type. Zero counts and businesses with
+ * nothing unread are left out: read as `by_type?.[business]?.[type] ?? 0`.
+ */
+export type UnreadByType = Partial<
+  Record<BusinessType, Partial<Record<AdminNotificationType, number>>>
+>;
 
 export interface AdminNotification {
   public_id: string;
@@ -1819,6 +1843,7 @@ export interface AdminNotificationListParams {
 export interface AdminNotificationUnreadCountData {
   unread_count: number;
   by_business_type?: UnreadByBusinessType;
+  by_type?: UnreadByType;
 }
 
 export interface AdminNotificationListData extends AdminNotificationUnreadCountData {
@@ -1832,6 +1857,7 @@ export interface AdminNotificationListData extends AdminNotificationUnreadCountD
 export interface AdminNotificationReadData extends AdminNotification {
   unread_count: number;
   by_business_type?: UnreadByBusinessType;
+  by_type?: UnreadByType;
 }
 
 /** POST /api/admin/notifications/read-all/ */
@@ -1951,6 +1977,7 @@ export interface PosBillPayload {
 /** Bill returned by POST /api/admin/pos/bills/ and GET /api/admin/pos/bills/{id}/ */
 export interface PosBill {
   public_id: string;
+  order_number?: number | null;
   created_at: string;
   business: InvoiceBusiness;
   fulfillment_type: PosFulfillment | string;
@@ -2039,6 +2066,7 @@ export interface CounterOrderItemsPayload {
 
 export interface CounterOrder {
   public_id: string;
+  order_number?: number | null;
   table_number: string;
   customer: { name: string | null; phone: string | null } | null;
   created_at: string;

@@ -12,6 +12,7 @@ import {
   ApiError,
   type AdminNotificationUnreadCountData,
   type BusinessType,
+  type AdminNotificationType,
   type PendingSummaryBusiness,
   type PendingSummaryData,
 } from "@/lib/api/types";
@@ -39,15 +40,25 @@ export function useUnreadCounts() {
 /** Write fresh counts from any notification response or socket event into the cache. */
 export function setUnreadCounts(
   queryClient: QueryClient,
-  data: Pick<AdminNotificationUnreadCountData, "unread_count" | "by_business_type">,
+  data: Pick<AdminNotificationUnreadCountData, "unread_count" | "by_business_type" | "by_type">,
 ) {
   queryClient.setQueryData<AdminNotificationUnreadCountData>(
     adminNotificationsKeys.unreadCount(),
     (prev) => ({
       unread_count: data.unread_count,
       by_business_type: data.by_business_type ?? prev?.by_business_type,
+      by_type: data.by_type ?? prev?.by_type,
     }),
   );
+}
+
+/** Unread notifications of one type for one business (e.g. restaurant table bookings). */
+export function unreadOfType(
+  data: AdminNotificationUnreadCountData | undefined,
+  business: BusinessType,
+  type: AdminNotificationType,
+): number {
+  return data?.by_type?.[business]?.[type] ?? 0;
 }
 
 export function unreadFor(
@@ -210,7 +221,8 @@ export function usePendingReminder() {
             search: item.search,
           };
           const title = withBusinessTag(b.business_type, item.title);
-          playAlertTone(b.business_type);
+          // Waiting orders already ring nonstop (useNewOrderAlarmDriver); don't stack a tone.
+          if (item.kind !== "orders") playAlertTone(b.business_type);
           showDesktopAlert({
             title,
             body: "Still waiting. Click to open.",

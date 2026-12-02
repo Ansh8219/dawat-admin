@@ -7,7 +7,7 @@ import {
   formatInvoiceDateTime,
   formatInvoiceMoney,
 } from "@/lib/api/invoices";
-import { fulfillmentLabel, paymentLabel } from "@/lib/api/orders";
+import { formatOrderNumber, fulfillmentLabel, paymentLabel } from "@/lib/api/orders";
 import type { InvoiceDetail } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +69,9 @@ export function InvoiceDocument({ invoice }: { invoice: InvoiceDetail }) {
           {buyer?.phone && <div>{buyer.phone}</div>}
           {buyer?.address && <div className="whitespace-pre-line">{buyer.address}</div>}
           <div className="pt-1.5">
-            <Field label="Order" value={order.public_id} mono />
+            {order.order_number != null && (
+              <Field label="Order" value={formatOrderNumber(order.order_number)} />
+            )}
             <Field
               label="Order type"
               value={`${fulfillmentLabel(order.fulfillment_type)} · ${paymentLabel(order.payment_method)}`}

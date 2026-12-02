@@ -6,8 +6,10 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  redirect,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { installPushOpenListener, pushTargetFromUrl, queuePushTarget } from "@/lib/push/push-open";
 
 import appCss from "../styles.css?url";
 
@@ -72,6 +74,15 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // A push notification click opened a new tab: queue its target and let the app shell open
+  // it once signed in with a business (it may need a business switch or a login first).
+  beforeLoad: ({ location }) => {
+    if (typeof window === "undefined") return;
+    const target = pushTargetFromUrl(location.href);
+    if (!target) return;
+    queuePushTarget(target);
+    throw redirect({ to: "/", replace: true });
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -90,6 +101,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      // iOS only allows web push once the panel is added to the Home Screen.
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Daawat Admin" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -106,6 +121,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
       { rel: "icon", href: "/favicon-16x16.png", type: "image/png", sizes: "16x16" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
@@ -130,6 +146,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // Push clicks forwarded by the service worker to this already open tab.
+  useEffect(() => installPushOpenListener(), []);
 
   return (
     <QueryClientProvider client={queryClient}>

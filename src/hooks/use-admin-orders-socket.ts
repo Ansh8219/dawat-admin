@@ -4,8 +4,9 @@ import { useEffect, useRef } from "react";
 import { adminOrdersKeys } from "@/lib/api/admin-orders-keys";
 import {
   formatOrderMoney,
+  formatOrderNumber,
   isCancelledStatus,
-  orderDisplayCode,
+  orderRef,
   tableLabel,
 } from "@/lib/api/orders";
 import { can } from "@/lib/access";
@@ -23,19 +24,18 @@ import { refreshPendingSummarySoon, setUnreadCounts } from "@/hooks/use-cross-bu
 import { showDesktopAlert } from "@/lib/realtime/attention";
 import { useInventoryAlerts } from "@/lib/inventory-alerts";
 import { useHallEnquiryAlerts } from "@/lib/hall-enquiry-alerts";
+import { useTableBookingAlerts } from "@/lib/table-booking-alerts";
 import { useKitchenAlerts } from "@/lib/kitchen-alerts";
 import {
   ADMIN_ORDERS_WS_CLOSE,
   AdminOrdersSocket,
   type AdminOrderWsEvent,
   type InventoryStockAlertEvent,
+  type TableBookingWsEvent,
   type WsBusinessFields,
 } from "@/lib/realtime/admin-orders-socket";
-import {
-  installAudioUnlock,
-  playAlertTone,
-  playNewOrderChime,
-} from "@/lib/realtime/new-order-chime";
+import { installAudioUnlock, playAlertTone } from "@/lib/realtime/new-order-chime";
+import { resolveNewOrder, useNewOrderAlarm } from "@/lib/new-order-alarm";
 import { toast } from "sonner";
 
 export type UseAdminOrdersSocketOptions = {
@@ -43,10 +43,6 @@ export type UseAdminOrdersSocketOptions = {
   enabled?: boolean;
   playSoundOnCreate?: boolean;
 };
-
-function shortId(publicId: string): string {
-  return publicId.slice(0, 8);
-}
 
 function isOrdersPath(pathname: string): boolean {
   return pathname === "/orders" || pathname.startsWith("/orders/");
@@ -64,6 +60,32 @@ function destFor(
     to,
     search,
   };
+}
+
+/** "Rahul Sharma · 4 guests · 5 Dec, 7:00 PM · Table T4" (missing parts are skipped). */
+function tableBookingSummary(event: TableBookingWsEvent): string {
+  let when: string | null = null;
+  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(event.booking_date ?? "");
+  if (d) {
+    const t = /^(\d{1,2}):(\d{2})/.exec(event.arrival_time ?? "");
+    const date = new Date(Date.UTC(+d[1], +d[2] - 1, +d[3], t ? +t[1] : 0, t ? +t[2] : 0));
+    when = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "UTC",
+      day: "numeric",
+      month: "short",
+      ...(t ? { hour: "numeric", minute: "2-digit" } : {}),
+    }).format(date);
+  } else if (event.arrival_time) {
+    when = event.arrival_time;
+  }
+  return [
+    event.customer_name,
+    event.guests ? `${event.guests} guest${event.guests === 1 ? "" : "s"}` : null,
+    when,
+    event.table_number ? `Table ${event.table_number}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /**
@@ -84,6 +106,7 @@ export function useAdminOrdersSocket(options: UseAdminOrdersSocketOptions = {}) 
   const resetAlerts = useKitchenAlerts((s) => s.reset);
   const bumpInventory = useInventoryAlerts((s) => s.bump);
   const bumpHallEnquiry = useHallEnquiryAlerts((s) => s.bump);
+  const bumpTableBooking = useTableBookingAlerts((s) => s.bump);
   const resetInventoryAlerts = useInventoryAlerts((s) => s.reset);
   const counterPaymentPending = useCounterPaymentAlerts((s) => s.paymentPending);
   const counterPaymentReceived = useCounterPaymentAlerts((s) => s.paymentReceived);
@@ -137,19 +160,20 @@ export function useAdminOrdersSocket(options: UseAdminOrdersSocketOptions = {}) 
       }
     };
 
-    const cachedOrderCode = (publicId: string): string => {
+    const cachedOrderNumber = (publicId: string): number | null => {
       const boards = queryClient.getQueriesData<AdminOrderListData>({
         queryKey: [...adminOrdersKeys.all, "board"],
       });
       for (const [, data] of boards) {
         const order = data?.results?.find((o) => o.public_id === publicId);
-        if (order) return orderDisplayCode(order);
+        if (order?.order_number != null) return order.order_number;
       }
-      return shortId(publicId);
+      return null;
     };
 
-    const orderCode = (event: { order_public_id: string; order_code?: string }) =>
-      event.order_code || cachedOrderCode(event.order_public_id);
+    /** "Order #1043" from the event, else the board cache, else just "Order". */
+    const orderLabel = (event: { order_public_id: string; order_number?: number | null }) =>
+      orderRef(event.order_number ?? cachedOrderNumber(event.order_public_id));
 
     const isDuplicateEvent = (event: AdminOrderWsEvent): boolean => {
       const key = `${event.type}:${event.order_public_id}:${event.at}`;
@@ -168,15 +192,30 @@ export function useAdminOrdersSocket(options: UseAdminOrdersSocketOptions = {}) 
 
     // The server only sends events for businesses this user can access (mixed orders arrive
     // once), so every event here is in scope.
+    /** Order left the "new" tab: stop its alarm now rather than after the summary refetch. */
+    const settleAlarm = (event: AdminOrderWsEvent) => {
+      if (event.tab === "new") return;
+      const known = useNewOrderAlarm.getState().orders[event.order_public_id];
+      // Only orders we saw arrive can be taken off the count safely; the rest wait for the refetch.
+      resolveNewOrder(
+        queryClient,
+        event.order_public_id,
+        known ? (event.business_public_id ?? known.businessPublicId) : null,
+      );
+    };
+
     const handleEvent = (event: AdminOrderWsEvent) => {
       if (isDuplicateEvent(event)) return;
+      if (event.type === "order.updated") settleAlarm(event);
 
       void invalidateQueries(event);
       refreshPendingSummarySoon(queryClient);
 
       if (event.type === "order.updated" && isCancelledStatus(event.status)) {
-        const code = orderCode(event);
-        const title = withBusinessTag(event.business_type, `Order ${code} cancelled by customer`);
+        const title = withBusinessTag(
+          event.business_type,
+          `${orderLabel(event)} cancelled by customer`,
+        );
         const dest = destFor(event, "/orders");
         if (playSoundRef.current) playAlertTone(event.business_type);
         toast.warning(title, {
@@ -188,6 +227,7 @@ export function useAdminOrdersSocket(options: UseAdminOrdersSocketOptions = {}) 
         showDesktopAlert({
           title,
           tag: `cancel:${event.order_public_id}`,
+          pushCovered: true,
           onClick: () => void goToRef.current(dest),
         });
         if (isOrdersPath(pathnameRef.current)) markCancelled(event.order_public_id);
@@ -204,11 +244,21 @@ export function useAdminOrdersSocket(options: UseAdminOrdersSocketOptions = {}) 
     };
 
     const announceNewOrder = (event: AdminOrderWsEvent) => {
-      if (playSoundRef.current) playNewOrderChime(event.business_type);
+      // Rings until accepted (see useNewOrderAlarmDriver); orders that skip the "new" tab don't.
+      if (playSoundRef.current && event.tab === "new") {
+        useNewOrderAlarm.getState().add({
+          publicId: event.order_public_id,
+          businessPublicId: event.business_public_id ?? null,
+          businessType: event.business_type ?? null,
+        });
+      }
       // Bumps badge + boardTick + pending highlight for a mounted Orders page.
       bumpNewOrder(event.order_public_id);
-      const code = event.order_code || shortId(event.order_public_id);
-      const title = withBusinessTag(event.business_type, `New order #${code}`);
+      const number = formatOrderNumber(event.order_number);
+      const title = withBusinessTag(
+        event.business_type,
+        number === "—" ? "New order" : `New order ${number}`,
+      );
       const dest = destFor(event, "/orders");
       const other = isOtherBusiness(dest);
       toast.message(title, {
@@ -225,6 +275,7 @@ export function useAdminOrdersSocket(options: UseAdminOrdersSocketOptions = {}) 
         title,
         body: "Waiting to be accepted",
         tag: `order:${event.order_public_id}`,
+        pushCovered: true,
         sticky: true,
         onClick: () => void goToRef.current(dest),
       });
@@ -259,6 +310,7 @@ export function useAdminOrdersSocket(options: UseAdminOrdersSocketOptions = {}) 
         title,
         body: event.message,
         tag: `stock:${event.inventory_item_public_id}`,
+        pushCovered: true,
         onClick: () => void goToRef.current(dest),
       });
       refreshPendingSummarySoon(queryClient);
@@ -306,9 +358,10 @@ export function useAdminOrdersSocket(options: UseAdminOrdersSocketOptions = {}) 
         if (playSoundRef.current) playAlertTone(event.business_type);
         const amount = Number(event.total);
         const total = Number.isFinite(amount) ? formatOrderMoney(amount) : `₹${event.total}`;
+        const number = formatOrderNumber(event.order_number);
         const title = withBusinessTag(
           event.business_type,
-          `${tableLabel(event.table_number)} – ${total} payment pending at counter`,
+          `${tableLabel(event.table_number)}${number === "—" ? "" : ` · ${number}`} – ${total} payment pending at counter`,
         );
         const dest = destFor(event, "/pos", { tab: "counter" });
         const canOpenPos = can("pos:view");
@@ -326,6 +379,7 @@ export function useAdminOrdersSocket(options: UseAdminOrdersSocketOptions = {}) 
           title,
           body: "Collect the payment at the counter",
           tag: `counter:${event.order_public_id}`,
+          pushCovered: true,
           sticky: true,
           onClick: canOpenPos ? () => void goToRef.current(dest) : undefined,
         });
@@ -363,6 +417,7 @@ export function useAdminOrdersSocket(options: UseAdminOrdersSocketOptions = {}) 
           title,
           body: details || undefined,
           tag: `enquiry:${event.enquiry_public_id ?? event.at ?? ""}`,
+          pushCovered: true,
           onClick: () => void goToRef.current(dest),
         });
       },
@@ -387,6 +442,34 @@ export function useAdminOrdersSocket(options: UseAdminOrdersSocketOptions = {}) 
         showDesktopAlert({
           title,
           tag: `booking:${event.at ?? ""}`,
+          pushCovered: true,
+          onClick: () => void goToRef.current(dest),
+        });
+      },
+      onTableBooking: (event) => {
+        // Table Bookings page (if mounted) refetches; covers created and every status change.
+        bumpTableBooking();
+        if (event.type !== "table_booking.created") return;
+        if (playSoundRef.current) playAlertTone(event.business_type ?? "restaurant");
+        const type = event.business_type ?? "restaurant";
+        const title = withBusinessTag(type, "New table booking");
+        const details = tableBookingSummary(event);
+        const dest: BusinessDestination = { ...destFor(event, "/bookings"), businessType: type };
+        toast.message(title, {
+          description: details || undefined,
+          duration: 10_000,
+          action: isViewing(dest)
+            ? undefined
+            : {
+                label: isOtherBusiness(dest) ? "Switch & view" : "View",
+                onClick: () => void goToRef.current(dest),
+              },
+        });
+        showDesktopAlert({
+          title,
+          body: details || undefined,
+          tag: `table-booking:${event.booking_public_id}`,
+          pushCovered: true,
           onClick: () => void goToRef.current(dest),
         });
       },
@@ -408,6 +491,7 @@ export function useAdminOrdersSocket(options: UseAdminOrdersSocketOptions = {}) 
       onReconnected: () => {
         void invalidateQueries(null);
         // Events may have been missed while offline.
+        bumpTableBooking();
         refreshPendingSummarySoon(queryClient, 0);
         void queryClient.invalidateQueries({ queryKey: adminNotificationsKeys.all });
         // Catch-up refetch only when kitchen board is open.
@@ -434,6 +518,7 @@ export function useAdminOrdersSocket(options: UseAdminOrdersSocketOptions = {}) 
     markCancelled,
     bumpInventory,
     bumpHallEnquiry,
+    bumpTableBooking,
     counterPaymentPending,
     counterPaymentReceived,
   ]);

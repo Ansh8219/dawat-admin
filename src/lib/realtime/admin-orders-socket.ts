@@ -4,6 +4,7 @@ import type {
   AdminOrderTab,
   BusinessType,
   UnreadByBusinessType,
+  UnreadByType,
 } from "@/lib/api/types";
 
 /**
@@ -23,7 +24,9 @@ export type AdminOrderWsEventType = "order.created" | "order.updated";
 export type AdminOrderWsEvent = WsBusinessFields & {
   type: AdminOrderWsEventType;
   order_public_id: string;
-  /** Existing ORD{id} code. */
+  /** Numeric order ID to show; null only if the server couldn't load the order. */
+  order_number?: number | null;
+  /** Legacy "ORD1043". Don't display it. */
   order_code?: string;
   status: string;
   tab: AdminOrderTab;
@@ -64,12 +67,34 @@ export type HallBookingPendingEvent = WsBusinessFields & {
   [key: string]: unknown;
 };
 
+/**
+ * `table_booking.created` (payment confirmed) / `table_booking.updated` (completed, expired,
+ * payment failed). Field formats match GET /api/admin/table-bookings/.
+ */
+export type TableBookingWsEvent = WsBusinessFields & {
+  type: "table_booking.created" | "table_booking.updated";
+  booking_public_id: string;
+  status: string;
+  /** YYYY-MM-DD */
+  booking_date?: string | null;
+  /** HH:MM */
+  arrival_time?: string | null;
+  guests?: number | null;
+  occasion?: string | null;
+  table_number?: string | null;
+  customer_name?: string | null;
+  /** Decimal string, e.g. "800.00". */
+  amount?: string | null;
+  at: string;
+};
+
 /** `notification.created`: a saved inbox notification for this user, with fresh counts. */
 export type NotificationCreatedEvent = {
   type: "notification.created";
   notification: AdminNotification;
   unread_count: number;
   by_business_type?: UnreadByBusinessType;
+  by_type?: UnreadByType;
   at: string;
 };
 
@@ -81,6 +106,7 @@ export type NotificationReadEvent = {
   marked_read: number;
   unread_count: number;
   by_business_type?: UnreadByBusinessType;
+  by_type?: UnreadByType;
   at: string;
 };
 
@@ -88,6 +114,8 @@ export type NotificationReadEvent = {
 export type CounterPaymentEvent = WsBusinessFields & {
   type: "order.payment_pending" | "order.payment_received";
   order_public_id: string;
+  order_number?: number | null;
+  /** Legacy "ORD1043". Don't display it. */
   order_code?: string;
   table_number: string;
   /** Decimal string, e.g. "300.00". */
@@ -156,6 +184,15 @@ function isHallBookingPendingEvent(value: unknown): value is HallBookingPendingE
   return hasType(value, "hall_booking.pending_approval");
 }
 
+function isTableBookingWsEvent(value: unknown): value is TableBookingWsEvent {
+  if (!value || typeof value !== "object") return false;
+  const event = value as Record<string, unknown>;
+  return (
+    (event.type === "table_booking.created" || event.type === "table_booking.updated") &&
+    typeof event.booking_public_id === "string"
+  );
+}
+
 function isNotificationCreatedEvent(value: unknown): value is NotificationCreatedEvent {
   return (
     hasType(value, "notification.created") &&
@@ -174,6 +211,7 @@ function isNotificationReadEvent(value: unknown): value is NotificationReadEvent
 export type AdminOrdersSocketHandlers = {
   onHallEnquiryCreated?: (event: HallEnquiryCreatedEvent) => void;
   onHallBookingPending?: (event: HallBookingPendingEvent) => void;
+  onTableBooking?: (event: TableBookingWsEvent) => void;
   onNotificationCreated?: (event: NotificationCreatedEvent) => void;
   onNotificationRead?: (event: NotificationReadEvent) => void;
   onEvent: (event: AdminOrderWsEvent) => void;
@@ -185,6 +223,15 @@ export type AdminOrdersSocketHandlers = {
   onAuthFailure?: (code: number) => void;
   onClose?: (code: number, reason: string) => void;
 };
+
+/** Live socket instances, so other code can ask whether realtime events are flowing. */
+const liveSockets = new Set<AdminOrdersSocket>();
+
+/** True while at least one admin socket is connected (open). */
+export function isAdminSocketConnected(): boolean {
+  for (const s of liveSockets) if (s.isOpen()) return true;
+  return false;
+}
 
 /**
  * Native WebSocket client for kitchen-board events.
@@ -204,6 +251,11 @@ export class AdminOrdersSocket {
     private readonly handlers: AdminOrdersSocketHandlers,
   ) {
     this.token = token;
+    liveSockets.add(this);
+  }
+
+  isOpen(): boolean {
+    return this.socket?.readyState === WebSocket.OPEN;
   }
 
   /** Start (or restart) the connection with the given access token. */
@@ -232,6 +284,7 @@ export class AdminOrdersSocket {
 
   dispose() {
     this.disposed = true;
+    liveSockets.delete(this);
     this.disconnect();
   }
 
@@ -278,6 +331,8 @@ export class AdminOrdersSocket {
         this.handlers.onHallEnquiryCreated?.(parsed);
       } else if (isHallBookingPendingEvent(parsed)) {
         this.handlers.onHallBookingPending?.(parsed);
+      } else if (isTableBookingWsEvent(parsed)) {
+        this.handlers.onTableBooking?.(parsed);
       } else if (isNotificationCreatedEvent(parsed)) {
         this.handlers.onNotificationCreated?.(parsed);
       } else if (isNotificationReadEvent(parsed)) {

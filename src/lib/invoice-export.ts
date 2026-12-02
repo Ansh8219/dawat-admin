@@ -30,7 +30,7 @@ const HEADERS = [
   "GST",
   "Total",
   "Status",
-  "Order ID",
+  "Order no",
 ];
 
 function toCells(inv: InvoiceListItem): string[] {
@@ -45,7 +45,8 @@ function toCells(inv: InvoiceListItem): string[] {
     inv.total_tax.toFixed(2),
     inv.total_amount.toFixed(2),
     inv.status,
-    inv.order_public_id,
+    // Plain number for spreadsheets; blank until the invoices API sends it.
+    inv.order_number != null ? String(inv.order_number) : "",
   ];
 }
 

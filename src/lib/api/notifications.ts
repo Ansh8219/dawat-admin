@@ -60,9 +60,19 @@ export function markAdminNotificationRead(accessToken: string, publicId: string)
   });
 }
 
-/** POST /api/admin/notifications/read-all/ — optionally only one business. */
-export function markAllAdminNotificationsRead(accessToken: string, businessType?: BusinessType) {
-  const query = businessType ? `?business_type=${encodeURIComponent(businessType)}` : "";
+/**
+ * POST /api/admin/notifications/read-all/ — optionally only one business and/or one
+ * notification type (e.g. `table_booking`); other notifications stay unread.
+ */
+export function markAllAdminNotificationsRead(
+  accessToken: string,
+  businessType?: BusinessType,
+  type?: AdminNotificationType,
+) {
+  const qs = new URLSearchParams();
+  if (businessType) qs.set("business_type", businessType);
+  if (type) qs.set("type", type);
+  const query = qs.toString() ? `?${qs.toString()}` : "";
   return apiRequest<AdminNotificationReadAllData>(`/api/admin/notifications/read-all/${query}`, {
     method: "POST",
     accessToken,
@@ -100,6 +110,8 @@ export function notificationTarget(n: AdminNotification): NotificationTarget {
       return { ...base, to: "/hall-enquiries" };
     case "hall_booking":
       return { ...base, to: "/hall-bookings" };
+    case "table_booking":
+      return { ...base, to: "/bookings" };
     case "inventory_item":
       return { ...base, to: "/inventory", search: id ? { item: id } : undefined };
     default:
@@ -119,6 +131,8 @@ export function notificationTypeLabel(type: AdminNotificationType | undefined): 
       return "Hall enquiry";
     case "hall_booking":
       return "Hall booking";
+    case "table_booking":
+      return "Table booking";
     case "stock":
       return "Stock";
     case "purchase":
@@ -149,4 +163,24 @@ export function formatUnreadBadge(count: number): string | null {
 
 export function isUnreadNotification(n: Pick<AdminNotification, "is_read">): boolean {
   return !n.is_read;
+}
+
+export type PushDeviceData = { token: string; platform: "web"; app: string };
+
+/** PUT /api/notifications/device/ — upsert this browser's FCM token for the signed-in admin. */
+export function registerPushDevice(accessToken: string, token: string) {
+  return apiRequest<PushDeviceData>("/api/notifications/device/", {
+    method: "PUT",
+    accessToken,
+    body: { token, platform: "web" },
+  });
+}
+
+/** DELETE /api/notifications/device/ — stop pushes to this browser (logout). Needs auth. */
+export function removePushDevice(accessToken: string, token: string) {
+  return apiRequest<{ removed: boolean }>("/api/notifications/device/", {
+    method: "DELETE",
+    accessToken,
+    body: { token },
+  });
 }

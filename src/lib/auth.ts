@@ -11,6 +11,7 @@ import {
   resetPassword as resetPasswordApi,
 } from "./api/auth";
 import { ApiError } from "./api/types";
+import { cleanupPush, removeDeviceWithTokens } from "./push/web-push";
 import type { AdminAccess, AuthUser as ApiAuthUser, Business } from "./api/types";
 import { isBusinessTypeAllowed } from "./business-scope";
 import { businessTypeToPanel, type Panel } from "./panel";
@@ -138,6 +139,15 @@ function toErrorMessage(err: unknown, fallback: string): string {
   return fallback;
 }
 
+/**
+ * Stop FCM pushes to this browser for the admin who is leaving. The DELETE goes out with the
+ * tokens captured here (before the session is cleared); nothing waits for it.
+ */
+function stopPushForSession(tokens: AuthTokens | null) {
+  if (!isBrowser()) return;
+  void cleanupPush(tokens ? removeDeviceWithTokens(tokens) : null);
+}
+
 function clearSession() {
   return { user: null, tokens: null, panel: null, business: null, access: null } as const;
 }
@@ -240,7 +250,10 @@ export const useAuth = create<AuthState>()(
         }
       },
 
-      logout: () => set(clearSession()),
+      logout: () => {
+        stopPushForSession(get().tokens);
+        set(clearSession());
+      },
 
       selectBusiness: (biz) => {
         const panel = businessTypeToPanel(biz.type);
@@ -370,6 +383,7 @@ export const useAuth = create<AuthState>()(
           } catch (err) {
             // A flaky network must not end the session; only a real rejection does.
             if (err instanceof ApiError && err.code === "network_error") return false;
+            stopPushForSession(get().tokens);
             set(clearSession());
             return false;
           } finally {
