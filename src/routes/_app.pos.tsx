@@ -323,11 +323,12 @@ function POSCounter({ businessId }: { businessId: string }) {
 
   async function submitCode() {
     if (lookingUp) return;
-    // Format: "22*2+67" -> item 22 x2, item 67 x1. "+" separates items, "*" sets quantity.
+    // Format: "2*22+67" -> item 22 x2, item 67 x1. "+" separates items, "qty*code" sets quantity.
     const entries = code
       .split("+")
       .map((part) => {
-        const [c, q] = part.split("*").map((x) => x.trim());
+        const pieces = part.split("*").map((x) => x.trim());
+        const [q, c] = pieces.length > 1 ? pieces : [undefined, pieces[0]];
         const n = Math.floor(Number(q));
         return { code: c ?? "", qty: q && Number.isFinite(n) && n > 0 ? Math.min(99, n) : 1 };
       })
@@ -531,7 +532,7 @@ function POSCounter({ businessId }: { businessId: string }) {
             <Input
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="Code*Qty, e.g. 22*2+67*3"
+              placeholder="Qty*Code, e.g. 2*22+3*67"
               maxLength={80}
               onKeyDown={(e) => e.key === "Enter" && void submitCode()}
               disabled={lookingUp}
