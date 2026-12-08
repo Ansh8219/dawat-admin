@@ -1002,9 +1002,16 @@ export interface AdminOrder {
   preparation_minutes: number | null;
   item_count: number | null;
   reject_reason: string | null;
-  /** Set when the customer cancelled before preparing. */
+  /** Set when the order was cancelled (by the customer, or by the driver at the address). */
   cancelled_at: string | null;
   cancel_reason: string | null;
+  /** Who cancelled the order; null when it isn't cancelled (or the server didn't say). */
+  cancelled_by?: AdminOrderCancelledBy | null;
+  /**
+   * What the customer still owes. Non-zero for a COD order the driver cancelled until the
+   * customer pays it online; 0 otherwise.
+   */
+  amount_due?: number;
   /** ISO timestamp; admin payload also mirrors this as ordered_at. */
   created_at: string;
   ordered_at: string | null;
@@ -1018,7 +1025,11 @@ export interface AdminOrder {
   pickup_photo_url?: string | null;
   /** Driver's photo at handover to the customer. May be a signed, expiring URL. */
   delivery_photo_url?: string | null;
+  /** Driver's photo at the address when they cancelled. May be a signed, expiring URL. */
+  cancel_photo_url?: string | null;
 }
+
+export type AdminOrderCancelledBy = "driver" | "customer";
 
 export interface AdminOrderListParams {
   tab: AdminOrderTab;

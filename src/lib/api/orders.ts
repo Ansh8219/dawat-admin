@@ -31,6 +31,8 @@ function normalizeOrder(order: AdminOrder): AdminOrder {
     reject_reason: order.reject_reason ?? null,
     cancelled_at: order.cancelled_at ?? null,
     cancel_reason: order.cancel_reason ?? null,
+    cancelled_by: order.cancelled_by ?? null,
+    amount_due: Number(order.amount_due ?? 0) || 0,
     created_at: order.created_at ?? order.ordered_at ?? "",
     ordered_at: order.ordered_at ?? order.created_at ?? null,
     delivered_at: order.delivered_at ?? null,
@@ -45,6 +47,7 @@ function normalizeOrder(order: AdminOrder): AdminOrder {
     items: order.items ?? [],
     pickup_photo_url: order.pickup_photo_url ?? null,
     delivery_photo_url: order.delivery_photo_url ?? null,
+    cancel_photo_url: order.cancel_photo_url ?? null,
   };
 }
 
@@ -205,6 +208,36 @@ export function orderRef(n: number | string | null | undefined): string {
 
 export function isCancelledStatus(status: string | undefined): boolean {
   return status === "cancelled";
+}
+
+/** "Cancelled by driver" / "Cancelled by customer" / "Cancelled" when the server didn't say. */
+export function cancelledByLabel(cancelledBy: string | null | undefined): string {
+  if (cancelledBy === "driver") return "Cancelled by driver";
+  if (cancelledBy === "customer") return "Cancelled by customer";
+  return "Cancelled";
+}
+
+function isCashPayment(method: string | null | undefined): boolean {
+  const key = method?.trim().toLowerCase();
+  return key === "cod" || key === "cash";
+}
+
+/**
+ * Payment line for a COD order the driver cancelled at the address: what the customer still
+ * owes, or that they settled it online. Null for every other order.
+ */
+export function driverCancelDues(
+  order: Pick<
+    AdminOrder,
+    "status" | "cancelled_by" | "payment_method" | "payment_status" | "amount_due"
+  >,
+): { kind: "unpaid"; amount: number } | { kind: "paid" } | null {
+  if (!isCancelledStatus(order.status) || order.cancelled_by !== "driver") return null;
+  if (!isCashPayment(order.payment_method)) return null;
+  const due = order.amount_due ?? 0;
+  if (due > 0) return { kind: "unpaid", amount: due };
+  if (order.payment_status?.trim().toLowerCase() === "paid") return { kind: "paid" };
+  return null;
 }
 
 /** Wallet / online orders are refunded automatically on reject; COD is not. */

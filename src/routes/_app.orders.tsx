@@ -44,6 +44,8 @@ import {
   acceptSecondsLeft,
   ACCEPT_WARN_SECONDS,
   startAdminOrderPreparing,
+  cancelledByLabel,
+  driverCancelDues,
   formatCancelledAt,
   formatDeliveredAt,
   isAutoRefundPayment,
@@ -826,7 +828,7 @@ function OrdersPage() {
                 {isCancelledStatus(selected.status) && (
                   <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <CancelledBadge />
+                      <CancelledBadge order={selected} />
                       {formatCancelledAt(selected.cancelled_at) && (
                         <span className="text-xs text-muted-foreground">
                           {formatCancelledAt(selected.cancelled_at)}
@@ -838,6 +840,19 @@ function OrdersPage() {
                         <span className="text-muted-foreground">No reason given</span>
                       )}
                     </div>
+                    {selected.cancelled_by === "driver" && (
+                      <div className="mt-3 border-t border-destructive/20 pt-3">
+                        <div className="text-[11px] font-semibold text-muted-foreground">
+                          Assigned driver
+                        </div>
+                        {selected.driver ? (
+                          <DriverRow driver={selected.driver} />
+                        ) : (
+                          <div className="mt-1 text-xs text-muted-foreground">Not available</div>
+                        )}
+                      </div>
+                    )}
+                    <CustomerDues order={selected} className="mt-3" />
                   </div>
                 )}
 
@@ -1039,10 +1054,11 @@ function OrderTicket({
 
         {isCancelled && (
           <div className="mt-3 rounded-lg border border-destructive/25 bg-destructive/5 px-3 py-2">
-            <CancelledBadge />
+            <CancelledBadge order={order} />
             {order.cancel_reason?.trim() && (
               <div className="mt-2 line-clamp-2 text-xs text-foreground">{order.cancel_reason}</div>
             )}
+            <CustomerDues order={order} className="mt-2" />
           </div>
         )}
 
@@ -1130,7 +1146,7 @@ function OrderTicket({
             ) : isCancelled ? (
               <>
                 <Ban className="h-4 w-4 text-destructive" />
-                Cancelled by customer
+                {cancelledByLabel(order.cancelled_by)}
               </>
             ) : isReadyTrack ? (
               <>
@@ -1150,12 +1166,49 @@ function OrderTicket({
   );
 }
 
-function CancelledBadge() {
+function CancelledBadge({ order }: { order: Pick<AdminOrder, "cancelled_by"> }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-full border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-[11px] font-semibold text-destructive">
       <Ban className="h-3 w-3" />
-      Cancelled by customer
+      {cancelledByLabel(order.cancelled_by)}
     </span>
+  );
+}
+
+/** Dues line for a COD order the driver cancelled; renders nothing for other orders. */
+function CustomerDues({ order, className }: { order: AdminOrder; className?: string }) {
+  const dues = driverCancelDues(order);
+  if (!dues) return null;
+  return dues.kind === "unpaid" ? (
+    <div className={cn("text-xs font-semibold text-destructive", className)}>
+      Customer dues: {formatOrderMoney(dues.amount)} (unpaid)
+    </div>
+  ) : (
+    <div className={cn("text-xs font-semibold text-success", className)}>Dues paid online</div>
+  );
+}
+
+function DriverRow({ driver }: { driver: NonNullable<AdminOrder["driver"]> }) {
+  const name = driver.full_name?.trim();
+  const phone = driver.phone?.trim();
+  const photo = driver.profile_picture_url;
+  return (
+    <div className="mt-2 flex items-center gap-3">
+      {photo ? (
+        <img src={photo} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+      ) : (
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground">
+          {driverInitials(name || "Driver")}
+        </div>
+      )}
+      <div className="min-w-0">
+        <div className="truncate text-sm font-semibold">{name || "Driver"}</div>
+        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+          <Phone className="h-3 w-3" />
+          {phone || "—"}
+        </div>
+      </div>
+    </div>
   );
 }
 

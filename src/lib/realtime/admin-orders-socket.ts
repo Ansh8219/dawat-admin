@@ -31,6 +31,8 @@ export type AdminOrderWsEvent = WsBusinessFields & {
   status: string;
   tab: AdminOrderTab;
   at: string;
+  /** Who cancelled, when the server includes it on a cancelled order's update. */
+  cancelled_by?: "driver" | "customer" | null;
 };
 
 export type InventoryStockStatus = "low_stock" | "out_of_stock";

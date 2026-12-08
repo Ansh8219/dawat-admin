@@ -5,6 +5,7 @@ import { adminOrdersKeys } from "@/lib/api/admin-orders-keys";
 import {
   formatOrderMoney,
   formatOrderNumber,
+  cancelledByLabel,
   isCancelledStatus,
   orderRef,
   tableLabel,
@@ -214,7 +215,7 @@ export function useAdminOrdersSocket(options: UseAdminOrdersSocketOptions = {}) 
       if (event.type === "order.updated" && isCancelledStatus(event.status)) {
         const title = withBusinessTag(
           event.business_type,
-          `${orderLabel(event)} cancelled by customer`,
+          `${orderLabel(event)} ${cancelledByLabel(event.cancelled_by).toLowerCase()}`,
         );
         const dest = destFor(event, "/orders");
         if (playSoundRef.current) playAlertTone(event.business_type);

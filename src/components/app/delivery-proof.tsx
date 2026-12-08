@@ -6,26 +6,38 @@ import type { AdminOrder } from "@/lib/api/types";
 type Lightbox = { src: string; label: string };
 
 /**
- * Driver proof photos for an order. URLs are used exactly as the API returns
+ * Driver proof photos for an order (pickup, delivery, and the photo taken at the address when
+ * the driver cancelled). URLs are used exactly as the API returns
  * them (they may be signed and expire), so nothing here caches them.
  */
 export function DeliveryProof({
   order,
 }: {
-  order: Pick<AdminOrder, "pickup_photo_url" | "delivery_photo_url">;
+  order: Pick<
+    AdminOrder,
+    "pickup_photo_url" | "delivery_photo_url" | "cancel_photo_url" | "cancelled_by"
+  >;
 }) {
   const [lightbox, setLightbox] = useState<Lightbox | null>(null);
   const pickup = order.pickup_photo_url ?? null;
   const delivery = order.delivery_photo_url ?? null;
+  const cancel = order.cancel_photo_url ?? null;
+  const driverCancelled = order.cancelled_by === "driver";
 
-  if (!pickup && !delivery) return null;
+  if (!pickup && !delivery && !cancel) return null;
 
   return (
     <section className="rounded-xl border bg-card p-4">
       <h3 className="text-sm font-semibold">Delivery proof</h3>
       <div className="mt-3 flex flex-wrap gap-4">
         <ProofThumb label="Pickup photo" src={pickup} onOpen={setLightbox} />
-        <ProofThumb label="Delivery photo" src={delivery} onOpen={setLightbox} />
+        {/* A driver-cancelled order never reached handover: no empty delivery slot. */}
+        {(delivery || !driverCancelled) && (
+          <ProofThumb label="Delivery photo" src={delivery} onOpen={setLightbox} />
+        )}
+        {(cancel || driverCancelled) && (
+          <ProofThumb label="Cancel photo" src={cancel} onOpen={setLightbox} />
+        )}
       </div>
 
       <Dialog open={!!lightbox} onOpenChange={(open) => !open && setLightbox(null)}>
