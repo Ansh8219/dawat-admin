@@ -38,10 +38,9 @@ import {
   orderPhone,
   orderStatusLabel,
   rejectAdminOrder,
-  showsSincePlacedClock,
+  showsCountdown,
   isOrderLate,
-  sincePlacedSeconds,
-  acceptSecondsLeft,
+  orderSecondsLeft,
   ACCEPT_WARN_SECONDS,
   startAdminOrderPreparing,
   cancelledByLabel,
@@ -287,7 +286,7 @@ function OrdersPage() {
   }, [boardTick, refresh, consumeHighlight, consumeCancelled, tab]);
 
   useEffect(() => {
-    if (!showsSincePlacedClock(tab)) return;
+    if (!showsCountdown(tab)) return;
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, [tab]);
@@ -317,21 +316,15 @@ function OrdersPage() {
   const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const prepMinutes = prepCustom.trim() ? Number(prepCustom) : prepChoice;
-  const selectedSince = selected ? sincePlacedSeconds(selected, now, loadedAt) : null;
-  const selectedLeft =
-    selected && tab === "new" && isPlacedStatus(selected.status)
-      ? acceptSecondsLeft(selected, now, loadedAt)
-      : null;
+  const selectedLeft = selected ? orderSecondsLeft(selected, tab, now, loadedAt) : null;
   const selectedTimeLabel = !selected
     ? ""
     : selectedLeft != null
       ? selectedLeft > 0
-        ? `Accept within ${formatDuration(selectedLeft)}`
+        ? `${tab === "new" ? "Accept within" : "Ready in"} ${formatDuration(selectedLeft)}`
         : "Late · 00:00"
-      : showsSincePlacedClock(tab) && selectedSince != null
-        ? `Since placed ${formatDuration(selectedSince)}`
-        : (formatDeliveredAt(selected.delivered_at) ??
-          `Placed ${formatPlacedAt(selected.created_at)}`);
+      : (formatDeliveredAt(selected.delivered_at) ??
+        `Placed ${formatPlacedAt(selected.created_at)}`);
 
   function handleActionError(err: unknown, fallback: string) {
     if (handleAuthError(err)) return;
@@ -964,12 +957,10 @@ function OrderTicket({
   const isRejected = order.status === "rejected";
   const isDelivered = order.status === "delivered" || order.status === "past";
   const isCancelled = isCancelledStatus(order.status);
-  const liveClock = showsSincePlacedClock(tab);
-  const waiting = liveClock ? sincePlacedSeconds(order, now, loadedAt) : null;
   const isLate = isOrderLate(order, tab, now, loadedAt);
-  // New orders count DOWN to the accept deadline; other tabs keep the "since placed" clock.
-  const acceptLeft = tab === "new" && isPlaced ? acceptSecondsLeft(order, now, loadedAt) : null;
-  const acceptWarn = acceptLeft != null && !isLate && acceptLeft <= ACCEPT_WARN_SECONDS;
+  // New orders count down to the accept deadline, preparing orders to the end of the prep time.
+  const secondsLeft = orderSecondsLeft(order, tab, now, loadedAt);
+  const countdownWarn = secondsLeft != null && !isLate && secondsLeft <= ACCEPT_WARN_SECONDS;
   const closedAt = formatDeliveredAt(order.delivered_at) ?? formatCancelledAt(order.cancelled_at);
   const address = order.address?.formatted_address?.trim() || orderAddressLine(order);
   const itemCount = orderItemCount(order);
@@ -1010,23 +1001,23 @@ function OrderTicket({
             </div>
           </div>
 
-          {liveClock && waiting != null ? (
+          {secondsLeft != null ? (
             <div
               className={cn(
                 "flex shrink-0 flex-col items-end rounded-lg px-3 py-2",
                 isLate
                   ? "bg-destructive text-destructive-foreground"
-                  : acceptWarn
+                  : countdownWarn
                     ? "bg-warning text-warning-foreground"
                     : "bg-muted/80 text-foreground",
               )}
             >
               <div className="flex items-center gap-1 text-[11px] font-semibold opacity-70">
                 <Timer className="h-3 w-3" />
-                {isLate ? "Late" : acceptLeft != null ? "Accept within" : "Since placed"}
+                {isLate ? "Late" : tab === "new" ? "Accept within" : "Ready in"}
               </div>
               <div className="font-mono text-lg font-semibold tabular-nums leading-none">
-                {formatDuration(acceptLeft ?? waiting)}
+                {formatDuration(secondsLeft)}
               </div>
             </div>
           ) : closedAt ? (

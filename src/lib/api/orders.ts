@@ -324,8 +324,8 @@ export function isPickedUpStatus(status: string | undefined): boolean {
   return status === "picked_up" || status === "on_the_way";
 }
 
-/** Live clock belongs on new and preparing only. Past `waiting_seconds` is null. */
-export function showsSincePlacedClock(tab: AdminOrderTab): boolean {
+/** Live countdown belongs on new and preparing only. Past `waiting_seconds` is null. */
+export function showsCountdown(tab: AdminOrderTab): boolean {
   return tab === "new" || tab === "preparing";
 }
 
@@ -374,15 +374,36 @@ export function isOrderLate(
   now: number,
   loadedAt: number,
 ): boolean {
+  return orderSecondsLeft(order, tab, now, loadedAt) === 0;
+}
+
+/**
+ * Countdown on the New and Preparing tabs: seconds left until the order is late, stopping
+ * at 0 (null when there is no limit or the start time is unknown).
+ */
+export function orderSecondsLeft(
+  order: Pick<
+    AdminOrder,
+    | "status"
+    | "preparation_minutes"
+    | "created_at"
+    | "ordered_at"
+    | "waiting_seconds"
+    | "accepted_at"
+  >,
+  tab: AdminOrderTab,
+  now: number,
+  loadedAt: number,
+): number | null {
   const limit = orderLateAfterSeconds(order, tab);
-  if (limit == null) return false;
+  if (limit == null) return null;
   // Prep timer starts when the kitchen accepted, not when the customer placed.
   const acceptedMs = order.accepted_at ? new Date(order.accepted_at).getTime() : NaN;
-  if (tab === "preparing" && !Number.isNaN(acceptedMs)) {
-    return Math.floor((now - acceptedMs) / 1000) >= limit;
-  }
-  const waited = sincePlacedSeconds(order, now, loadedAt);
-  return waited != null && waited >= limit;
+  const elapsed =
+    tab === "preparing" && !Number.isNaN(acceptedMs)
+      ? Math.max(0, Math.floor((now - acceptedMs) / 1000))
+      : sincePlacedSeconds(order, now, loadedAt);
+  return elapsed == null ? null : Math.max(0, limit - elapsed);
 }
 
 /** Accept countdown for a new order: seconds left, stopping at 0 (null when unknown). */

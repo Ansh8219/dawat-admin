@@ -185,12 +185,12 @@ export function stopNewOrderAlarm() {
   }
 }
 
-/** Warning tone + spoken "Order is getting late" for a delayed order. */
+/** Warning tone + spoken "Order is delayed" for a delayed order. */
 export function playLateOrderAlert(code?: string) {
   playAlertTone();
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   try {
-    const text = code ? `Order ${code} is getting late` : "Order is getting late";
+    const text = code ? `Order ${code} is delayed` : "Order is delayed";
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = "en-IN";
     utter.rate = 0.95;

@@ -37,7 +37,7 @@ export async function fetchAllOrders(tab: AdminOrderTab): Promise<AdminOrder[]> 
 
 /**
  * Global late-order watcher. Mount in the authenticated `_app` layout so the
- * "Order is getting late" sound + toast fire on every page, not just Orders.
+ * "Order is delayed" sound + toast fire on every page, not just Orders.
  * Data refreshes every minute and instantly on WS events (queries are invalidated
  * through `adminOrdersKeys.all`).
  */
@@ -87,11 +87,11 @@ export function useLateOrderWatcher() {
       if (alerted.current.has(order.public_id)) continue;
       if (!isOrderLate(order, tab, now, loadedAt)) continue;
       alerted.current.add(order.public_id);
-      // Spoken as "Order 1043 is getting late" (a "#" would be read aloud).
+      // Spoken as "Order 1043 is delayed" (a "#" would be read aloud).
       playLateOrderAlert(order.order_number != null ? String(order.order_number) : undefined);
       const biz = order.businesses?.[0];
       const dest = { businessPublicId: biz?.public_id, businessType: biz?.type, to: "/orders" };
-      const title = withBusinessTag(biz?.type, `${orderRef(order.order_number)} is getting late`);
+      const title = withBusinessTag(biz?.type, `${orderRef(order.order_number)} is delayed`);
       const description = tab === "new" ? "Not accepted yet" : "Preparation time exceeded";
       toast.error(title, {
         description,
