@@ -9,6 +9,7 @@ import { invoiceFieldLabel } from "@/lib/api/invoices";
 import { ApiError, type Business, type BusinessOrderingCard } from "@/lib/api/types";
 import { withAuthRetry } from "@/lib/api/with-auth";
 import { useAuth } from "@/lib/auth";
+import { usePanel } from "@/lib/use-panel";
 import { closedChannels, normalizeOrdering, outletOrderingQueryKey } from "@/lib/order-channels";
 import { businessTypeToPanel, getPanelMeta } from "@/lib/panel";
 import { useQueryClient } from "@tanstack/react-query";
@@ -80,6 +81,13 @@ function BusinessesPage() {
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const panel = usePanel();
+  // Restaurant panel shows only the restaurant's invoice details, bakery only the bakery's.
+  const invoiceType = panel === "restaurant" || panel === "bakery" ? panel : null;
+  const showsInvoice = useCallback(
+    (b: Business) => !invoiceType || String(b.type) === invoiceType,
+    [invoiceType],
+  );
 
   const handleAuthError = useCallback(
     (err: unknown) => {
@@ -135,10 +143,18 @@ function BusinessesPage() {
     const partial = businesses.filter(
       (b) => b.is_accepting_orders && closedChannels(b, String(b.type)).length > 0,
     ).length;
-    const invoiceReady = businesses.filter((b) => b.is_invoice_ready).length;
+    const invoiceBusinesses = businesses.filter(showsInvoice);
+    const invoiceReady = invoiceBusinesses.filter((b) => b.is_invoice_ready).length;
     const menuItems = businesses.reduce((sum, b) => sum + (b.menu_items_count ?? 0), 0);
-    return { total: businesses.length, open, partial, invoiceReady, menuItems };
-  }, [businesses]);
+    return {
+      total: businesses.length,
+      open,
+      partial,
+      invoiceReady,
+      invoiceTotal: invoiceBusinesses.length,
+      menuItems,
+    };
+  }, [businesses, showsInvoice]);
 
   return (
     <div>
@@ -199,10 +215,10 @@ function BusinessesPage() {
               />
               <SummaryStat
                 label="Invoice ready"
-                value={`${summary.invoiceReady}/${summary.total}`}
+                value={`${summary.invoiceReady}/${summary.invoiceTotal}`}
                 hint="GST details complete"
                 icon={<FileText className="h-4 w-4" />}
-                tone={summary.invoiceReady === summary.total ? "success" : "warn"}
+                tone={summary.invoiceReady === summary.invoiceTotal ? "success" : "warn"}
               />
               <SummaryStat
                 label="Menu items"
@@ -217,6 +233,7 @@ function BusinessesPage() {
                 <BusinessOverviewCard
                   key={biz.public_id}
                   business={biz}
+                  showInvoice={showsInvoice(biz)}
                   onOrderingUpdated={applyOrdering}
                 />
               ))}
@@ -268,9 +285,11 @@ function SummaryStat({
 
 function BusinessOverviewCard({
   business,
+  showInvoice,
   onOrderingUpdated,
 }: {
   business: Business;
+  showInvoice: boolean;
   onOrderingUpdated: (card: BusinessOrderingCard) => void;
 }) {
   const theme = themeFor(String(business.type));
@@ -312,7 +331,7 @@ function BusinessOverviewCard({
             <div className="mt-2 flex flex-wrap gap-2">
               <StatusBadge status={open ? "Active" : "Inactive"} />
               <OrderingStatusBadges business={{ ...business, type: String(business.type) }} />
-              {ready ? (
+              {!showInvoice ? null : ready ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success/10 px-3 py-0.5 text-xs font-medium text-success">
                   <CheckCircle2 className="h-3 w-3" /> Invoice ready
                 </span>
@@ -360,51 +379,55 @@ function BusinessOverviewCard({
           />
         )}
 
-        <div className="rounded-2xl border bg-background/70 p-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <div className="text-xs font-semibold">Invoice details</div>
-            {business.invoice_prefix ? (
-              <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
-                {business.invoice_prefix}
-              </span>
-            ) : (
-              <span className="text-[11px] text-muted-foreground">No prefix</span>
+        {showInvoice && (
+          <div className="rounded-2xl border bg-background/70 p-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <div className="text-xs font-semibold">Invoice details</div>
+              {business.invoice_prefix ? (
+                <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                  {business.invoice_prefix}
+                </span>
+              ) : (
+                <span className="text-[11px] text-muted-foreground">No prefix</span>
+              )}
+            </div>
+
+            {!ready && (
+              <Link
+                to="/settings"
+                search={{ tab: "businesses" }}
+                className="mb-3 block rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning hover:bg-warning/15"
+              >
+                <span className="font-semibold">Invoice details incomplete</span>
+                {missing.length > 0 ? (
+                  <>
+                    {" — missing "}
+                    <b>{missing.map(invoiceFieldLabel).join(", ")}</b>
+                  </>
+                ) : null}
+              </Link>
             )}
+
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-xs">
+              <dt className="text-muted-foreground">Legal name</dt>
+              <dd className="truncate font-medium">{business.legal_name || "—"}</dd>
+              <dt className="text-muted-foreground">GSTIN</dt>
+              <dd className="truncate font-mono">{business.gst_number || "—"}</dd>
+              <dt className="text-muted-foreground">Invoice prefix</dt>
+              <dd className="truncate font-mono">{business.invoice_prefix || "—"}</dd>
+            </dl>
           </div>
+        )}
 
-          {!ready && (
-            <Link
-              to="/settings"
-              search={{ tab: "businesses" }}
-              className="mb-3 block rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs leading-relaxed text-warning hover:bg-warning/15"
-            >
-              <span className="font-semibold">Invoice details incomplete</span>
-              {missing.length > 0 ? (
-                <>
-                  {" — missing "}
-                  <b>{missing.map(invoiceFieldLabel).join(", ")}</b>
-                </>
-              ) : null}
-            </Link>
-          )}
-
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-xs">
-            <dt className="text-muted-foreground">Legal name</dt>
-            <dd className="truncate font-medium">{business.legal_name || "—"}</dd>
-            <dt className="text-muted-foreground">GSTIN</dt>
-            <dd className="truncate font-mono">{business.gst_number || "—"}</dd>
-            <dt className="text-muted-foreground">Invoice prefix</dt>
-            <dd className="truncate font-mono">{business.invoice_prefix || "—"}</dd>
-          </dl>
-        </div>
-
-        <div className="mt-auto flex flex-wrap gap-2 pt-1">
-          <Button asChild className="rounded-lg">
-            <Link to="/settings" search={{ tab: "businesses" }}>
-              Edit invoice details
-            </Link>
-          </Button>
-        </div>
+        {showInvoice && (
+          <div className="mt-auto flex flex-wrap gap-2 pt-1">
+            <Button asChild className="rounded-lg">
+              <Link to="/settings" search={{ tab: "businesses" }}>
+                Edit invoice details
+              </Link>
+            </Button>
+          </div>
+        )}
       </div>
     </article>
   );
