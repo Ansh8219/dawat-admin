@@ -29,6 +29,7 @@ import { ApiError } from "@/lib/api/types";
 import type { Business, BusinessInvoiceDetails } from "@/lib/api/types";
 import { withAuthRetry } from "@/lib/api/with-auth";
 import { useAuth } from "@/lib/auth";
+import { usePanel } from "@/lib/use-panel";
 import { cn } from "@/lib/utils";
 import { AlertTriangle, CheckCircle2, FileText, Loader2, Pencil } from "lucide-react";
 import { toast } from "sonner";
@@ -51,6 +52,9 @@ function sortRows(a: Row, b: Row): number {
 
 export function BusinessInvoiceDetailsPanel() {
   const navigate = useNavigate();
+  const panel = usePanel();
+  // Restaurant panel shows only restaurant details, bakery only bakery; other panels show both.
+  const panelType = panel === "restaurant" || panel === "bakery" ? panel : null;
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -72,8 +76,8 @@ export function BusinessInvoiceDetailsPanel() {
     setLoading(true);
     setLoadError("");
     try {
-      const businesses = (await withAuthRetry((token) => listBusinesses(token))).filter((b) =>
-        INVOICE_BUSINESS_TYPES.has(b.type),
+      const businesses = (await withAuthRetry((token) => listBusinesses(token))).filter(
+        (b) => INVOICE_BUSINESS_TYPES.has(b.type) && (!panelType || b.type === panelType),
       );
       const settled = await Promise.allSettled(
         businesses.map((b) =>
@@ -103,7 +107,7 @@ export function BusinessInvoiceDetailsPanel() {
     } finally {
       setLoading(false);
     }
-  }, [handleAuthError]);
+  }, [handleAuthError, panelType]);
 
   useEffect(() => {
     void load();
@@ -151,7 +155,9 @@ export function BusinessInvoiceDetailsPanel() {
         </div>
       ) : rows.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">
-          No restaurant or bakery businesses found.
+          {panelType
+            ? `No ${panelType} business found.`
+            : "No restaurant or bakery businesses found."}
         </p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
