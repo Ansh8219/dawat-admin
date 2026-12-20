@@ -39,6 +39,7 @@ import { useTableBookingAlerts } from "@/lib/table-booking-alerts";
 import { panelToBusinessType } from "@/lib/panel";
 import { adminNotificationsKeys, markAllAdminNotificationsRead } from "@/lib/api/notifications";
 import { setUnreadCounts, unreadOfType, useUnreadCounts } from "@/hooks/use-cross-business";
+import { useTabVisible } from "@/hooks/use-tab-visible";
 import {
   Calendar,
   CalendarClock,
@@ -154,19 +155,6 @@ function formatRupees(amount: string): string {
 
 function formatPhone(countryCode: string, phoneNumber: string): string {
   return `${countryCode} ${phoneNumber}`.trim();
-}
-
-/** True while this browser tab is visible. */
-function useTabVisible(): boolean {
-  const [visible, setVisible] = useState(
-    () => typeof document === "undefined" || document.visibilityState === "visible",
-  );
-  useEffect(() => {
-    const onChange = () => setVisible(document.visibilityState === "visible");
-    document.addEventListener("visibilitychange", onChange);
-    return () => document.removeEventListener("visibilitychange", onChange);
-  }, []);
-  return visible;
 }
 
 function DiningTableBookings() {

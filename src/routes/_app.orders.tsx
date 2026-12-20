@@ -61,6 +61,7 @@ import { BUSINESS_ACCESS_DENIED_MESSAGE } from "@/lib/api/client";
 import { isBusinessAccessDenied } from "@/lib/business-scope";
 import { useAuth } from "@/lib/auth";
 import { useKitchenAlerts } from "@/lib/kitchen-alerts";
+import { useTabVisible } from "@/hooks/use-tab-visible";
 import { resolveNewOrder } from "@/lib/new-order-alarm";
 import { usePanelMeta } from "@/lib/use-panel";
 import { cn } from "@/lib/utils";
@@ -133,7 +134,9 @@ function OrdersPage() {
   const [actingId, setActingId] = useState<string | null>(null);
   const [highlightedIds, setHighlightedIds] = useState<Set<string>>(() => new Set());
   const boardTick = useKitchenAlerts((s) => s.boardTick);
+  const newOrderBadge = useKitchenAlerts((s) => s.newOrderBadge);
   const clearNewOrderBadge = useKitchenAlerts((s) => s.clearNewOrderBadge);
+  const tabVisible = useTabVisible();
   const consumeHighlight = useKitchenAlerts((s) => s.consumeHighlight);
   const consumeCancelled = useKitchenAlerts((s) => s.consumeCancelled);
   const { order: orderParam } = Route.useSearch();
@@ -249,10 +252,11 @@ function OrdersPage() {
     };
   }, [orderParam, handleAuthError, navigate]);
 
-  // Clear nav badge while staff is on the kitchen board.
+  // Keep the nav badge at zero while staff is on the kitchen board: clear it on open and again
+  // whenever an order arrives while the page is open, once the tab is visible.
   useEffect(() => {
-    clearNewOrderBadge();
-  }, [clearNewOrderBadge]);
+    if (newOrderBadge > 0 && tabVisible) clearNewOrderBadge();
+  }, [newOrderBadge, tabVisible, clearNewOrderBadge]);
 
   // Soft-refresh + highlight when global kitchen WS ticks (layout-owned socket).
   useEffect(() => {

@@ -273,7 +273,10 @@ function SelectPanelPage() {
               const Icon = panel ? panelIcons[panel] : Cake;
               const theme = themeStyles.primary;
               const selected = current === biz.public_id || (!current && currentPanel === panel);
-              const imageSrc = biz.image || meta?.image || "/panels/restaurant.jpg";
+              // The restaurant's uploaded image is its logo, which reads badly as a banner.
+              const imageSrc =
+                (panel === "restaurant" ? meta?.image : biz.image || meta?.image) ||
+                "/panels/restaurant.jpg";
               const imageAlt = meta?.imageAlt ?? biz.name;
               const open = biz.is_accepting_orders;
               const isBanquet =
@@ -303,13 +306,7 @@ function SelectPanelPage() {
                 >
                   <div className="relative">
                     <div className="relative h-40 overflow-hidden rounded-t-[1.3rem] bg-muted sm:h-44">
-                      <img
-                        src={imageSrc}
-                        alt={imageAlt}
-                        className="h-full w-full object-cover"
-                        loading="eager"
-                      />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15" />
+                      <CardHeroImage src={imageSrc} alt={imageAlt} />
 
                       <div className="absolute left-3 top-3 flex flex-wrap gap-2">
                         <span
@@ -457,5 +454,51 @@ function SelectPanelPage() {
         </footer>
       </div>
     </div>
+  );
+}
+
+/**
+ * Wide photos fill the banner. Square-ish images (logos) would be zoomed and cropped by
+ * object-cover, so show them whole over a blurred copy of themselves instead.
+ */
+function CardHeroImage({ src, alt }: { src: string; alt: string }) {
+  const [isLogo, setIsLogo] = useState(false);
+
+  useEffect(() => setIsLogo(false), [src]);
+
+  if (isLogo) {
+    return (
+      <>
+        <img
+          src={src}
+          alt=""
+          aria-hidden
+          className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl opacity-80"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-black/10" />
+        <img
+          src={src}
+          alt={alt}
+          className="relative h-full w-full object-contain px-4 pb-3 pt-11 drop-shadow-lg"
+          loading="eager"
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <img
+        src={src}
+        alt={alt}
+        className="h-full w-full object-cover"
+        loading="eager"
+        onLoad={(e) => {
+          const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+          if (w && h && w / h < 1.25) setIsLogo(true);
+        }}
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15" />
+    </>
   );
 }
