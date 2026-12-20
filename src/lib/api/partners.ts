@@ -21,6 +21,8 @@ export const PARTNER_REJECT_FIELDS: { value: PartnerRejectField; label: string; 
     { value: "profile_picture", label: "Profile picture", group: "Profile" },
     { value: "aadhaar_front", label: "Aadhaar front", group: "Documents" },
     { value: "aadhaar_back", label: "Aadhaar back", group: "Documents" },
+    { value: "pan_number", label: "PAN number", group: "Documents" },
+    { value: "pan_card", label: "PAN card photo", group: "Documents" },
     { value: "house_flat", label: "House / flat", group: "Address" },
     { value: "street", label: "Street", group: "Address" },
     { value: "city", label: "City", group: "Address" },
@@ -58,6 +60,7 @@ export function listPartners(accessToken: string, params: PartnerListParams = {}
 const EMPTY_DOCUMENTS: PartnerDocuments = {
   aadhaar_front_url: null,
   aadhaar_back_url: null,
+  pan_card_url: null,
   licence_front_url: null,
   licence_back_url: null,
   rc_front_url: null,
@@ -75,13 +78,18 @@ export function normalizePartner(partner: PartnerDetail): PartnerDetail {
       email: "",
       role: "",
     },
-    profile: partner.profile ?? {
-      full_name: "",
-      date_of_birth: null,
-      gender: null,
-      profile_picture_url: null,
-    },
-    documents: partner.documents ?? EMPTY_DOCUMENTS,
+    profile: partner.profile
+      ? { ...partner.profile, pan_number: partner.profile.pan_number ?? null }
+      : {
+          full_name: "",
+          date_of_birth: null,
+          gender: null,
+          profile_picture_url: null,
+          pan_number: null,
+        },
+    documents: partner.documents
+      ? { ...partner.documents, pan_card_url: partner.documents.pan_card_url ?? null }
+      : EMPTY_DOCUMENTS,
     address: partner.address ?? {
       house_flat: null,
       street: null,

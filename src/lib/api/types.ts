@@ -576,6 +576,8 @@ export type PartnerRejectField =
   | "profile_picture"
   | "aadhaar_front"
   | "aadhaar_back"
+  | "pan_number"
+  | "pan_card"
   | "house_flat"
   | "street"
   | "city"
@@ -644,11 +646,14 @@ export interface PartnerProfile {
   date_of_birth: string | null;
   gender: string | null;
   profile_picture_url: string | null;
+  /** e.g. "ABCDE1234F"; null when the driver has not entered it. */
+  pan_number: string | null;
 }
 
 export interface PartnerDocuments {
   aadhaar_front_url: string | null;
   aadhaar_back_url: string | null;
+  pan_card_url: string | null;
   licence_front_url: string | null;
   licence_back_url: string | null;
   rc_front_url: string | null;

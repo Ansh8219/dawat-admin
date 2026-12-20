@@ -95,6 +95,7 @@ function buildDocuments(docs: PartnerDocuments | null | undefined): DocItem[] {
       src: docs.aadhaar_front_url,
     },
     { key: "aadhaar_back", label: "Aadhaar back", group: "Identity", src: docs.aadhaar_back_url },
+    { key: "pan_card", label: "PAN card", group: "Identity", src: docs.pan_card_url },
     { key: "licence_front", label: "Licence front", group: "Licence", src: docs.licence_front_url },
     { key: "licence_back", label: "Licence back", group: "Licence", src: docs.licence_back_url },
     { key: "rc_front", label: "RC front", group: "Vehicle", src: docs.rc_front_url },
@@ -549,6 +550,11 @@ function PartnerDetailPage() {
                     label="Gender"
                     value={partner.profile?.gender}
                     needsRecheck={needsRecheck("gender")}
+                  />
+                  <Field
+                    label="PAN number"
+                    value={partner.profile?.pan_number}
+                    needsRecheck={needsRecheck("pan_number")}
                   />
                   <Field label="Role" value={partner.user?.role} />
                 </DetailCard>
