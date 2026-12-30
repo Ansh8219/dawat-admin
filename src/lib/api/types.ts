@@ -415,6 +415,8 @@ export interface CustomerSummary {
 
 export interface Customer {
   public_id: string;
+  /** Readable id for display and search, e.g. "CUS1123". Missing on older backends. */
+  customer_id?: string;
   full_name: string | null;
   country_code: string | null;
   phone_number: string | null;

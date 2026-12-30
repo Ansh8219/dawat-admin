@@ -474,7 +474,7 @@ function CustomersPage() {
                                 <div>
                                   <div className="font-medium">{displayName(c.full_name)}</div>
                                   <div className="text-xs text-muted-foreground">
-                                    {c.public_id ? `${c.public_id.slice(0, 8)}…` : "—"}
+                                    {c.customer_id ?? `${c.public_id.slice(0, 8)}…`}
                                   </div>
                                 </div>
                               </div>
@@ -625,6 +625,9 @@ function CustomersPage() {
             <>
               <SheetHeader>
                 <SheetTitle>{displayName(sel.full_name)}</SheetTitle>
+                {sel.customer_id ? (
+                  <div className="text-sm text-muted-foreground">{sel.customer_id}</div>
+                ) : null}
               </SheetHeader>
               <Tabs value={drawerTab} onValueChange={setDrawerTab} className="mt-4">
                 <TabsList className="w-full rounded-lg">
