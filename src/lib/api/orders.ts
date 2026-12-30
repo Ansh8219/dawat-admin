@@ -15,6 +15,8 @@ function normalizeOrder(order: AdminOrder): AdminOrder {
     payment_status: order.payment_status ?? null,
     subtotal: order.subtotal ?? 0,
     discount_amount: order.discount_amount ?? 0,
+    coins_redeemed: order.coins_redeemed ?? 0,
+    coin_discount: order.coin_discount ?? 0,
     tip_amount: order.tip_amount ?? 0,
     tip_source: order.tip_source ?? null,
     applied_offer: order.applied_offer ?? null,

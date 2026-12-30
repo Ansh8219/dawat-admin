@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useAccess } from "@/lib/access";
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { PageHeader } from "@/components/app/page-header";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,8 +16,11 @@ import {
   COINS_PER_STEP_MAX,
   diffRewardSettings,
   getRewardSettings,
+  isCoinSpendingOn,
+  MAX_REDEEM_PERCENT_DEFAULT,
   parseRewardSettingsForm,
   previewCoins,
+  previewRedeem,
   rewardSettingsToForm,
   updateRewardSettings,
   type RewardSettingsErrors,
@@ -77,12 +81,12 @@ function RewardsPage() {
       <PageHeader
         title="Rewards"
         crumbs={["Growth", "Rewards"]}
-        description="How customers earn coins on orders and bonus actions."
+        description="How customers earn coins and spend them at checkout."
       />
       <div className="p-4 sm:p-6 lg:p-8">
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="rounded-lg">
-            {superAdmin && <TabsTrigger value="earning">Earning Settings</TabsTrigger>}
+            {superAdmin && <TabsTrigger value="earning">Coin Settings</TabsTrigger>}
             <TabsTrigger value="rules">Bonus Rules</TabsTrigger>
           </TabsList>
           {superAdmin && (
@@ -122,7 +126,7 @@ function EarningSettingsTab() {
       applySettings(data);
     } catch (err) {
       if (handleAuthError(err)) return;
-      setLoadError(err instanceof ApiError ? err.message : "Unable to load earning settings.");
+      setLoadError(err instanceof ApiError ? err.message : "Unable to load coin settings.");
     } finally {
       setLoading(false);
     }
@@ -179,7 +183,7 @@ function EarningSettingsTab() {
     try {
       const updated = await withAuthRetry((token) => updateRewardSettings(token, patch));
       applySettings(updated);
-      toast.success("Earning settings saved");
+      toast.success("Coin settings saved");
     } catch (err) {
       if (handleAuthError(err)) return;
       if (err instanceof ApiError) {
@@ -193,7 +197,7 @@ function EarningSettingsTab() {
         if (hasOther || Object.keys(inline).length === 0) toast.error(err.message);
         return;
       }
-      toast.error("Unable to save earning settings.");
+      toast.error("Unable to save coin settings.");
     } finally {
       setSaving(false);
     }
@@ -202,7 +206,7 @@ function EarningSettingsTab() {
   if (loading) {
     return (
       <div className="card-elevated flex max-w-2xl items-center gap-2 p-6 text-sm text-muted-foreground">
-        Loading earning settings…
+        Loading coin settings…
       </div>
     );
   }
@@ -211,7 +215,7 @@ function EarningSettingsTab() {
     return (
       <div className="card-elevated max-w-2xl space-y-3 p-4">
         <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {loadError || "Unable to load earning settings."}
+          {loadError || "Unable to load coin settings."}
         </div>
         <Button type="button" className="rounded-lg" onClick={() => void refresh()}>
           Try again
@@ -223,7 +227,7 @@ function EarningSettingsTab() {
   return (
     <form onSubmit={onSubmit} noValidate className="card-elevated max-w-2xl space-y-5 p-4">
       <div>
-        <div className="text-sm font-semibold">Earning settings</div>
+        <div className="text-sm font-semibold">Earn coins</div>
         <p className="mt-1 text-xs text-muted-foreground">
           Coins are calculated on items total after coupon discount. Delivery charge is not
           included. Coins are credited when the order is delivered or collected.
@@ -237,7 +241,7 @@ function EarningSettingsTab() {
           </Label>
           <p className="text-xs text-muted-foreground">
             When off, no automatic coins (orders and review bonus). Manual admin adjustments still
-            work.
+            work. This does not stop customers spending coins; use “Redeem coins” below.
           </p>
         </div>
         <Switch
@@ -324,34 +328,11 @@ function EarningSettingsTab() {
             className={cn("rounded-lg", fieldErrors.min_order_amount && "border-destructive")}
           />
         </FormRow>
-        <FormRow
-          id="rw-value"
-          label={
-            <>
-              1 coin = ₹ <span className="font-normal text-muted-foreground">(optional)</span>
-            </>
-          }
-          error={fieldErrors.coin_value}
-          hint="Redemption value. Display only for now. Leave empty to clear."
-        >
-          <Input
-            id="rw-value"
-            type="number"
-            inputMode="decimal"
-            min={0}
-            step="0.0001"
-            value={form.coin_value}
-            onChange={(e) => setField("coin_value", e.target.value)}
-            placeholder="Not set"
-            aria-invalid={!!fieldErrors.coin_value}
-            className={cn("rounded-lg", fieldErrors.coin_value && "border-destructive")}
-          />
-        </FormRow>
       </div>
 
       <div className="rounded-lg border border-primary/20 bg-primary/5 p-3">
         <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-          <Coins className="h-4 w-4 text-primary" /> Preview
+          <Coins className="h-4 w-4 text-primary" /> Earning preview
         </div>
         {preview ? (
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -374,6 +355,8 @@ function EarningSettingsTab() {
         ) : null}
       </div>
 
+      <RedeemSection form={form} fieldErrors={fieldErrors} setField={setField} />
+
       <div className="flex justify-end">
         <Button type="submit" className="rounded-lg" disabled={saving}>
           {saving ? (
@@ -386,6 +369,101 @@ function EarningSettingsTab() {
         </Button>
       </div>
     </form>
+  );
+}
+
+const REDEEM_EXAMPLE_AMOUNT = 500;
+
+function RedeemSection({
+  form,
+  fieldErrors,
+  setField,
+}: {
+  form: RewardSettingsForm;
+  fieldErrors: RewardSettingsErrors;
+  setField: (key: "coin_value" | "max_redeem_percent", value: string) => void;
+}) {
+  const coinValue = form.coin_value.trim() === "" ? null : Number(form.coin_value);
+  const percent = form.max_redeem_percent.trim() === "" ? NaN : Number(form.max_redeem_percent);
+  const valid =
+    (coinValue === null || coinValue > 0) &&
+    Number.isInteger(percent) &&
+    percent >= 0 &&
+    percent <= 100;
+  const spendingOn =
+    valid && isCoinSpendingOn({ coin_value: coinValue, max_redeem_percent: percent });
+
+  let example: string;
+  if (coinValue === null || percent === 0) {
+    example = "Coin spending is OFF";
+  } else if (!valid) {
+    example = "Enter valid values to see an example.";
+  } else {
+    const { coins, rupees } = previewRedeem(REDEEM_EXAMPLE_AMOUNT, coinValue, percent);
+    example = `Example: on a ${inr(REDEEM_EXAMPLE_AMOUNT)} order, a customer can use up to ${coins.toLocaleString("en-IN")} coins (${inr(rupees)}).`;
+  }
+
+  return (
+    <section className="space-y-4 border-t pt-5">
+      <div>
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-semibold">Redeem coins</h2>
+          <Badge variant={spendingOn ? "default" : "secondary"} className="px-2">
+            {spendingOn ? "ON" : "OFF"}
+          </Badge>
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Spending coins at checkout on delivery orders. Controlled only by the two fields below,
+          even when earning is off. Clear the coin value or set the percent to 0 to turn it off.
+        </p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormRow
+          id="rw-value"
+          label="Coin value (₹ per coin)"
+          error={fieldErrors.coin_value}
+          hint="How many rupees one coin is worth at checkout."
+        >
+          <Input
+            id="rw-value"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step="0.0001"
+            value={form.coin_value}
+            onChange={(e) => setField("coin_value", e.target.value)}
+            placeholder="Not set"
+            aria-invalid={!!fieldErrors.coin_value}
+            className={cn("rounded-lg", fieldErrors.coin_value && "border-destructive")}
+          />
+        </FormRow>
+        <FormRow
+          id="rw-max-redeem"
+          label="Max coins usage per order (%)"
+          error={fieldErrors.max_redeem_percent}
+          hint="Customers can pay up to this % of the item total (after coupon) with coins. Delivery fee and tips are not covered."
+        >
+          <Input
+            id="rw-max-redeem"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={100}
+            step={1}
+            value={form.max_redeem_percent}
+            onChange={(e) => setField("max_redeem_percent", e.target.value)}
+            placeholder={String(MAX_REDEEM_PERCENT_DEFAULT)}
+            aria-invalid={!!fieldErrors.max_redeem_percent}
+            className={cn("rounded-lg", fieldErrors.max_redeem_percent && "border-destructive")}
+          />
+        </FormRow>
+      </div>
+
+      <p className="rounded-lg border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+        {example}
+      </p>
+    </section>
   );
 }
 

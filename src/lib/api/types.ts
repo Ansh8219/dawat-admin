@@ -486,16 +486,20 @@ export type UpdateRewardTierPayload = Partial<Omit<CreateRewardTierPayload, "des
   description?: string | null;
 };
 
-/** Coin earning settings — /api/admin/reward-settings/ */
+/** Coin earning and redemption settings — /api/admin/reward-settings/ */
 export type EarnCalculation = "proportional" | "full_steps";
 
 export interface RewardSettings {
+  /** Controls earning only. Spending depends on `coin_value` and `max_redeem_percent`. */
   is_enabled: boolean;
   earn_step_amount: number;
   coins_per_step: number;
   earn_calculation: EarnCalculation;
   min_order_amount: number;
+  /** Rupees per coin at checkout; null turns coin spending off. */
   coin_value: number | null;
+  /** Share of the item total (after coupon) payable with coins, 0–100; 0 turns spending off. */
+  max_redeem_percent: number;
 }
 
 /** PATCH — send only changed fields; `coin_value: null` clears it. */
@@ -522,7 +526,14 @@ export type UpdateRewardRulePayload = Partial<Omit<RewardRule, "trigger">>;
 
 /** Customer coins — /api/admin/customers/{public_id}/coins/ */
 export type CoinDirection = "credit" | "debit";
-export type CoinEntryType = "order_earn" | "review_earn" | "admin_credit" | "admin_debit" | string;
+export type CoinEntryType =
+  | "order_earn"
+  | "review_earn"
+  | "admin_credit"
+  | "admin_debit"
+  | "coin_redeem"
+  | "coin_refund"
+  | string;
 
 export interface CoinEntry {
   public_id: string;
@@ -998,6 +1009,10 @@ export interface AdminOrder {
   payment_status: string | null;
   subtotal: number;
   discount_amount: number;
+  /** Reward coins the customer spent on this order. */
+  coins_redeemed: number;
+  /** Rupee value of `coins_redeemed`; already taken off `total`. */
+  coin_discount: number;
   tip_amount: number;
   tip_source: string | null;
   applied_offer: AdminOrderAppliedOffer | null;

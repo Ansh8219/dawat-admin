@@ -2,6 +2,7 @@ import { apiRequest } from "./client";
 import type { EarnCalculation, RewardSettings, UpdateRewardSettingsPayload } from "./types";
 
 export const COINS_PER_STEP_MAX = 100000;
+export const MAX_REDEEM_PERCENT_DEFAULT = 20;
 
 export function getRewardSettings(accessToken: string) {
   return apiRequest<RewardSettings>("/api/admin/reward-settings/", {
@@ -25,6 +26,7 @@ export type RewardSettingsForm = {
   earn_calculation: EarnCalculation;
   min_order_amount: string;
   coin_value: string;
+  max_redeem_percent: string;
 };
 
 export type RewardSettingsField = keyof RewardSettingsForm;
@@ -38,6 +40,7 @@ export function rewardSettingsToForm(data: RewardSettings): RewardSettingsForm {
     earn_calculation: data.earn_calculation ?? "proportional",
     min_order_amount: String(data.min_order_amount ?? 0),
     coin_value: data.coin_value == null ? "" : String(data.coin_value),
+    max_redeem_percent: String(data.max_redeem_percent ?? MAX_REDEEM_PERCENT_DEFAULT),
   };
 }
 
@@ -88,6 +91,12 @@ export function parseRewardSettingsForm(
     else coinValue = parsed.value;
   }
 
+  const percentRaw = form.max_redeem_percent.trim();
+  const percent = Number(percentRaw);
+  if (!percentRaw) errors.max_redeem_percent = "This field is required.";
+  else if (!/^\d+$/.test(percentRaw) || percent > 100)
+    errors.max_redeem_percent = "Enter a whole number from 0 to 100.";
+
   if (Object.keys(errors).length > 0 || "error" in step || "error" in minOrder) {
     return { ok: false, errors };
   }
@@ -101,6 +110,7 @@ export function parseRewardSettingsForm(
       earn_calculation: form.earn_calculation,
       min_order_amount: minOrder.value,
       coin_value: coinValue,
+      max_redeem_percent: percent,
     },
   };
 }
@@ -121,6 +131,8 @@ export function diffRewardSettings(
   if (values.min_order_amount !== original.min_order_amount)
     patch.min_order_amount = values.min_order_amount;
   if (values.coin_value !== (original.coin_value ?? null)) patch.coin_value = values.coin_value;
+  if (values.max_redeem_percent !== original.max_redeem_percent)
+    patch.max_redeem_percent = values.max_redeem_percent;
   return patch;
 }
 
@@ -144,4 +156,21 @@ export function previewCoins(
     return safeFloor(amount / settings.earn_step_amount) * settings.coins_per_step;
   }
   return safeFloor((amount * settings.coins_per_step) / settings.earn_step_amount);
+}
+
+/** Whether customers can spend coins. Independent of `is_enabled`, which is earning only. */
+export function isCoinSpendingOn(
+  settings: Pick<RewardSettings, "coin_value" | "max_redeem_percent">,
+): boolean {
+  return (settings.coin_value ?? 0) > 0 && settings.max_redeem_percent > 0;
+}
+
+/** Most coins (and their rupee cap) usable on an item total of `amount`. */
+export function previewRedeem(
+  amount: number,
+  coinValue: number,
+  maxPercent: number,
+): { coins: number; rupees: number } {
+  const rupees = (amount * maxPercent) / 100;
+  return { coins: safeFloor(rupees / coinValue), rupees };
 }

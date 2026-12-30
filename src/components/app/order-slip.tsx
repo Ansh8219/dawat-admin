@@ -166,6 +166,7 @@ export function OrderSlipBill({
   const [open, setOpen] = useState(!collapsible);
   const count = orderItemCount(order);
   const discount = order.discount_amount ?? 0;
+  const coinsUsed = order.coins_redeemed ?? 0;
   const tip = order.tip_amount ?? 0;
   const offer = order.applied_offer?.code || order.applied_offer?.title;
 
@@ -181,6 +182,12 @@ export function OrderSlipBill({
             <BillRow
               label={`Discount${offer ? ` · ${offer}` : ""}`}
               value={`−${formatOrderMoney(discount)}`}
+            />
+          )}
+          {coinsUsed > 0 && (
+            <BillRow
+              label={`Coins used: ${coinsUsed.toLocaleString("en-IN")}`}
+              value={`−${formatOrderMoney(order.coin_discount ?? 0)}`}
             />
           )}
           {order.delivery_fee != null && (

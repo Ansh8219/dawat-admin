@@ -78,6 +78,8 @@ const COIN_ENTRY_LABELS: Record<string, string> = {
   review_earn: "Review bonus",
   admin_credit: "Added by admin",
   admin_debit: "Deducted by admin",
+  coin_redeem: "Used on order",
+  coin_refund: "Returned (order cancelled)",
 };
 
 export function coinEntryLabel(entryType: string): string {
